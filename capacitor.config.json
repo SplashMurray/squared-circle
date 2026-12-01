@@ -1,0 +1,14 @@
+{
+  "appId": "com.squaredcircle.game",
+  "appName": "The Squared Circle",
+  "webDir": "www",
+  "backgroundColor": "#16181d",
+  "android": {
+    "backgroundColor": "#16181d",
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 0 }
+  }
+}

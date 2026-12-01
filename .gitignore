@@ -1,0 +1,9 @@
+node_modules/
+www/
+dist/
+android/
+*.jks
+*.keystore
+.DS_Store
+Thumbs.db
+__pycache__/
