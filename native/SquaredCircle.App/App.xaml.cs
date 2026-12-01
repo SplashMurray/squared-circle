@@ -22,7 +22,6 @@ public partial class App : Application
             try
             {
                 var w = new MainWindow { Width = 1440, Height = 900, ShowActivated = false, WindowStartupLocation = WindowStartupLocation.Manual, Left = 0, Top = 0 };
-                try { w.Show(); } catch (Exception ex) { Log("show failed: " + ex.Message); }
                 w.Shots(dir);
                 Log("done");
                 Shutdown(0);

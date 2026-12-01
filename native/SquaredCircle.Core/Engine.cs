@@ -38,6 +38,8 @@ public static partial class Sim
         if (G.inbox.Count > 150) G.inbox.RemoveRange(150, G.inbox.Count - 150);
     }
     public static void news(string text, string co) { G.news.Insert(0, new NewsItem { day = G.day, text = text, co = co }); if (G.news.Count > 250) G.news.RemoveRange(250, G.news.Count - 250); }
+    /// <summary>"WWE" + "WWE RAW" reads as "WWE RAW", not "WWE WWE RAW".</summary>
+    public static string evLabel(Company c, string name) => name.StartsWith(c.shortName + " ", StringComparison.OrdinalIgnoreCase) || name == c.shortName ? name : c.shortName + " " + name;
     public static List<Title> titlesOf(string co) => G.titles.Values.Where(t => t.co == co).ToList();
     public static List<Title> heldBy(string id) => G.titles.Values.Where(t => t.holder.Contains(id)).ToList();
     public static Team teamOf(string id) => G.teams.Values.FirstOrDefault(t => t.m.Contains(id));
@@ -364,7 +366,7 @@ public static partial class Sim
         if (ev.co != G.player)
         {
             var top = res.segs.LastOrDefault();
-            if (c.pop >= 30 || ev.kind == "PPV") news($"{c.shortName} {ev.name}: rated {res.overall} ({grade(res.overall)}). Main event: {(top != null ? top.text : "—")}", ev.co);
+            if (c.pop >= 30 || ev.kind == "PPV") news($"{evLabel(c, ev.name)}: rated {res.overall} ({grade(res.overall)}). Main event: {(top != null ? top.text : "—")}", ev.co);
             pruneResults(ev.co);
         }
         else pruneResults(ev.co, 40);
@@ -389,7 +391,7 @@ public static partial class Sim
     static void applySegment(Segment s, double r, Ev ev, SegOut o, bool main)
     {
         string R = ev.region; var ids = segIds(s); double mult = main ? 1.4 : 1, ppvM = ev.kind == "PPV" ? 1.3 : 1;
-        string label = G.cos[ev.co].shortName + " " + ev.name;
+        string label = evLabel(G.cos[ev.co], ev.name);
         PushDef PF(Wrestler w) => PUSH[pushOf(w, ev.co)];
         bool multi = s.type == "match" && MULTI.Contains(s.mt);
         foreach (var i in ids)

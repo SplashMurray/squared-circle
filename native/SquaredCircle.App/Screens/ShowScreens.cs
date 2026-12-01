@@ -18,7 +18,8 @@ public partial class MainWindow
         if (ev == null) { Header("Show Planner"); return V(Muted("No events scheduled in the next two months. Book one from the Schedule screen.", 14, true), Btn("Open schedule", () => Go("schedule")).M(0, 12, 0, 0)); }
         bool today = ev.day == G.day && !G.results.ContainsKey(ev.id);
         var c = G.cos[G.player];
-        var evs = upcoming(G.player, G.day, 42).Where(e => !G.results.ContainsKey(e.id)).Take(8).ToList();
+        var evs = upcoming(G.player, G.day, 42).Where(e => !G.results.ContainsKey(e.id)).Take(6).ToList();
+        if (!evs.Any(e => e.id == ev.id)) evs.Insert(0, ev);
         Header("Show Planner", $"{ev.name} · {fmtDate(ev.day)}", evs.Select(e => (e.name.Length > 26 ? e.name[..26] + "…" : e.name, e.id == ev.id, (Action)(() => Go("planner", e.id, false)))).ToArray());
         if (!G.cards.TryGetValue(ev.id, out var card)) { card = new(); }
         int used = card.Sum(s => s.time);

@@ -97,7 +97,7 @@ public partial class MainWindow
             Btn("Open Show Planner", () => Go("planner", pend[0].id), "Primary").M(0, 10, 0, 6)));
         foreach (var e in nextList.Where(e => e.day > G.day || !pend.Any(p => p.id == e.id)))
         {
-            var row = Cols(new double[] { 92, -1, 0 }, Muted(fmtDate(e.day), 12.5), V(T(e.name, 13.5, bold: e.kind == "PPV"), Muted(EvLine(e), 11.5)),
+            var row = Cols(new double[] { 112, -1, 0 }, Muted(fmtDate(e.day), 12.5), V(T(e.name, 13.5, bold: e.kind == "PPV"), Muted(EvLine(e), 11.5)),
                 G.cards.ContainsKey(e.id) ? Badge("Card ready", B("AccentDark")) : null);
             next.Children.Add(LinkBtn(row, () => Go("planner", e.id)).M(0, 5, 0, 5));
         }
@@ -124,8 +124,8 @@ public partial class MainWindow
             KV("Roster", roster(G.player).Count.ToString()));
 
         var champs = V();
-        foreach (var t in titlesOf(G.player).OrderBy(t => t.tier).ThenByDescending(t => t.prestige).Take(6))
-            champs.Children.Add(LinkBtn(Cols(new double[] { -1, -1 }, T(t.name, 12.5, B("Muted")), T(t.holder.Count > 0 ? names(t.holder) : "Vacant", 13, bold: true)), () => Go("titles", t.id)).M(0, 3, 0, 3));
+        foreach (var t in titlesOf(G.player).OrderBy(t => t.tier).ThenByDescending(t => t.prestige).Take(8))
+            champs.Children.Add(LinkBtn(V(Muted(t.name, 11.5), T(t.holder.Count > 0 ? names(t.holder) : "Vacant", 13.5, bold: true)), () => Go("titles", t.id)).M(0, 3, 0, 5));
 
         var news = V();
         foreach (var n in G.news.Take(6)) news.Children.Add(V(T(n.text, 12.5, wrap: true), Muted(fmtDate(n.day), 11)).M(0, 3, 0, 5));

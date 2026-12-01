@@ -42,6 +42,7 @@ public partial class MainWindow : Window
 
     void BuildShell()
     {
+        root.Background = B("Bg");
         root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(212) });
         root.ColumnDefinitions.Add(new ColumnDefinition());
         root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(64) });
@@ -53,7 +54,6 @@ public partial class MainWindow : Window
         var sideStack = new DockPanel();
         var brand = V(T("THE SQUARED CIRCLE", 12, B("Muted"), bold: true).M(16, 16, 0, 2), Muted("Wrestling booking sim", 11).M(16, 0, 0, 12));
         DockPanel.SetDock(brand, Dock.Top); sideStack.Children.Add(brand);
-        var foot = V(NavBtn("save", "Save / Load", ""), NavBtn("start", "Main menu", ""));
         foot.Margin = new Thickness(0, 6, 0, 10);
         DockPanel.SetDock(foot, Dock.Bottom); sideStack.Children.Add(foot);
         sideStack.Children.Add(Scroll(nav));
@@ -128,6 +128,7 @@ public partial class MainWindow : Window
         var c = G.cos[G.player];
         nav.Children.Clear();
         foreach (var (k, l, i) in NAV) nav.Children.Add(NavBtn(k, l, i, k == "inbox" ? G.inbox.Count(m => !m.read) : k == "planner" ? playerPending().Count : 0));
+        foot.Children.Clear(); foot.Children.Add(NavBtn("save", "Save / Load", "")); foot.Children.Add(NavBtn("start", "Main menu", ""));
         crest.Child = Crest(c.shortName, c.color, 40);
         dateText.Text = fmtDate(G.day);
         dayText.Text = playerPending().Count > 0 ? "Event today" : NextEventText();

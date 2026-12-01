@@ -130,7 +130,7 @@ public static partial class Sim
                     G.fotY.Add(new FeudOfYear { y = yearOf(G.day), a = f.a, b = f.b, an = wn(f.a), bn = wn(f.b), co = f.co, s = f.heat + r + f.beats.Count * 2 }); if (G.fotY.Count > 60) G.fotY.RemoveAt(0);
                     if (s.winner >= 0) foreach (var i in s.sides[s.winner]) popAdj(W(i), 2 + f.heat / 40, ev);
                     o.text += $" The {wn(f.a)}–{wn(f.b)} storyline paid off{(f.heat >= 70 ? " in front of a red-hot crowd" : "")}.";
-                    if (G.cos[ev.co].pop >= 35 || ev.co == G.player) news($"{wn(f.a)} vs {wn(f.b)} delivered its blow-off at {G.cos[ev.co].shortName} {ev.name}.", ev.co);
+                    if (G.cos[ev.co].pop >= 35 || ev.co == G.player) news($"{wn(f.a)} vs {wn(f.b)} delivered its blow-off at {evLabel(G.cos[ev.co], ev.name)}.", ev.co);
                 }
                 else if (f.payoff != null) f.spoil++;
             }
