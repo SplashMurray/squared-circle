@@ -93,13 +93,6 @@ public static partial class Sim
         }
         return r;
     }
-    public static double backstageAdjust(Segment s, Ev ev, double r, List<Wrestler> ws, bool det)
-    {
-        if (ws.Count == 0) return r;
-        r += clamp((avg(ws.Select(w => w.mor)) - 55) / 12, -3, 1.5);
-        if (s.type == "match") r += G.cos[ev.co].agentB;
-        return r;
-    }
 
     // ---------- storylines ----------
     public static Feud storyMatch(Segment s, Ev ev)

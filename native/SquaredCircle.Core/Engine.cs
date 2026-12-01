@@ -63,7 +63,7 @@ public static partial class Sim
     public static double ceilFor(int lvl, bool home, Company c, string r) => (c.home == "NA" ? CEIL : CEIL_NONUS)[lvl][home ? 0 : 1] * (home || r == null ? 1 : AFF[c.home][r]);
     public static double intlCeil(Company c, string r) => c.intl.TryGetValue(r, out var l) && l > 0 && r != c.home ? (r == "NA" ? CEIL : CEIL_NONUS)[l][0] * 0.75 : 0;
     public static double intlFee(Company c) => c.intl.Sum(kv => FEE[kv.Value] * MARKET[kv.Key] / MARKET["NA"] * Math.Pow(c.rp[kv.Key] / 60, 2) * 0.5);
-    public static double tvFee(Company c, int lvl) => FEE[lvl] * MARKET[c.home] / MARKET["NA"] * Math.Pow(c.rp[c.home] / 60, 2) * (c.home == "NA" ? 1 : 1.6);
+    public static double tvFee(Company c, int lvl) => FEE[lvl] * MARKET[c.home] / MARKET["NA"] * Math.Pow(c.rp[c.home] / 60, 2) * (c.home == "NA" ? 1 : 1.6) * (lvl >= 3 ? dealMult(c) : 1);
     public static int boardTarget(Company c) => (int)Math.Round(42 + c.pop * 0.28);
 
     // ---------- wrestlers ----------
@@ -356,6 +356,7 @@ public static partial class Sim
         res.costs = new Costs { prod = PROD[ev.lvl] * (ev.kind == "PPV" ? 2 : 1), venue = rentFor(ev.cap) * (ev.major ? 1.2 : 1), talent = ppaCost, travel = travel };
         res.cost = r1(res.costs.prod + res.costs.venue + res.costs.talent + res.costs.travel);
         double income = res.rev.tv + res.rev.gate + res.rev.ppv + res.rev.merch;
+        sponsorShow(ev, segs, res);
         res.profit = r1(income - res.cost); c.money += res.profit; c.weekRev += income; c.weekCost += res.cost;
         c.ratings.Add(res.overall); if (c.ratings.Count > 12) c.ratings.RemoveAt(0);
         res.popBefore = new(c.rp);
@@ -401,7 +402,7 @@ public static partial class Sim
             popAdj(w, d * (d > 0 ? PF(w).gain : PF(w).loss), ev);
             var m = mgrOf(w); if (m != null && d > 0) popAdj(m, d * 0.3, ev);
         }
-        void H(Wrestler w, string res) { w.hist.Insert(0, new Hist { d = G.day, e = label, t = o.text, r = r, res = res }); if (w.hist.Count > 15) w.hist.RemoveAt(w.hist.Count - 1); }
+        void H(Wrestler w, string res) { w.hist.Insert(0, new Hist { d = G.day, e = label, t = o.text, r = r, res = res }); if (w.hist.Count > 15) w.hist.RemoveAt(w.hist.Count - 1); yStat(w, r, res, s); }
         if (s.type == "match")
         {
             int t = s.time;
@@ -440,7 +441,7 @@ public static partial class Sim
                 var w = W(i); double p = 0.0045 * t / 10 * (w.cond < 50 ? 2 : 1) * (w.a["tough"] < 9 ? 1.5 : 1) * (STIPS.TryGetValue(s.stip ?? "none", out var st) ? st.inj : 1) * (multi ? 0.5 : 1);
                 if (rand() < p)
                 {
-                    w.inj = rand() < 0.05 ? rint(120, 300) : rint(7, 60); o.text += $" {w.name} was {(w.inj >= 120 ? "seriously " : "")}injured during the match.";
+                    w.inj = rand() < 0.05 ? rint(120, 300) : rint(7, 60); o.text += $" {w.name} was {(w.inj >= 120 ? "seriously " : "")}injured during the match."; careerInjury(w, w.inj);
                     if (w.co == G.player) mail("Medical Team", $"{w.name} injured", $"{w.name} picked up an injury during {ev.name} and is expected to miss around {Math.Ceiling(w.inj / 7.0)} week(s).\n\nAny titles they hold remain on them unless you vacate.", wid: w.id);
                 }
             }
@@ -452,6 +453,7 @@ public static partial class Sim
             foreach (var i in ids) H(W(i), "—");
         }
         storyHook(s, r, ev, o); titleHook(s, o, ev);
+        recordMatch(s, r, ev, o.text);
     }
 
     public static List<Segment> buildCard(Ev ev)
@@ -586,6 +588,7 @@ public static partial class Sim
     public static void weekly()
     {
         int wk = G.day / 7;
+        businessWeekly();
         foreach (var c in G.cos.Values)
         {
             double pay = roster(c.id).Sum(w => w.co == c.id && !w.ppa ? w.sal : 0) / 52;
@@ -652,6 +655,8 @@ public static partial class Sim
             foreach (var w in G.w.Values.ToList()) if (w.co == "FA" && w.alt.Count == 0 && (w.age > 52 || (w.gen && w.age > 34 && w.pop < 20))) G.w.Remove(w.id);
             touch();
         }
+        backstageWeekly();
+        legacyWeekly();
         bookingWeekly();
         if (wk % 4 == 2) broadcastMarket();
         if (wk % 4 == 0 && wk > 0) boardReview();

@@ -25,7 +25,7 @@ public partial class MainWindow : Window
     {
         ("home", "Home", ""), ("inbox", "Inbox", ""), ("roster", "Roster", ""), ("planner", "Show Planner", ""),
         ("schedule", "Schedule", ""), ("results", "Results", ""), ("titles", "Championships", ""), ("stories", "Storylines", ""),
-        ("talent", "Talent Search", ""), ("world", "World", ""), ("news", "News", ""), ("finances", "Finances", ""), ("company", "Company & Board", "")
+        ("talent", "Talent Search", ""), ("staff", "Locker Room", ""), ("history", "History", ""), ("world", "World", ""), ("news", "News", ""), ("finances", "Finances", ""), ("company", "Company & Board", "")
     };
 
     public MainWindow()
@@ -203,6 +203,8 @@ public partial class MainWindow : Window
         "finances" => FinancesScreen(),
         "company" => CompanyScreen(),
         "save" => SaveScreen(),
+        "staff" => LockerScreen(a as string),
+        "history" => HistoryScreen(a as string),
         _ => HomeScreen()
     };
 
@@ -245,7 +247,11 @@ public partial class MainWindow : Window
         Go("news"); Snap("15-news");
         Go("finances"); Snap("16-finances");
         Go("company"); Snap("17-company");
-        Go("save"); Snap("18-save");
+        Go("staff"); Snap("18-locker");
+        Go("staff", "staff"); Snap("19-staff");
+        Go("staff", "biz"); Snap("20-business");
+        Go("history", "ret"); Snap("21-history");
+        Go("save"); Snap("22-save");
     }
     public static void DoEvents()
     {

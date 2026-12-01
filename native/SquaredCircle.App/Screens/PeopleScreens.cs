@@ -37,9 +37,28 @@ public partial class MainWindow
                 }, "Primary"));
                 actions.Children.Add(Btn("Decline", () => { m.done = "declined"; Refresh(); }));
             }
+            else if (m.spon != null && m.done == null)
+            {
+                actions.Children.Add(Btn("Accept sponsorship", () =>
+                {
+                    if (G.spons.Count >= sponsorSlots(G.cos[G.player])) { Toast("All your sponsor slots are full.", true); return; }
+                    acceptSponsor(m.spon); m.done = "accepted"; Toast($"{m.spon.name} is on board."); Refresh();
+                }, "Primary"));
+                actions.Children.Add(Btn("Decline", () => { m.done = "declined"; Refresh(); }));
+            }
+            else if (m.stay != null && m.done == null && W(m.stay) is Wrestler sw && sw.retiring.HasValue)
+            {
+                actions.Children.Add(Btn($"Ask {sw.name} to stay (30% raise)", () =>
+                {
+                    double ch = clamp(0.65 - Math.Max(0, sw.age - 40) * 0.05 - (sw.retWhy == "injury" ? 0.5 : 0), 0.05, 0.8);
+                    if (rand() < ch) { sw.retiring = null; sw.ra = sw.age + rint(2, 4); sw.sal = r2(sw.sal * 1.3); sw.wk = Math.Max(sw.wk, 52); sw.mor = clamp(sw.mor + 10, 0, 100); m.done = "accepted"; Toast($"{sw.name} has agreed to keep going."); }
+                    else { m.done = "declined"; Toast($"{sw.name} has made up their mind. The farewell run goes on.", true); }
+                    Refresh();
+                }, "Primary"));
+            }
             else if (m.done != null) actions.Children.Add(Badge(m.done == "accepted" ? "Accepted" : "Declined", m.done == "accepted" ? B("Good") : B("Bad")));
             if (m.wid != null && WAny(m.wid) != null) actions.Children.Add(Btn("View " + wn(m.wid), () => Go("profile", m.wid)));
-            if (m.go != null) actions.Children.Add(Btn(m.go switch { "schedule" => "Open schedule", "roster" => "Open roster", "company" => "Company & Board", "fin" => "Finances", "home" => "Home", _ => "Open" },
+            if (m.go != null) actions.Children.Add(Btn(m.go switch { "schedule" => "Open schedule", "roster" => "Open roster", "company" => "Company & Board", "fin" => "Finances", "home" => "Home", "staff" => "Locker Room", "history" => "History", "talent" => "Talent Search", _ => "Open" },
                 () => Go(m.go == "fin" ? "finances" : m.go)));
             body = V(Head(m.subj, 20), Muted($"From {m.from} · {fmtDate(m.day)}", 12.5).M(0, 2, 0, 14), T(m.body, 14, wrap: true), actions.M(0, 18, 0, 0));
         }
@@ -128,12 +147,19 @@ public partial class MainWindow
             KV("Gimmick", w.gim != null ? $"{w.gim.name} ({gimR(w)})" : "—"),
             KV("Push", PUSH[pushOf(w, w.co)].label), KV("Record", $"{w.rec.w}-{w.rec.l}-{w.rec.d}"),
             w.mgr != null ? KV("Manager", wn(w.mgr)) : null,
-            KV("Debut", w.deb > 0 ? w.deb.ToString() : "—"));
+            KV("Debut", w.deb > 0 ? w.deb.ToString() : "—"),
+            KV("Potential", w.pot > 0 ? (w.pot - overall(w) >= 3 ? "High" : w.pot - overall(w) >= 1.5 ? "Some" : "Reached") : "—"),
+            w.retiring.HasValue ? KV("Retiring", fmtDate(w.retiring.Value, false), B("Warn")) : null,
+            w.school != null ? KV("Trained at", w.school) : null);
         var cond = V(
             BarRow("Condition", w.cond, 100, Scale(w.cond), f0(w.cond) + "%"), BarRow("Morale", w.mor, 100, Scale(w.mor)),
             BarRow("Momentum", w.mom + 50, 100, Signed(w.mom), (w.mom > 0 ? "+" : "") + f0(w.mom)),
             w.inj > 0 ? T($"Injured: out for about {Math.Ceiling(w.inj / 7.0)} week(s)", 13, B("Bad"), bold: true).M(0, 6, 0, 0) : null);
+        if (w.moc != null) foreach (var kv in w.moc.Where(x => x.Value != 0).OrderBy(x => x.Value)) cond.Children.Add(KV("  " + MORC[kv.Key], (kv.Value > 0 ? "+" : "") + kv.Value, Signed(kv.Value)));
         var pop = V(); foreach (var r in RK) pop.Children.Add(BarRow(REGIONS[r], w.rp[r], 100, r == w.home ? B("Accent") : Hex("#5B6475")));
+        var relBox = V(relsOf(w.id).Where(r => WAny(relOther(r, w.id)) != null).Select(r => (UIElement)LinkBtn(KV(wn(relOther(r, w.id)), r.l + (r.m ? (r.a == w.id ? " (mentor of)" : " (mentored by)") : ""), r.s > 0 ? B("Good") : r.s <= -2 ? B("Bad") : B("Text")), () => Go("profile", relOther(r, w.id)))).ToArray());
+        var awardBox = V(w.awards.Select(a => (UIElement)T(a, 13, B("Warn"))).ToArray());
+        if (isHof(w.name)) awardBox.Children.Insert(0, T("Hall of Fame", 14, B("Warn"), bold: true));
         var contract = V(
             KV("Company", co != null ? co.name : retired ? "Retired" : "Free agent"),
             w.alt.Count > 0 ? KV("Also works for", string.Join(", ", w.alt.Select(x => G.cos[x].shortName))) : null,
@@ -160,7 +186,7 @@ public partial class MainWindow
                 leave(w, G.player); Toast($"{w.name} has been released."); Go("roster");
             })));
         }
-        if (!retired && w.co != G.player || (w.co == G.player && w.wk <= 26)) actions.Children.Add(OfferForm(w));
+        if (!retired && (w.co != G.player || w.wk <= 26)) actions.Children.Add(OfferForm(w));
 
         // titles & history
         var hist = Table(w.hist, null,
@@ -180,7 +206,15 @@ public partial class MainWindow
                 H(V(Muted("POPULARITY", 11), T(f0(w.pop), 26, Scale(w.pop), bold: true)).M(0, 0, 24, 0), V(Muted("ABILITY", 11), T(Stars(stars(w)), 22, B("Warn")))))
         };
         var left = V(Panel("Attributes", attrs), Panel("Recent matches", new Border { Height = 300, Child = hist }, pad: false));
-        var mid = V(Panel("Details", info), Panel("Condition", cond), Panel("Championships", titleBox));
+        var mid = V(Panel("Details", info), Panel("Condition & morale", cond), Panel("Championships", titleBox),
+            relBox.Children.Count > 0 ? Panel("Relationships", relBox) : null, awardBox.Children.Count > 0 ? Panel("Honours", awardBox) : null);
+        if (retired && !w.dead.HasValue && comebackChance(w, G.cos[G.player]) > 0)
+            actions.Children.Add(V(Muted($"Retired {(w.ret != null && w.ret.day >= 0 ? fmtDate(w.ret.day, false) : "before the game began")}. Chance they'd return for you: about {f0(comebackChance(w, G.cos[G.player]) * 100)}%.", 12.5, true),
+                Btn($"Offer a comeback ({money(askPPA(w, G.player) * 1.5)}/show)", () =>
+                {
+                    if (rand() < comebackChance(w, G.cos[G.player])) { comeback(w, G.player, r2(askPPA(w, G.player) * 1.5)); Toast($"{w.name} is coming out of retirement!"); Go("profile", w.id, false); }
+                    else { w.ret.day = G.day; Toast($"{w.name} turned you down. Maybe in a year or so.", true); Refresh(); }
+                }, "Primary").M(0, 8, 0, 0)));
         var right = V(Panel("Popularity", pop), Panel("Contract", contract), actions.Children.Count > 0 ? Panel(w.co == G.player ? "Management" : "Make an offer", actions) : null);
         return Scroll(V(headBand, Cols(new double[] { -1.6, -1, -1 }, left, mid, right)));
     }
@@ -213,9 +247,9 @@ public partial class MainWindow
         var c = G.cos[G.player];
         Header("Talent Search", "Free agents and wrestlers whose contracts are running out",
             ("Free agents", tab == "fa", () => Go("talent", "fa", false)), ("Expiring elsewhere", tab == "exp", () => Go("talent", "exp", false)),
-            ("Per-appearance workers", tab == "ppa", () => Go("talent", "ppa", false)));
+            ("Per-appearance workers", tab == "ppa", () => Go("talent", "ppa", false)), ("Prospects", tab == "pro", () => Go("talent", "pro", false)));
         string R = c.home;
-        var ws = G.w.Values.Where(w => tab == "fa" ? w.co == "FA" : tab == "exp" ? w.co != "FA" && w.co != G.player && w.wk <= 8 : w.co != "FA" && w.co != G.player && w.ppa && !w.alt.Contains(G.player))
+        var ws = G.w.Values.Where(w => tab == "pro" ? w.co == "FA" && w.age <= 25 && w.pot > 0 && w.pot - overall(w) >= 2 : tab == "fa" ? w.co == "FA" : tab == "exp" ? w.co != "FA" && w.co != G.player && w.wk <= 8 : w.co != "FA" && w.co != G.player && w.ppa && !w.alt.Contains(G.player))
             .OrderByDescending(w => popIn(w, R)).Take(1500).ToList();
         var region = Combo(new[] { "ALL" }.Concat(RK), r => r == "ALL" ? "All regions" : REGIONS[r], "ALL");
         var gender = Combo(new[] { "ALL", "M", "F" }, g => g == "ALL" ? "Everyone" : g == "M" ? "Men" : "Women", "ALL");

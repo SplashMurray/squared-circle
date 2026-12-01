@@ -46,6 +46,8 @@ public static class World
             if (p.TryGetProperty("byMonth", out var bm) && bm.ValueKind == JsonValueKind.Object) foreach (var kv in bm.EnumerateObject()) c.ppv.byMonth[kv.Name] = kv.Value.EnumerateArray().Select(x => x.GetString()).ToList();
         }
         if (c0.TryGetProperty("intl", out var it) && it.ValueKind == JsonValueKind.Object) foreach (var kv in it.EnumerateObject()) c.intl[kv.Name] = (int)kv.Value.GetDouble();
+        if (c0.TryGetProperty("dojo", out var dj) && dj.ValueKind == JsonValueKind.Object)
+            c.dojo = new Dojo { name = Str(dj, "name"), q = Int(dj, "q", 50), fac = Int(dj, "fac", 50), logo = Str(dj, "logo"), g = Str(dj, "g", "X") };
         if (c0.TryGetProperty("brands", out var br) && br.ValueKind == JsonValueKind.Object)
         {
             c.brands = new(); foreach (var kv in br.EnumerateObject()) c.brands[kv.Name] = new Brand { n = Str(kv.Value, "n"), logo = Str(kv.Value, "logo") };
@@ -68,6 +70,13 @@ public static class World
         return l.OrderByDescending(x => x.pop).ToList();
     }
 
+    /// <summary>Read-only reference data that saves don't carry (school list, historic awards).</summary>
+    public static void LoadReference()
+    {
+            Sim.Schools = Root.TryGetProperty("schools", out var sch) ? sch.EnumerateArray().Select(x => new Sim.School(Str(x, "n"), Str(x, "r", "NA"), Int(x, "q", 40), Str(x, "g", "X"))).ToList() : new();
+            Sim.HistEoy = Root.TryGetProperty("eoy", out var eoy) ? eoy.EnumerateArray().Select(x => new Sim.EoyRow(Int(x, "y"), Str(x, "wotym"), Str(x, "wotyf"))).ToList() : new();
+    }
+
     public class CustomCo { public string name = "", shortName = "", color = "#e4572e", color2 = "#141414", region = "NA", @base = ""; public double money = 40; }
 
     public static GameState NewGame(string player, string booker, CustomCo custom = null)
@@ -82,7 +91,7 @@ public static class World
             var w = new Wrestler
             {
                 id = Sim.nid("w"), name = Str(r, "n"), g = Str(r, "g", "M"), age = Int(r, "age", 30), nat = Str(r, "nat"), style = Str(r, "st", "A"), align = Str(r, "al", "F"),
-                pic = Str(r, "pic"), occ = Bool(r, "occ"), nw = Bool(r, "nw"), rsp = Int(r, "rsp", 10), deb = Int(r, "deb"), br = Int(r, "br")
+                pic = Str(r, "pic"), occ = Bool(r, "occ"), nw = Bool(r, "nw"), rsp = Int(r, "rsp", 10), deb = Int(r, "deb"), br = Int(r, "br"), ra = Int(r, "ra")
             };
             string home = Str(r, "home"); w.home = RK.Contains(home) ? home : "EU";
             var a = r.GetProperty("a").EnumerateArray().ToList(); for (int j = 0; j < WA.Length; j++) w.a[WA[j]] = j < a.Count ? (int)a[j].GetDouble() : 10;
@@ -123,11 +132,41 @@ public static class World
                 T.lin = lin.EnumerateArray().Select(row => new LinRow { n = row[0].GetString(), from = (int)row[1].GetDouble(), to = (int)row[2].GetDouble(), def = row.GetArrayLength() > 3 ? (int)row[3].GetDouble() : 0 }).ToList();
             if (G.cos.ContainsKey(co)) G.titles[id] = T;
         }
+        // relationships, road agents, legends, history
+        if (Root.TryGetProperty("rels", out var rels)) foreach (var r in rels.EnumerateArray())
+            {
+                int i = (int)r[0].GetDouble(), j = (int)r[1].GetDouble(); if (i >= ids.Count || j >= ids.Count) continue;
+                G.rel.Add(new Rel { a = ids[i], b = ids[j], s = (int)r[2].GetDouble(), l = r[3].GetString(), m = r.GetArrayLength() > 4 && r[4].ValueKind == JsonValueKind.Number && r[4].GetDouble() != 0 });
+            }
+        if (Root.TryGetProperty("staff", out var staff)) foreach (var s in staff.EnumerateArray())
+            {
+                var id = Sim.nid("st"); string sco = Str(s, "co"); var st = new Staff { id = id, name = Str(s, "n"), age = Int(s, "age", 50), nat = Str(s, "nat"), q = Int(s, "q", 50), co = G.cos.ContainsKey(sco) ? sco : "FA", pic = Str(s, "pic"), wk = rint(30, 150) };
+                st.sal = st.co == "FA" ? 0 : Sim.agentAsk(st, st.co); G.staff[id] = st;
+            }
+        if (Root.TryGetProperty("hall", out var hall)) foreach (var h in hall.EnumerateArray()) G.hof.Add(new Hof { n = Str(h, "n"), y = Int(h, "y"), icon = Bool(h, "icon") });
+        LoadReference();
+        if (Root.TryGetProperty("legends", out var legs))
+        {
+            var have = G.w.Values.Select(x => x.name).ToHashSet();
+            foreach (var l in legs.EnumerateArray())
+            {
+                string n = Str(l, "n"); if (have.Contains(n)) continue;
+                var lrp = l.GetProperty("rp").EnumerateArray().Select(x => x.GetDouble()).ToList();
+                var w = Sim.makeWrestler(n, Str(l, "g", "M"), Int(l, "age", 50), Str(l, "nat"), Str(l, "st", "A"), lrp.Max(), 50, "F", "FA");
+                var la = l.GetProperty("a").EnumerateArray().ToList(); for (int j = 0; j < WA.Length && j < la.Count; j++) w.a[WA[j]] = (int)la[j].GetDouble();
+                for (int j = 0; j < RK.Length && j < lrp.Count; j++) w.rp[RK[j]] = Math.Max(1, lrp[j]);
+                w.pic = Str(l, "pic"); w.deb = Int(l, "deb"); Sim.syncW(w);
+                w.ret = new RetInfo { day = -1, age = w.age, why = "age", peak = lrp.Max() }; w.co = "RET";
+                G.ret[w.id] = w; G.w.Remove(w.id);
+            }
+            Sim.touch();
+        }
         if (custom != null) player = CreateCustomCompany(custom);
         foreach (var r in RK) for (int i = 0; i < 6; i++) Sim.genProspect(r);
         foreach (var co in G.cos.Keys.ToList()) Sim.aiFeuds(co, Sim.roster(co).Count > 30 ? 4 : 2);
         Sim.bookingInit();
-        foreach (var c in G.cos.Values) c.agentB = 0;
+        Sim.backstageInit();
+        Sim.legacyInit();
         var pc = G.cos[player];
         if (G.owner) Sim.mail("Your accountant", $"{pc.name} is open for business", $"Congratulations — you now own and book {pc.name}, based in {pc.@base}.\n\nYou start with {money(pc.money)}, no roster, no TV and almost no fans. Here's how promotions grow:\n\n1. Sign wrestlers from Talent Search. Local prospects are cheap; established names cost far more to a tiny company. Many indie wrestlers will work for you on a non-exclusive, per-appearance basis while keeping their other bookings.\n2. Book events from the Schedule screen. Start small: a pub back room or social club. Empty seats hurt the atmosphere.\n3. As you grow, streaming partners and TV networks will come calling.\n4. Tour other regions to build fans there. Global status needs strong popularity across several regions.\n\nIf the balance falls below {money(-25 - pc.money * 0.25)} you're bankrupt.", go: "schedule");
         else Sim.mail("Board of Directors", $"Welcome to {pc.shortName}", $"Welcome aboard, {G.booker}.\n\nThe board has appointed you Head Booker of {pc.name}. Put on great shows, grow the company's popularity across its regions, and keep the finances healthy.\n\nThe board expects an average show rating of at least {Sim.boardTarget(pc)} and will review confidence every four weeks.\n\nThis world comes from {Source}: rosters, champions, tag teams and stables are as the mod had them at its release.", go: "home");
@@ -169,6 +208,7 @@ public static class SaveGame
     {
         using var f = File.OpenRead(path); using var z = new GZipStream(f, CompressionMode.Decompress);
         var g = JsonSerializer.Deserialize<GameState>(z, Opt);
+        World.LoadReference();
         Sim.G = g; Sim.touch(); return g;
     }
     public record Slot(string path, string name, DateTime when);

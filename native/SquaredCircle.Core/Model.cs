@@ -23,7 +23,20 @@ public class Company
     public Dictionary<string, Brand> brands; // brand split (key = brand number)
     // backstage & business (filled in as later systems are ported)
     public int trainer, creative, merch = 2; public double agentB, merchWk;
+    public Dojo dojo; public string leader; public TvDeal deal; public double pop0 = -1;
 }
+public class Dojo { public string name = "", logo = "", g = "X"; public int q, fac, last; public List<DojoClass> hist = new(); }
+public class DojoClass { public int y; public List<string> ids = new(), names = new(); }
+public class TvDeal { public int lvl; public double mult = 1; public int until, minR, strikes, signed; public bool renewMail; }
+public class RetInfo { public int day; public string co; public int age; public string why = "age"; public double peak; }
+public class YStat { public int m, w, l, seg; public double rs, best, p0; }
+public class Rel { public string a = "", b = "", l = ""; public int s; public bool m; }
+public class Staff { public string id = "", name = "", nat = "", co = "FA", pic = ""; public int age, q, wk; public double sal; }
+public class Sponsor { public string name = "", kind = "none", star; public double wk; public int len, minR, until, strikes, warnWk; }
+public class Moty { public double r; public string t = "", ev = "", co = "", mt = ""; public int day, y; public List<List<string>> ids = new(); }
+public class Award { public List<string> ids; public string n = "", co, detail; public bool player; }
+public class Hof { public string n = "", id; public int y; public bool game, dead, icon; public int score; }
+public class Dirt { public int day; public string kind = "", text = "", co; }
 public class Brand { public string n = ""; public string logo = ""; }
 
 public class Gimmick { public string name = ""; public double r = 45; public double fit; }
@@ -51,6 +64,11 @@ public class Wrestler
     public int rsp; // respect (locker-room leadership)
     public string @case; public int caseDay; // money-in-the-bank briefcase (title id)
     public int deb; // debut year
+    // careers
+    public int ra; public int? retiring; public string retWhy; public RetInfo ret; public int? dead; public int comeback; public double peak;
+    public YStat ys; public int dev, devY; public List<string> awards = new(); public string school, dojo; public int rookie; public int injNews = -999;
+    // backstage
+    public Dictionary<string, int> moc; public int lowWk; public double ms, msY;
     public int pot = -1; // potential overall, rolled on first development tick
 }
 
@@ -80,6 +98,7 @@ public class Mail
 {
     public string id = "", from = "", subj = "", body = ""; public int day; public bool read;
     public string go, wid; public int offer; public string region; public string done;
+    public Sponsor spon; public string stay;
 }
 public class NewsItem { public int day; public string text = ""; public string co; }
 
@@ -141,5 +160,13 @@ public class GameState
     public Dictionary<string, bool> offers = new();
     public Dictionary<string, Wrestler> ret = new(); // retired wrestlers (history)
     public List<FeudOfYear> fotY = new();
+    public List<Rel> rel = new();
+    public Dictionary<string, Staff> staff = new();
+    public List<Sponsor> spons = new();
+    public List<Moty> moty = new();
+    public Dictionary<string, Dictionary<string, Award>> awards = new(); // year -> category -> winner
+    public List<Hof> hof = new();
+    public List<Dirt> dirt = new();
+    public int awStart; public bool deaths = true;
     public string worldName = "";
 }
