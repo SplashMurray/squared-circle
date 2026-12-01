@@ -19,6 +19,8 @@ var ratings = new List<double>(); sw.Restart();
 for (int d = 0; d < years * 364; d++)
 {
     foreach (var ev in playerPending()) { var card = buildCard(ev); if (card.Count >= 2) ratings.Add(runShow(ev, card).overall); }
+    // a human booker re-signs the people they want to keep
+    foreach (var w in roster(player)) if (w.co == player && w.wk == 3 && w.pop >= 25) { w.wk = rint(52, 156); w.sal = w.ppa ? askPPA(w, player) : askSalary(w, player); }
     advanceDay();
     if (G.day % 182 == 0)
     {
