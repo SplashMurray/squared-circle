@@ -1,7 +1,7 @@
 {
   "name": "squared-circle",
   "productName": "The Squared Circle",
-  "version": "1.0.0",
+  "version": "0.9.0-beta.1",
   "description": "A wrestling booking simulation with a Football Manager-style interface.",
   "author": "The Squared Circle",
   "license": "UNLICENSED",
