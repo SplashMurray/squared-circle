@@ -1,12 +1,11 @@
 # The Squared Circle
 
 A wrestling booking simulation in the spirit of Total Extreme Wrestling, with a Football Manager-style interface.
-This repository builds two apps from the same game code:
+This repository builds:
 
-- **Windows**: an installer (`SquaredCircle-Setup-x.y.z.exe`) and a no-install portable version (`SquaredCircle-Portable-x.y.z.exe`), made with Electron.
-- **Android**: an APK for phones and tablets, in landscape, made with Capacitor.
+- **Windows (native)**: a single `SquaredCircle.exe`, built with C# and WPF in the style of Football Manager. No install needed. Source in `native/`.
 
-Both work fully offline. Saves are stored on the device.
+The older web-based versions (Electron for Windows, Capacitor for Android) are still in the repository but are no longer built.
 
 ## What you can do
 - Take over any of the world's promotions, from WWE down to a local British indy, or found your own and grow it from a back room into a global brand.
@@ -20,21 +19,25 @@ Both work fully offline. Saves are stored on the device.
 - Grow the business: per-wrestler merchandise, negotiated TV deals (fee, length, quality clauses), sponsors with conditions, multi-city tours of real venues, and Raw/SmackDown-style brand splits.
 - Live in a world that keeps moving: wrestlers retire (with farewell runs and career-ending injuries), legends come back, a new class graduates from wrestling schools every June, and the world's history is kept — end-of-year awards, an annual Hall of Fame class, full title lineages back to the 1960s, records, and a dirt sheet with weekly ratings and rumours.
 
-## Getting the apps (no tools needed on your PC)
+Still being moved across to the native app: tournaments, multi-city tours, TV-deal negotiation and picture packs. Everything else above is in.
 
-1. Create a new **private** repository on GitHub and push this folder to it (or upload the files through the GitHub website).
-2. GitHub Actions builds both apps automatically on every push to `main`. It takes about 10 minutes.
-3. Open the repository's **Actions** tab, click the latest **Build apps** run, and download:
-   - **SquaredCircle-Windows**: contains the installer and the portable .exe.
-   - **SquaredCircle-Android**: contains `SquaredCircle-debug.apk`.
-4. To publish a proper release with downloadable files, create a tag: `git tag v1.0.0 && git push --tags`. The files appear under **Releases**.
+## Getting the app (no tools needed on your PC)
+Every push to `main` builds the app on GitHub:
+1. Open the repository's **Actions** tab and click the latest **Build Windows app** run.
+2. Under **Artifacts**, download **SquaredCircle-Windows**. It contains `SquaredCircle.exe`.
+3. Unzip it and run `SquaredCircle.exe`. Windows SmartScreen may warn about an unsigned app: choose **More info → Run anyway**.
 
-### Installing on Windows
-Run the setup .exe. Windows SmartScreen will warn that the app is from an unknown publisher, because it isn't code-signed: choose **More info → Run anyway**. The portable .exe runs without installing.
+Saves are kept in `%APPDATA%\SquaredCircle\saves`.
 
-### Installing on Android
-Copy the .apk to the device (or download it there) and open it. Android will ask you to allow installs from that source (Settings → Apps → Special access → Install unknown apps).
-The debug APK is fine for personal use. For Google Play, or to update the app without uninstalling, use a signed release build (see below).
+Pushing a tag such as `v0.10.0` also publishes the exe as a GitHub release.
+
+### Working on the native app
+Needs the .NET 8 SDK.
+```
+dotnet run --project native/SquaredCircle.App            # play
+dotnet run --project native/SquaredCircle.Sim -- 2 WWE    # headless 2-year simulation report
+dotnet run --project native/SquaredCircle.App -- --shots out   # render every screen to PNGs
+```
 
 ## Picture packs
 The apps don't include wrestler photos or logos. Load a TEW picture pack (e.g. SAMPP) from **Save & Settings → Picture pack**:
