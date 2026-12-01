@@ -40,6 +40,8 @@ public partial class MainWindow
                     foreach (var s in st) v.Children.Add(Cols(new double[] { -1, 40, 70 }, T(names(s.key.Split('+')), 13), T(s.p + " pts", 13, bold: true), Muted($"{s.w}-{s.l}-{s.d}", 12)).M(0, 1, 0, 1));
                 }
             }
+            if (sel.kind is "rumble" or "ladder" or "gauntlet")
+                v.Children.Add(V(Muted("ENTRANTS", 11.5).M(0, 6, 0, 2), T(string.Join(" · ", sel.entrants.Select(SideName)), 12.5, wrap: true)));
             var rounds = sel.matches.GroupBy(m => m.round).ToList();
             foreach (var g in rounds)
             {

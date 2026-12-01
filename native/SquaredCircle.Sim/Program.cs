@@ -42,6 +42,9 @@ if (last != null)
     Console.WriteLine($"Last show: {last.name} {fmtDate(last.day)} — {last.overall} ({grade(last.overall)}), att {last.att}/{last.cap}, profit {money(last.profit)}");
     foreach (var s in last.segs) Console.WriteLine($"  [{s.r,3}] {s.desc}\n        {s.text}");
 }
+Console.WriteLine("Tournament winners:");
+foreach (var d in G.tdefs.Values.Where(d => d.hist.Count > 0).OrderBy(d => d.co).Take(25)) Console.WriteLine($"  {d.co,-8} {d.name}: {string.Join(", ", d.hist.Select(h => $"{h.y} {h.w}"))}");
+Console.WriteLine($"Retired: {G.ret.Count}, Hall of Fame: {G.hof.Count}, awards years: {string.Join(",", G.awards.Keys)}");
 Console.WriteLine("Recent news:");
 foreach (var n in G.news.Take(8)) Console.WriteLine($"  {fmtDate(n.day)}  {n.text}");
 
