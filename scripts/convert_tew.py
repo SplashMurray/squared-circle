@@ -91,6 +91,15 @@ def demand(rp, mult=1.0): return 60 * math.exp(rp / 14.5) * mult
 VENUES = [150, 300, 600, 1200, 2500, 5000, 10000, 17000, 45000, 80000]
 def venue(d): return next((v for v in VENUES if v >= d), VENUES[-1])
 
+dept = {d['FedUID']: d for d in R('tblFedDept')}
+BRANDS = defaultdict(dict)
+for b in R('tblFedBrand'):
+    if b['FedUID'] in active: BRANDS[b['FedUID']][b['Brand']] = dict(n=b['Name'], logo=b['Logo'])
+DOJOS = {}
+for d in R('tblDojo'):
+    if d['Active'] and d['Owner'] in active and (d['DojoClosing'] in (NONE, 0) or d['DojoClosing'] > GAME_DAY):
+        o = DOJOS.get(d['Owner'])
+        if not o or d['Training'] > o['q']: DOJOS[d['Owner']] = dict(name=d['Name'], q=d['Training'], fac=d['Facilities'], logo=d['Logo'], g={1: 'M', 5: 'F'}.get(d['Gender'], 'X'))
 cos = []
 for u, f in active.items():
     home = GROUP[f['Based_In']][0]
@@ -108,7 +117,7 @@ for u, f in active.items():
         for s in fed_slots[u]:
             if s['TVShow'] == t['UID']: L = max(L, slot_level(bc[s['BroadcasterUID']], home))
         L = L or max(1, min(homeL, 2))
-        shows.append(dict(name=t['Name'], dow=t['Showday'] % 7, every=1, off=0, lvl=L, cap=venue(demand(rp[home]) * 0.9), len=max(60, t['Length'] * 30)))
+        shows.append(dict(name=t['Name'], dow=t['Showday'] % 7, every=1, off=0, lvl=L, cap=venue(demand(rp[home]) * 0.9), len=max(60, t['Length'] * 30), **({'brand': t['Brand']} if t['Brand'] in BRANDS[u] else {})))
     cl = cards[u]
     majors = [c for c in cl if c['Importance'] >= 40] or sorted(cl, key=lambda c: -c['Importance'])[:4]
     minors = [c for c in cl if c not in majors]
@@ -130,7 +139,8 @@ for u, f in active.items():
     intl = {g: min(l, 4) for g, l in lv.items() if g != home and l >= 2}
     cos.append(dict(id=FID[u], uid=u, name=f['Name'], short=f['Initials'][:10], home=home, base=(f['GeogTag1'] or REGNAME.get(f['Based_In'], '')), region=REGNAME.get(f['Based_In'], ''),
                     money=round(f['Money'] / 1000, 1), prestige=f['Prestige'], rp=rp, shows=shows, ppv=ppv, dist=dist, intl=intl, logo=f['Logo'], ppa=homeL < 3,
-                    target=max(10, min(80, cnt[u]))))
+                    target=max(10, min(80, cnt[u])),
+                    **({'brands': {str(k): v for k, v in BRANDS[u].items()}} if len(BRANDS[u]) >= 2 else {}), **({'dojo': DOJOS[u]} if u in DOJOS else {})))
 
 # ---------------- wrestlers ----------------
 W = {w['UID']: w for w in R('tblWorker')}
@@ -171,6 +181,7 @@ for u, w in W.items():
                co=FID[prim['FedUID']] if prim else 'FA', alt=[FID[c['FedUID']] for c in cs[1:] if FID[c['FedUID']] != (FID[prim['FedUID']] if prim else None)],
                ppa=not (prim and prim['WrittenContract']), wk=wk, al='F' if (prim['Face'] if prim else True) else 'H',
                pic=(prim['Picture'] if prim and prim['Picture'] else w['Picture']) or '', occ=bool(not w['Position_Wrestler'] and w['Position_Occasional']),
+               rsp=a20(s['Respect']), **({'br': prim['Brand']} if prim and len(BRANDS[prim['FedUID']]) >= 2 and prim['Brand'] in BRANDS[prim['FedUID']] else {}),
                gim=[(prim['PlasterCaster_Gimmick'] or '') if prim else '', (prim['PlasterCaster_Rating'] * 16 if prim and prim['PlasterCaster_Rating'] and prim['PlasterCaster_Rating'] > 0 else 45)], mgrUID=(prim['Manager'] if prim else 0))
     if rec['n'] in ('', None): continue
     WIDX[u] = len(wout); wout.append(rec)
@@ -271,10 +282,52 @@ for s in R('tblStable'):
     ids = [WIDX[s['Member%d' % i]] for i in range(1, 19) if s['Member%d' % i] in WIDX]
     if len(ids) >= 2: stables.append([FID[s['Fed']], s['Name'], ids, s['Logo']])
 
+# ---------------- locker-room relationships ----------------
+# TEW codes, read from examples in the data: professional 1 trust, 2 respect, 3 friends, 4 close friends, 5 dislike, 6 strong dislike, 7 hatred, 8 uneasy;
+# romantic 1 married, 2/3/6 together, 4/5 exes; any family code = family. Mentor flag: Worker1 mentored Worker2.
+PREL = {1: (2, 'Trust'), 2: (1, 'Respect'), 3: (2, 'Friends'), 4: (3, 'Close friends'), 5: (-1, 'Dislike'), 6: (-2, 'Strong dislike'), 7: (-3, 'Hatred'), 8: (-1, 'Uneasy')}
+RREL = {1: (3, 'Married'), 2: (2, 'Together'), 3: (2, 'Together'), 4: (-1, 'Exes'), 5: (-1, 'Exes'), 6: (2, 'Together')}
+rels = []
+for r in R('tblRelation'):
+    a, b = r['Worker1'], r['Worker2']
+    if a not in WIDX or b not in WIDX or a == b: continue
+    opts = []
+    if r['F_Rel']: opts.append((2, 'Family'))
+    if r['R_Rel'] in RREL: opts.append(RREL[r['R_Rel']])
+    if r['P_Rel'] in PREL: opts.append(PREL[r['P_Rel']])
+    if r['Mentor']: opts.append((2, 'Mentor'))
+    if not opts: continue
+    sc, lab = min(opts, key=lambda o: o[0]) if any(o[0] < 0 for o in opts) else max(opts, key=lambda o: o[0])
+    rels.append([WIDX[a], WIDX[b], sc, lab, 1 if r['Mentor'] else 0])
+
+# ---------------- road agents ----------------
+staff = []
+fedc = {}
+for c in contracts:
+    if c['Position_Roadagent'] and c['FedUID'] in active: fedc.setdefault(c['WorkerUID'], c['FedUID'])
+for u, w in W.items():
+    if w['Dead'] or u not in S: continue
+    s_ = S[u]; bd = w['Birthday']; age = int((GAME_DAY - bd) / 365.25) if bd and bd > 0 else 50
+    q = round(s_['Psych'] * 0.55 + s_['Experience'] * 0.3 + s_['Respect'] * 0.15)
+    if u in fedc: co = FID[fedc[u]]
+    elif w['Retired'] and q >= 72 and 38 <= age <= 75 and not w['LeftBusiness']: co = 'FA'
+    else: continue
+    staff.append(dict(n=w['Name'], age=age, nat=NAT.get(w['Nationality'], 'INT'), q=q, co=co, pic=w['Picture'] or ''))
+print('agents', len(staff), 'contracted', sum(1 for x in staff if x['co'] != 'FA'))
+
+# ---------------- venues for tours ----------------
+venues = defaultdict(list)
+for l in R('tblLocation'):
+    if not l['Active'] or not l['Venue'] or l['Region'] not in GROUP or l['Capacity'] < 300: continue
+    if l['LocationClosing'] not in (NONE, 0) and l['LocationClosing'] < GAME_DAY: continue
+    venues[GROUP[l['Region']][0]].append([l['Name'], l['Capacity'], l['Importance']])
+venues = {g: [v[:2] for v in sorted(vs, key=lambda v: -v[2])[:80]] for g, vs in venues.items()}
+
 info = R('tblInfo')[0]
 world = dict(source=info['Title'], credit='World data converted from Real World Chronicles (RWC August 2026) by Team RWC — Questlove & Regulus, with thanks to Fleisch, southside_hitmen, Devil_Cyborg & NLG.',
-             picdir=info['Picdir'], cos=sorted(cos, key=lambda c: -c['prestige']), w=wout, titles=titles, teams=teams, stables=stables, tourneys=tourneys)
+             picdir=info['Picdir'], cos=sorted(cos, key=lambda c: -c['prestige']), w=wout, titles=titles, teams=teams, stables=stables, tourneys=tourneys, rels=rels, staff=staff, venues=venues)
 json.dump(world, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
+print('rels', len(rels), Counter(r[3] for r in rels)); print('dojos', len(DOJOS), 'brands', {FID[u]: len(b) for u, b in BRANDS.items()})
 print('tournaments', len(tourneys), Counter(t['kind'] for t in tourneys)); print('promotions', len(cos), 'wrestlers', len(wout), 'with company', sum(1 for w in wout if w['co'] != 'FA'), 'titles', len(titles), 'teams', len(teams), 'stables', len(stables))
 import os; print('bytes', os.path.getsize(OUT))
 

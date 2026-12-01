@@ -14,7 +14,7 @@ fs.mkdirSync(out('vendor'), { recursive: true });
 fs.mkdirSync(out('fonts'), { recursive: true });
 
 // game code: plain scripts sharing one scope, concatenated in load order
-const game = ['data.js', 'engine.js', 'booking.js', 'world.js', 'ui.js', 'ui-booking.js'].map(f => `// ---- ${f} ----\n` + fs.readFileSync(src(f), 'utf8')).join('\n');
+const game = ['data.js', 'engine.js', 'booking.js', 'backstage.js', 'world.js', 'ui.js', 'ui-booking.js', 'ui-backstage.js'].map(f => `// ---- ${f} ----\n` + fs.readFileSync(src(f), 'utf8')).join('\n');
 fs.writeFileSync(out('game.js'), game);
 fs.copyFileSync(src('style.css'), out('style.css'));
 fs.copyFileSync(src('index.template.html'), out('index.html'));

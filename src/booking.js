@@ -366,11 +366,10 @@ function bookingWeekly() {
   for (const w of roster(G.player)) {
     if (w.co !== G.player || w.nw || !ranks[w.id]) continue;
     const diff = PUSHK.indexOf(w.push || 'MC') - PUSHK.indexOf(ranks[w.id]);
-    w.mor = clamp(w.mor + (diff >= 2 ? -4 : diff === 1 ? -1.5 : diff <= -1 ? 1 : 0), 0, 100);
     if (diff >= 2 && w.mor < 40 && Math.random() < 0.15) mail(w.name, 'I deserve a bigger push', `I'm one of the most popular people on this roster and I'm being booked as ${PUSH[w.push || 'MC'].label.toLowerCase()}. The fans want to see me higher up the card.`, { wid: w.id });
   }
   for (const w of Object.values(G.w)) {
-    if (w.gim && G.day - w.last <= 7) { const fit = gimFit(w, w.gim.name) ?? w.gim.fit ?? w.gim.r; w.gim.r = clamp(w.gim.r + (fit - w.gim.r) * 0.06, 5, 100); }
+    if (w.gim && G.day - w.last <= 7) { const fit = gimFit(w, w.gim.name) ?? w.gim.fit ?? w.gim.r; w.gim.r = clamp(w.gim.r + (fit - w.gim.r) * 0.06 * (1 + 0.25 * ((G.cos[w.co] && G.cos[w.co].creative) || 0)), 5, 100); }
     if (w.case && G.day - (w.caseDay || 0) > 365) { w.case = null; if (w.co === G.player) mail('Head of Creative', `${w.name}'s briefcase has expired`, `${w.name} never cashed in, and the contract has run out.`, { wid: w.id }); }
   }
   storyWeekly(); tourWeekly();

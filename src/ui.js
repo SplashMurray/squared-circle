@@ -9,6 +9,7 @@ const IC = {
   roster: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4 3.5-6 6.5-6s5.7 2 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5.5 5"/>',
   planner: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>', schedule: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   titles: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>', feuds: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3-3z"/>',
+  locker: '<rect x="4" y="3" width="7" height="18" rx="1"/><rect x="13" y="3" width="7" height="18" rx="1"/><path d="M9 10v2M15 10v2"/>', business: '<path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3M3 12h18"/>',
   tours: '<path d="M3 5h5v5H3zM3 14h5v5H3zM8 7.5h3v9H8M11 12h4M15 9.5h6v5h-6z"/>',
   world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', scout: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
   fin: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
@@ -17,7 +18,7 @@ const IC = {
 const face = (w, sz = 22) => { const u = w && picUrl('p', w.pic); return u ? `<img src="${u}" alt="" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;background:#0f1114">` : ''; };
 const logoImg = (c, h = 26) => { const u = c && picUrl('l', c.logo); return u ? `<img src="${u}" alt="${esc(c.short)}" style="height:${h}px;max-width:${h * 2.6}px;object-fit:contain;vertical-align:middle">` : ''; };
 const regBars = (rp, col) => `<div style="display:grid;gap:6px">${RK.map(r => `<div><div class="row small"><span class="lbl">${REGIONS[r]}</span><span class="sp"></span><b>${rp[r].toFixed(0)}</b></div>${bar(rp[r], col)}</div>`).join('')}</div>`;
-const NAV = [['home', 'Home'], ['inbox', 'Inbox'], ['roster', 'Roster'], ['planner', 'Show Planner'], ['schedule', 'Schedule'], ['titles', 'Championships'], ['feuds', 'Storylines'], ['tours', 'Tournaments'], ['scout', 'Talent Search'], ['world', 'World'], ['company', 'Company & Board'], ['fin', 'Finances'], ['news', 'News'], ['settings', 'Save & Settings']];
+const NAV = [['home', 'Home'], ['inbox', 'Inbox'], ['roster', 'Roster'], ['locker', 'Locker Room'], ['planner', 'Show Planner'], ['schedule', 'Schedule'], ['titles', 'Championships'], ['feuds', 'Storylines'], ['tours', 'Tournaments'], ['scout', 'Talent Search'], ['world', 'World'], ['company', 'Company & Board'], ['fin', 'Finances'], ['business', 'Business'], ['news', 'News'], ['settings', 'Save & Settings']];
 
 const P = () => G.cos[G.player];
 const attCls = v => v <= 5 ? 'a1' : v <= 10 ? 'a2' : v <= 15 ? 'a3' : 'a4';
@@ -105,11 +106,11 @@ S.inbox = () => {
   if (m) m.read = true;
   const list = G.inbox.map(x => `<div class="mi ${x.read ? '' : 'u'} ${m && x.id === m.id ? 'on' : ''}" data-act="openmail" data-arg="${x.id}"><b>${esc(x.subj)}</b><div>${esc(x.from)} · ${fmtDate(x.day, false)}</div></div>`).join('');
   return { t: 'Inbox', sub: `${G.inbox.filter(x => !x.read).length} unread`, h: `<div class="inbox"><div class="panel mlist">${list || '<div class="pb muted">Empty</div>'}</div>
-   <div class="panel" style="overflow:auto">${m ? `<h3>${esc(m.subj)}<span class="r">${esc(m.from)} · ${fmtDate(m.day)}</span></h3><div class="pb"><div class="mbody">${esc(m.body)}</div><div class="row" style="margin-top:16px">${m.wid ? `<button class="btn p" data-go="profile:${m.wid}">View ${esc(wn(m.wid))}</button>` : ''}${m.go ? `<button class="btn" data-go="${m.go}">Go to ${m.go}</button>` : ''}${m.offer && !m.done ? `<button class="btn p" data-act="acceptoffer" data-arg="${m.id}">Accept offer</button><button class="btn" data-act="declineoffer" data-arg="${m.id}">Decline</button>` : m.offer ? `<span class="muted">${esc(m.done)}</span>` : ''}</div></div>` : ''}</div></div>` };
+   <div class="panel" style="overflow:auto">${m ? `<h3>${esc(m.subj)}<span class="r">${esc(m.from)} · ${fmtDate(m.day)}</span></h3><div class="pb"><div class="mbody">${esc(m.body)}</div><div class="row" style="margin-top:16px">${m.wid ? `<button class="btn p" data-go="profile:${m.wid}">View ${esc(wn(m.wid))}</button>` : ''}${m.go ? `<button class="btn" data-go="${m.go}">Go to ${m.go}</button>` : ''}${m.spon && !m.done ? `<button class="btn p" data-act="acceptspon" data-arg="${m.id}">Accept sponsorship</button><button class="btn" data-act="declinespon" data-arg="${m.id}">Decline</button>` : m.spon ? `<span class="muted">${esc(m.done)}</span>` : ''}${m.pitch && !m.done ? `<button class="btn p" data-act="startpitch" data-arg="${m.id}">Start this storyline</button>` : m.pitch ? `<span class="muted">${esc(m.done)}</span>` : ''}${m.tvrenew && !m.done ? `<button class="btn p" data-act="tvneg" data-arg="${m.id}">Negotiate renewal</button>` : m.tvrenew ? `<span class="muted">${esc(m.done)}</span>` : ''}${m.offer >= 3 && !m.region && !m.done ? `<button class="btn p" data-act="tvneg" data-arg="${m.id}">Negotiate</button><button class="btn" data-act="declineoffer" data-arg="${m.id}">Decline</button>` : m.offer && !m.done ? `<button class="btn p" data-act="acceptoffer" data-arg="${m.id}">Accept offer</button><button class="btn" data-act="declineoffer" data-arg="${m.id}">Decline</button>` : m.offer ? `<span class="muted">${esc(m.done)}</span>` : ''}</div></div>` : ''}</div></div>` };
 };
 
 S.roster = () => {
-  const [tab, th] = tabs('roster', [['all', 'Wrestlers'], ['push', 'Pushes & gimmicks'], ['teams', 'Tag teams'], ['stab', 'Stables'], ['inj', 'Injuries'], ['con', 'Contracts']]);
+  const [tab, th] = tabs('roster', [['all', 'Wrestlers'], ['push', 'Pushes & gimmicks'], ['brands', 'Brands'], ['teams', 'Tag teams'], ['stab', 'Stables'], ['inj', 'Injuries'], ['con', 'Contracts']]);
   const ros = roster(G.player);
   let body;
   if (tab === 'teams') {
@@ -119,6 +120,7 @@ S.roster = () => {
     const st = Object.values(G.stables || {}).filter(s => s.co === G.player);
     body = `<div class="panel"><h3>Stables</h3><table><thead><tr><th>Stable</th><th>Members</th></tr></thead><tbody>${st.map(s => `<tr><td class="nm">${picUrl('s', s.logo) ? `<img src="${picUrl('s', s.logo)}" alt="" style="height:22px;vertical-align:middle;margin-right:6px">` : ''}${esc(s.name)}</td><td style="white-space:normal">${wls(s.m.filter(i => G.w[i]))}</td></tr>`).join('') || '<tr><td colspan="2" class="muted">No stables.</td></tr>'}</tbody></table></div>`;
   } else if (tab === 'push') body = pushTable(ros);
+  else if (tab === 'brands') body = brandsTab();
   else if (tab === 'inj') body = `<div class="panel">${wTable(ros.filter(w => w.inj > 0))}</div>`;
   else if (tab === 'con') body = `<div class="panel"><h3>Expiring soonest</h3>${wTable(ros, 'own', { k: 'wk', d: 1 })}</div>`;
   else body = `<div class="panel"><h3>${ros.length} wrestlers<span class="r">${genderFilter()}</span></h3>${wTable(gfilt(ros))}</div>`;
@@ -151,7 +153,7 @@ S.profile = () => {
     <div><span class="lbl">Tag team</span><div>${tm ? esc(tm.name) + ' (' + wls(tm.m.filter(x => x !== w.id)) + ')' : '—'}</div></div>
     <div><span class="lbl">Popularity by region</span>${regBars(w.rp)}</div>
     <div><span class="lbl">Storylines</span><div>${feuds.map(f => `vs ${wl(f.a === w.id ? f.b : f.a)} <span class="small muted">heat ${f.heat.toFixed(0)}</span>`).join('<br>') || '—'}</div></div>
-   </div></div></div>${charPanel(w, own)}`;
+   </div></div></div>${charPanel(w, own)}${w.co !== 'FA' ? backstagePanel(w) : ''}`;
   else if (tab === 'con') body = `<div class="panel" style="max-width:640px"><h3>Contract</h3><div class="pb form"><span class="lbl">Company</span><div>${badge(w.co)} ${c ? esc(c.name) : 'Free agent'}</div><span class="lbl">Deal</span><div>${w.co === 'FA' ? '—' : (w.ppa ? 'Per appearance: ' : 'Written contract: ') + payStr(w)}</div><span class="lbl">Remaining</span><div>${w.co === 'FA' ? '—' : `${w.wk} weeks (expires ${fmtDate(G.day + w.wk * 7, false)})`}</div><span class="lbl">Asking from you</span><div>${money(askPPA(w, G.player))} per appearance, or ${money(askSalary(w, G.player))}/yr written</div></div></div>`;
   else if (tab === 'his') body = `<div class="panel"><table><thead><tr><th>Date</th><th>Event</th><th>Result</th><th>Segment</th><th class="n">Rating</th></tr></thead><tbody>${w.hist.map(h => `<tr><td>${fmtDate(h.d, false)}</td><td>${esc(h.e)}</td><td><b class="${h.res === 'W' ? 'up' : h.res === 'L' ? 'dn' : ''}">${h.res}</b></td><td style="white-space:normal">${esc(h.t)}</td><td class="n">${gChip(h.r)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No appearances yet this save.</td></tr>'}</tbody></table></div>`;
   else body = `<div class="panel" style="max-width:820px"><h3>Edit wrestler<span class="r">Fix the database to match the real world as it changes</span></h3><div class="pb">
@@ -243,7 +245,7 @@ S.planner = () => {
   const warns = cardWarnings(ev, segs);
   const canRun = ev.day === G.day && segs.length && !segs.some(x => !ready(x));
   return { t: 'Show Planner', sub: `${ev.name} · ${fmtDate(ev.day)} · ${kindL(ev.kind)}`, h: `
-   <div class="hdr" style="--hc:${P().color}"><div class="sp"><h2>${esc(ev.name)}</h2><div class="muted" style="margin-top:4px">${fmtDate(ev.day)} · ${ev.kind === 'PPV' ? 'Major event' : ev.kind === 'TV' ? 'Weekly television' : 'Live event'} · ${REGIONS[ev.region]} · ${VENUES[venueIdx(ev.cap)][0]} (${ev.cap.toLocaleString()}) · ${LVL[ev.lvl]} · ${ev.len} min</div><div class="muted small" style="margin-top:4px">Projected crowd with this card: <b>${Math.round(Math.min(ev.cap, demand(ev, segs))).toLocaleString()}</b> (${Math.round(Math.min(1, demand(ev, segs) / ev.cap) * 100)}% full)</div></div>
+   <div class="hdr" style="--hc:${P().color}"><div class="sp"><h2>${esc(ev.name)}</h2><div class="muted" style="margin-top:4px">${fmtDate(ev.day)} · ${ev.kind === 'PPV' ? 'Major event' : ev.kind === 'TV' ? 'Weekly television' : 'Live event'} · ${REGIONS[ev.region]} · ${VENUES[venueIdx(ev.cap)][0]} (${ev.cap.toLocaleString()}) · ${LVL[ev.lvl]} · ${ev.len} min${ev.brand && isSplit(P()) ? ' · ' + esc(brandName(P(), ev.brand)) + ' brand only' : ''}${ev.tour ? ' · on tour' : ''}</div><div class="muted small" style="margin-top:4px">Projected crowd with this card: <b>${Math.round(Math.min(ev.cap, demand(ev, segs))).toLocaleString()}</b> (${Math.round(Math.min(1, demand(ev, segs) / ev.cap) * 100)}% full)</div></div>
    <div style="min-width:200px"><div class="row"><span class="lbl">Time booked</span><span class="sp"></span><b>${tot} / ${ev.len} min</b></div>${bar(tot / ev.len * 100, tot > ev.len ? '#e5534b' : '#4f9dff')}</div></div>
    <div class="grid g12">
     <div class="panel"><h3>Running order<span class="r">${segs.length} segments</span></h3>${list}
@@ -268,7 +270,7 @@ S.results = (id) => {
 };
 
 S.schedule = () => {
-  const [tab, th] = tabs('sched', [['mine', 'My schedule'], ['book', 'Book an event'], ['cal', 'Wrestling calendar']]);
+  const [tab, th] = tabs('sched', [['mine', 'My schedule'], ['book', 'Book an event'], ['tour', 'Book a tour'], ['cal', 'Wrestling calendar']]);
   const c = P(); let body;
   if (tab === 'mine') {
     const up = upcoming(G.player, G.day, 56);
@@ -292,7 +294,8 @@ S.schedule = () => {
       <span class="lbl">Venue</span><b>${VENUES[f.venue][0]} · ${VENUES[f.venue][1].toLocaleString()} seats</b>
      </div><div class="pb row"><button class="btn p" data-act="bookev">Book event</button><span class="small muted">Streams on: ${LVL[f.major ? maxLvl(c) : Math.min(c.dist, maxLvl(c))]}</span></div></div>
      <div class="panel"><h3>Choose a venue<span class="r">estimated demand ${Math.round(dem).toLocaleString()} before the card is set</span></h3><table><thead><tr><th>Venue</th><th class="n">Capacity</th><th class="n">Rent</th><th class="n">Expected crowd</th><th class="n">Gate</th></tr></thead><tbody>${vrows}</tbody></table><div class="pb small muted">Star power and hot storylines on the card raise demand. A half-empty room hurts the atmosphere (and the rating); a sell-out lifts it.</div></div></div>`;
-  } else {
+  } else if (tab === 'tour') body = tourForm();
+  else {
     const start = G.day - ((dow(G.day) + 6) % 7);
     const show = Object.keys(G.cos).filter(k => k === G.player || G.cos[k].pop >= 40);
     let cells = ''; for (let d = start; d < start + 28; d++) { const evs = show.flatMap(co => eventsOn(co, d)); cells += `<div class="${d === G.day ? 'today' : ''}"><b>${dateOf(d).getUTCDate()}</b> <span class="muted">${MONS[dateOf(d).getUTCMonth()]}</span>${evs.map(e => { const cc = G.cos[e.co]; return `<span class="pill" style="--b:${e.kind === 'PPV' ? cc.color : '#2f343d'};--bf:${e.kind === 'PPV' && ['#c9a227', '#e5b80b', '#ffffff'].includes(cc.color) ? '#111' : '#fff'}" title="${esc(cc.short + ' ' + e.name)}" ${G.results[e.id] ? `data-go="results:${esc(e.id)}"` : ''}>${esc(cc.short)} · ${esc(e.name)}</span>`; }).join('')}</div>`; }

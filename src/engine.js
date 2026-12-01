@@ -64,7 +64,7 @@ const AFF = { NA: { UK: 1, EU: 0.92, JP: 0.78, MX: 0.88, OZ: 0.95 }, UK: { NA: 0
 const ceilFor = (lvl, home, c, r) => (c.home === 'NA' ? CEIL : CEIL_NONUS)[lvl][home ? 0 : 1] * (home || !r ? 1 : AFF[c.home][r]);
 const intlCeil = (c, r) => c.intl && c.intl[r] && r !== c.home ? (r === 'NA' ? CEIL : CEIL_NONUS)[c.intl[r]][0] * 0.75 : 0;
 const intlFee = c => c.intl ? Object.entries(c.intl).reduce((a, [r, l]) => a + FEE[l] * MARKET[r] / MARKET.NA * Math.pow(c.rp[r] / 60, 2) * 0.5, 0) : 0;
-const tvFee = (c, lvl) => FEE[lvl] * MARKET[c.home] / MARKET.NA * Math.pow(c.rp[c.home] / 60, 2) * (c.home === 'NA' ? 1 : 1.6);
+const tvFee = (c, lvl) => FEE[lvl] * MARKET[c.home] / MARKET.NA * Math.pow(c.rp[c.home] / 60, 2) * (c.home === 'NA' ? 1 : 1.6) * (lvl >= 3 ? dealMult(c) : 1);
 const boardTarget = c => Math.round(42 + c.pop * 0.28);
 
 // ----- wrestlers -----
@@ -175,7 +175,7 @@ function newGame(player, booker, custom) {
   } else {
     mail('Board of Directors', `Welcome to ${c.short}`, `Welcome aboard, ${G.booker}.\n\nThe board has appointed you Head Booker of ${c.name}. Put on great shows, grow the company's popularity across its regions, and keep the finances healthy.\n\nThe board expects an average show rating of at least ${boardTarget(c)} and will review confidence every four weeks.\n\nNote: champions were seeded from each roster's top stars at the start of this save — reassign them on the Championships screen if you'd rather follow real-world lineages.`, { go: 'home' });
   }
-  bookingInit([]);
+  bookingInit([]); backstageInit(null);
   return G;
 }
 
@@ -194,7 +194,7 @@ const heldBy = id => Object.values(G.titles).filter(t => t.holder.includes(id));
 const teamOf = id => Object.values(G.teams).find(t => t.m.includes(id));
 
 // ===== Schedule =====
-function evFrom(c, s, d, kind, name) { return { id: `${c.id}-${d}-${name}`, co: c.id, day: d, name, kind, cap: s.cap, len: s.len, lvl: Math.max(s.lvl || 0, c.dist || 0), region: c.home, major: kind === 'PPV' }; }
+function evFrom(c, s, d, kind, name) { return { id: `${c.id}-${d}-${name}`, co: c.id, day: d, name, kind, cap: s.cap, len: s.len, lvl: Math.max(s.lvl || 0, c.dist || 0), region: c.home, major: kind === 'PPV', brand: kind === 'PPV' ? 0 : (s.brand || 0) }; }
 function eventsOn(co, d) {
   const c = G.cos[co], out = [], wd = dow(d), wk = Math.floor(d / 7);
   const hit = (s) => s.dow === wd && (((wk - (s.off || 0)) % (s.every || 1)) + (s.every || 1)) % (s.every || 1) === 0;
@@ -214,11 +214,12 @@ function addFeud(co, a, b, heat = 25) {
   f = { id: nid('f'), co, a, b, heat, start: G.day }; G.feuds.push(f); return f;
 }
 function aiFeuds(co, n) {
-  const ros = active(co).sort((a, b) => b.pop - a.pop);
+  const ros = active(co).filter(w => !w.nw).sort((a, b) => b.pop - a.pop);
+  const split = isSplit(G.cos[co]); if (split) n *= 2;
   let tries = 0;
   while (G.feuds.filter(f => f.co === co).length < n && tries++ < 30) {
     const top = ros.slice(0, Math.max(6, Math.floor(ros.length * 0.5)));
-    const a = pick(top), b = a && pick(top.filter(x => x.g === a.g && x.id !== a.id && (x.align !== a.align || Math.random() < 0.2)));
+    const a = pick(top), b = a && pick(top.filter(x => x.g === a.g && x.id !== a.id && (!split || !a.br || !x.br || x.br === a.br) && (x.align !== a.align || Math.random() < 0.2)));
     if (a && b && !G.feuds.some(f => [f.a, f.b].includes(a.id) || [f.a, f.b].includes(b.id))) addFeud(co, a.id, b.id, rint(15, 40));
   }
 }
@@ -271,6 +272,7 @@ function rateSegment(s, ev, det) {
     if (s.time > 8) r -= 5;
   }
   r = bookingAdjust(s, ev, r, ws, det);
+  r = backstageAdjust(s, ev, r, ws, det);
   return Math.round(clamp(r + (det ? 0 : rnd(-6, 6)), 5, 100));
 }
 
@@ -335,7 +337,7 @@ function runShow(ev, segs) {
   const fee = ev.lvl >= 1 ? tvFee(c, ev.lvl) : 0;
   res.rev = { tv: ev.kind !== 'PPV' ? Math.round((fee + (ev.kind === 'TV' ? intlFee(c) : 0)) * 10) / 10 : 0, gate: +(res.att * priceFor(ev.cap, R, ev.major)).toFixed(1), ppv: ev.kind === 'PPV' && ev.lvl >= 1 ? +(fee * (ev.lvl >= 3 ? 2.6 : 3) * (0.6 + res.overall / 150)).toFixed(1) : 0, merch: +(res.att * 0.004 * (1 + avg(allIds.map(i => popIn(G.w[i], R))) / 50)).toFixed(1) };
   const ppa = allIds.reduce((a, i) => { const w = G.w[i]; return a + (w.co === ev.co ? (w.ppa ? w.sal : 0) : askPPA(w, ev.co)); }, 0);
-  const travel = R !== c.home ? rentFor(ev.cap) * 0.6 + allIds.length * (0.15 + tierOf(c) * 3) : 0;
+  const travel = (R !== c.home ? rentFor(ev.cap) * 0.6 + allIds.length * (0.15 + tierOf(c) * 3) : 0) * (ev.tour ? 0.45 : 1);
   res.costs = { prod: PROD[ev.lvl] * (ev.kind === 'PPV' ? 2 : 1), venue: rentFor(ev.cap) * (ev.major ? 1.2 : 1), talent: ppa, travel };
   res.cost = +(res.costs.prod + res.costs.venue + res.costs.talent + res.costs.travel).toFixed(1);
   const income = res.rev.tv + res.rev.gate + res.rev.ppv + res.rev.merch;
@@ -346,6 +348,7 @@ function runShow(ev, segs) {
   res.popAfter = { ...c.rp };
   allIds.forEach(i => { const d = G.w[i].pop - before[i]; if (Math.abs(d) >= 0.05) res.movers[i] = +d.toFixed(1); });
   G.results[ev.id] = res;
+  sponsorShow(ev, segs, res);
   if (ev.co !== G.player) {
     const top = res.segs[res.segs.length - 1];
     if (c.pop >= 30 || ev.kind === 'PPV') news(`${c.short} ${ev.name}: rated ${res.overall} (${grade(res.overall)}). Main event: ${top ? top.text : '—'}`, ev.co);
@@ -359,7 +362,7 @@ function exposure(c, ev, res) {
   const sat = r => maxLvl(c) < 3 ? 1 : Math.max(0.75, 1 - 0.08 * Object.values(G.cos).filter(o => o !== c && o.rp[r] > c.rp[r] && o.rp[r] >= 40 && maxLvl(o) >= 3).length);
   const move = (r, T, k, soft) => { const d = T - c.rp[r]; c.rp[r] = clamp(c.rp[r] + d * (d < 0 ? k * (soft ? 0 : 0.6) : k), 0.5, 100); };
   const liveCeil = clamp(6 * Math.log(Math.max(res.att, 20)) - 7, 0, 62);
-  move(ev.region, liveCeil * q, ev.major ? 0.03 : 0.015, true);
+  move(ev.region, liveCeil * q, (ev.major ? 0.03 : 0.015) * (ev.tour ? 1.6 : 1), true);
   if (ev.lvl > 0) for (const r of RK) move(r, Math.max(ceilFor(ev.lvl, r === c.home, c, r), ev.kind !== 'LIVE' ? intlCeil(c, r) : 0) * q * sat(r), ev.kind === 'PPV' ? 0.011 : ev.kind === 'TV' ? 0.006 : 0.0045, false);
   syncCo(c);
 }
@@ -417,9 +420,9 @@ function applySegment(s, r, ev, out, main) {
 // ===== AI card builder (also player auto-book) =====
 function buildCard(ev) {
   const co = ev.co, ppv = ev.kind === 'PPV', R = ev.region;
-  const pool = active(co).filter(w => w.cond > 35 && !w.nw).map(w => ({ w, k: popIn(w, R) + w.mom / 3 + rnd(-8, 8) })).sort((a, b) => b.k - a.k).map(x => x.w);
+  const pool = active(co).filter(w => w.cond > 35 && !w.nw && brandOK(w, ev)).map(w => ({ w, k: popIn(w, R) + w.mom / 3 + rnd(-8, 8) })).sort((a, b) => b.k - a.k).map(x => x.w);
   const used = new Set(), segs = [];
-  const free = w => w && !used.has(w.id) && w.inj <= 0 && inRoster(w, co) && w.last !== G.day;
+  const free = w => w && !used.has(w.id) && w.inj <= 0 && inRoster(w, co) && w.last !== G.day && brandOK(w, ev);
   const take = ws => ws.forEach(w => used.add(w.id));
   const nMatch = ppv ? (pool.length >= 18 ? 7 : 6) : ev.kind === 'TV' ? (ev.len >= 150 && pool.length >= 24 ? 7 : ev.len >= 100 && pool.length >= 16 ? 6 : 5) : clamp(Math.floor(pool.length / 2.4), 3, 6);
   const decide = (sides, T, inst) => {
@@ -443,7 +446,7 @@ function buildCard(ev) {
       if (ch.length < 3) continue; take(hs); take(ch);
       const sides = [T.holder.slice(), ch.map(w => w.id)]; segs.push({ type: 'match', mt: 'trios', sides, title: T.id, time: rint(10, 15), finish: 'clean', winner: decide(sides, T) });
     } else if (T.tag) {
-      const tm = Object.values(G.teams).find(t => t.co === co && t.m.every(m => free(G.w[m])) && !t.m.some(m => T.holder.includes(m)) && G.w[t.m[0]].g === T.div);
+      const tm = Object.values(G.teams).find(t => t.co === co && t.m.every(m => free(G.w[m])) && !t.m.some(m => T.holder.includes(m) || heldBy(m).some(x => x.tag)) && G.w[t.m[0]].g === T.div);
       if (!tm) continue; take(hs); take(tm.m.map(m => G.w[m]));
       const sides = [T.holder.slice(), tm.m.slice()]; segs.push({ type: 'match', mt: 'tag', sides, title: T.id, time: rint(10, 16), finish: 'clean', winner: decide(sides, T) });
     } else {
@@ -510,6 +513,7 @@ function advanceDay() {
 
 function weekly() {
   const wk = Math.floor(G.day / 7);
+  businessWeekly();
   for (const co in G.cos) {
     const c = G.cos[co]; const pay = roster(co).reduce((a, w) => a + (w.co === co && !w.ppa ? w.sal : 0), 0) / 52;
     const overhead = 0.03 + Math.pow(tierOf(c), 2) * 130; // office, staff, travel admin
@@ -524,8 +528,8 @@ function weekly() {
     w.mom = Math.round(w.mom * 0.82);
     if (w.co === 'FA') { for (const r of RK) w.rp[r] = clamp(w.rp[r] * 0.997, 1, 100); syncW(w); continue; }
     const c = G.cos[w.co];
-    if (G.day - w.last > 14) { for (const r of RK) w.rp[r] = clamp(w.rp[r] * 0.995, 1, 100); if (w.pop > 45) w.mor = clamp(w.mor - 3, 0, 100); }
-    else { w.mor = clamp(w.mor + (70 - w.mor) * 0.1, 0, 100); for (const r of RK) w.rp[r] = clamp(w.rp[r] * 0.998, 1, 100); const L = maxLvl(c); if (L >= 3) for (const r of RK) { const T = c.rp[r] * 0.75; if (w.rp[r] < T) w.rp[r] += 0.025 * (T - w.rp[r]) * (L - 2); } }
+    if (G.day - w.last > 14) { for (const r of RK) w.rp[r] = clamp(w.rp[r] * 0.995, 1, 100); }
+    else { for (const r of RK) w.rp[r] = clamp(w.rp[r] * 0.998, 1, 100); const L = maxLvl(c); if (L >= 3) for (const r of RK) { const T = c.rp[r] * 0.75; if (w.rp[r] < T) w.rp[r] += 0.025 * (T - w.rp[r]) * (L - 2); } }
     syncW(w);
     w.wk--;
     if (w.co === G.player) {
@@ -537,7 +541,7 @@ function weekly() {
       else { const old = w.co; leave(w); if (G.cos[old].pop > 35) news(`${w.name} has left ${G.cos[old].short} after their contract expired.`, old); if (old === G.player) mail('Talent Relations', `${w.name} has left`, `${w.name}'s contract expired and they are now a free agent.`, { wid: w.id }); }
     }
   }
-  G.feuds.forEach(f => f.heat -= 3);
+  G.feuds.forEach(f => f.heat -= (3 - 0.4 * ((G.cos[f.co] && G.cos[f.co].creative) || 0)) * (isSplit(G.cos[f.co]) ? 0.5 : 1)); // split brands: each rivalry only gets one show a week
   G.feuds = G.feuds.filter(f => f.heat > 0 && G.w[f.a].co === f.co && G.w[f.b].co === f.co && (f.co === G.player || G.day - f.start < 84 || (f.payDay && G.day <= f.payDay + 2)));
   for (const co in G.cos) if (co !== G.player) aiFeuds(co, roster(co).length > 30 ? 4 : 2);
   // AI signings
@@ -555,14 +559,14 @@ function weekly() {
   for (const r of RK) { let n = Object.values(G.w).filter(w => w.co === 'FA' && w.gen && w.home === r).length; while (n++ < (G.world ? 6 : 12)) genProspect(r); }
   if (wk % 52 === 4) {
     for (const w of Object.values(G.w)) {
-      w.age++;
-      if (w.age <= 28) for (let i = 0; i < 3; i++) { const k = pick(ALLATTR); w.a[k] = clamp(w.a[k] + 1, 1, 20); }
-      if (w.age >= 37) for (const k of ['stamina', 'athl', 'aerial']) if (Math.random() < 0.5) w.a[k] = clamp(w.a[k] - 1, 1, 20);
+      w.age++; // development and decline happen week to week (backstage.js)
     }
     // retire very old free agents
     for (const w of Object.values(G.w)) if (w.co === 'FA' && (!w.alt || !w.alt.length) && (w.age > 52 || (w.gen && w.age > 34 && w.pop < 20))) delete G.w[w.id];
     touch();
   }
+  backstageWeekly();
+  if (wk % 4 === 1) creativePitch();
   bookingWeekly();
   if (wk % 4 === 2) broadcastMarket();
   if (wk % 4 === 0 && wk > 0) boardReview();
@@ -624,7 +628,7 @@ function sign(w, co, sal, wk, ppa) {
   if (w.co !== 'FA' && w.co !== co) { leave(w, w.co); w.alt = w.alt || []; if (w.co !== 'FA' && w.co !== co && !w.alt.includes(w.co)) w.alt.push(w.co); }
   w.alt = w.alt.filter(a => a !== co);
   if (!ppa) [...w.alt].forEach(a => leave(w, a));
-  w.co = co; w.ppa = !!ppa; w.sal = +sal; w.wk = wk; w.mor = clamp(w.mor + 10, 0, 100); w.last = G.day - 1; touch();
+  w.co = co; w.ppa = !!ppa; w.sal = +sal; w.wk = wk; w.mor = clamp(w.mor + 10, 0, 100); w.last = G.day - 1; delete w.br; assignBrand(w, G.cos[co]); touch();
 }
 
 function boardReview() {

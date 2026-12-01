@@ -1,5 +1,5 @@
 // ===== UI for booking depth: pushes, gimmicks, managers, stipulations, storylines, tournaments =====
-// Continues the UI block opened in ui.js (shares its scope); concatenate straight after ui.js.
+// Continues the UI block opened in ui.js (shares its scope); concatenate straight after ui.js, then ui-backstage.js.
 
 const ANGLE_HINT = {
   attack: 'A beat-down builds heat fast. Keep it short and give the victim a reason to want revenge.',
@@ -16,7 +16,8 @@ const statusChips = w => {
   if (ct) h += ` <span class="chip K" title="#1 contender: ${esc(ct.name)}">#1</span>`;
   if (w.case && G.titles[w.case]) h += ` <span class="chip K" title="Holds a briefcase for the ${esc(G.titles[w.case].name)}">💼</span>`;
   if (w.nw) h += ` <span class="chip role" title="Manager / valet — doesn't wrestle">MGR</span>`;
-  return h;
+  if (w.mor < 25 && w.co === G.player) h += ` <span class="chip H" title="Very unhappy">☹</span>`;
+  return h + brandChip(w);
 };
 const caseHolders = () => roster(G.player).filter(w => w.case && G.titles[w.case] && G.titles[w.case].holder.length && !w.inj);
 
@@ -108,6 +109,7 @@ function extraWarnings(ev, segs) {
     if (MULTI_MIN[s.mt] && n < MULTI_MIN[s.mt]) out.push(`Segment ${i + 1}: a ${MT[s.mt][0]} needs at least ${MULTI_MIN[s.mt]} entrants.`);
     if (s.mt === 'cashin') { const h = G.w[s.sides[0][0]]; if (!h || !h.case) out.push(`Segment ${i + 1}: side 1 has no briefcase to cash in.`); else if (s.title !== h.case) out.push(`Segment ${i + 1}: ${h.name}'s briefcase is for the ${G.titles[h.case].name}.`); }
   });
+  if (ev.co === G.player && ev.brand && isSplit(P())) { const bad = [...new Set(segs.flatMap(segIds))].filter(i => G.w[i] && G.w[i].co === G.player && G.w[i].br && G.w[i].br !== ev.brand); if (bad.length) out.push(`${bad.map(wn).join(', ')} ${bad.length === 1 ? 'is' : 'are'} on the ${brandName(P(), G.w[bad[0]].br)} brand, not ${brandName(P(), ev.brand)}.`); }
   if (ev.co === G.player) {
     for (const f of G.feuds.filter(f => f.co === G.player && f.status !== 'paid' && isPayoffEvent(f, ev))) {
       if (!segs.some(s => storyMatch(s, ev) === f)) out.push(`Fans were promised ${wn(f.a)} vs ${wn(f.b)} tonight — leave it off and the storyline collapses.`);
@@ -192,6 +194,7 @@ S.tours = () => {
 
 // ---------- save migration ----------
 function migrateSave() {
+  if (!G.staff) backstageInit(null);
   if (!G.tdefs) bookingInit(typeof WORLD !== 'undefined' && WORLD && G.v === 3 ? (WORLD.tourneys || []) : []);
   G.tours = G.tours || {};
 }
@@ -242,4 +245,4 @@ Object.assign(CH, {
   fstip(el) { const f = G.feuds.find(x => x.id === el.dataset.id); if (f) f.stip = el.value; render(); },
   nt(el) { const k = el.dataset.k; UI.nt.name = $('#nt_name').value; UI.nt[k] = el.type === 'checkbox' ? el.checked : el.value; render(); }
 });
-} // end of UI block
+// (the UI block continues in ui-backstage.js, which closes it)
