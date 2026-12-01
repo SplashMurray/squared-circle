@@ -19,7 +19,7 @@ The older web-based versions (Electron for Windows, Capacitor for Android) are s
 - Grow the business: per-wrestler merchandise, negotiated TV deals (fee, length, quality clauses), sponsors with conditions, multi-city tours of real venues, and Raw/SmackDown-style brand splits.
 - Live in a world that keeps moving: wrestlers retire (with farewell runs and career-ending injuries), legends come back, a new class graduates from wrestling schools every June, and the world's history is kept — end-of-year awards, an annual Hall of Fame class, full title lineages back to the 1960s, records, and a dirt sheet with weekly ratings and rumours.
 
-Still being moved across to the native app: tournaments, multi-city tours, TV-deal negotiation and picture packs. Everything else above is in.
+Still being moved across to the native app: picture packs. Everything else above is in.
 
 ## Getting the app (no tools needed on your PC)
 Every push to `main` builds the app on GitHub:
