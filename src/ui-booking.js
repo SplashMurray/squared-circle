@@ -66,7 +66,7 @@ function charPanel(w, own) {
     ${w.case && G.titles[w.case] ? `<div>💼 Holds a briefcase for the <span class="nm" data-go="title:${w.case}">${esc(G.titles[w.case].name)}</span> — expires ${fmtDate((w.caseDay || G.day) + 365, false)}.${mine ? ' Choose “Briefcase Cash-in” as the match format to use it.' : ''}</div>` : ''}
     ${!ct && !w.case ? '<div class="muted">No title opportunity at the moment.</div>' : ''}
    </div></div>
-   <div class="panel"><h3>Honours</h3><div class="pb">${(w.hon || []).length ? w.hon.slice().reverse().map(h => `<div>🏆 ${esc(h)}</div>`).join('') : '<span class="muted">No tournament wins yet this save.</span>'}</div></div>
+   <div class="panel"><h3>Honours</h3><div class="pb">${[...(w.awards || []), ...(w.hon || [])].length ? [...(w.awards || []), ...(w.hon || [])].slice().reverse().map(h => `<div>🏆 ${esc(h)}</div>`).join('') : '<span class="muted">No tournament wins yet this save.</span>'}</div></div>
   </div>`;
 }
 
@@ -195,6 +195,7 @@ S.tours = () => {
 // ---------- save migration ----------
 function migrateSave() {
   if (!G.staff) backstageInit(null);
+  if (!G.dirt) legacyInit(null);
   if (!G.tdefs) bookingInit(typeof WORLD !== 'undefined' && WORLD && G.v === 3 ? (WORLD.tourneys || []) : []);
   G.tours = G.tours || {};
 }

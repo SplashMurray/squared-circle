@@ -110,7 +110,7 @@ function storyHook(s, r, ev, out) {
     (f.beats = f.beats || []).push({ d: G.day, t: out.desc, r }); if (f.beats.length > 14) f.beats.shift();
     if (s.type === 'match' && !MULTI.includes(s.mt) && s.sides.findIndex(sd => sd.includes(f.a)) !== s.sides.findIndex(sd => sd.includes(f.b))) {
       if (isPayoffEvent(f, ev)) {
-        f.status = 'paid'; f.ended = G.day;
+        f.status = 'paid'; f.ended = G.day; (G.fotY = G.fotY || []).push({ y: dateOf(G.day).getUTCFullYear(), a: f.a, b: f.b, an: wn(f.a), bn: wn(f.b), co: f.co, s: f.heat + r + (f.beats || []).length * 2 }); if (G.fotY.length > 60) G.fotY.shift();
         if (s.winner >= 0) s.sides[s.winner].forEach(i => popAdj(G.w[i], 2 + f.heat / 40, ev));
         out.text += ` The ${wn(f.a)}–${wn(f.b)} storyline paid off${f.heat >= 70 ? ' in front of a red-hot crowd' : ''}.`;
         if (G.cos[ev.co].pop >= 35 || ev.co === G.player) news(`${wn(f.a)} vs ${wn(f.b)} delivered its blow-off at ${G.cos[ev.co].short} ${ev.name}.`, ev.co);

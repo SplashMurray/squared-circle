@@ -18,6 +18,7 @@ Both work fully offline. Saves are stored on the device.
 - Run the locker room: morale has visible causes (pay, push, air time, results, titles, friends and enemies, storylines, merch sales), and real-life relationships from the data affect chemistry, heat and backstage trouble.
 - Hire road agents, a head trainer and a creative team; open a dojo that graduates a class of homegrown trainees every year; watch young talent develop towards their hidden potential.
 - Grow the business: per-wrestler merchandise, negotiated TV deals (fee, length, quality clauses), sponsors with conditions, multi-city tours of real venues, and Raw/SmackDown-style brand splits.
+- Live in a world that keeps moving: wrestlers retire (with farewell runs and career-ending injuries), legends come back, a new class graduates from wrestling schools every June, and the world's history is kept — end-of-year awards, an annual Hall of Fame class, full title lineages back to the 1960s, records, and a dirt sheet with weekly ratings and rumours.
 
 ## Getting the apps (no tools needed on your PC)
 
@@ -59,10 +60,10 @@ npm start               # runs the Windows/desktop app
 npm run dist:win        # builds the Windows installers into dist/ (on Windows)
 npm run android:open    # prepares the Android project and opens it in Android Studio (needs Android Studio + JDK 21)
 ```
-The game itself lives in `src/` (`data.js`, `engine.js`, `booking.js`, `backstage.js`, `world.js`, `ui.js`, `ui-booking.js`, `ui-backstage.js`, `style.css`; the two `ui-*.js` files continue the block opened in `ui.js`, so they must stay in that order). `scripts/build-web.mjs` assembles it into `www/` for both apps.
+The game itself lives in `src/` (`data.js`, `engine.js`, `booking.js`, `backstage.js`, `legacy.js`, `world.js`, `ui.js`, `ui-booking.js`, `ui-backstage.js`, `ui-legacy.js`, `style.css`; the `ui-*.js` files continue the block opened in `ui.js`, so they must stay in that order). `scripts/build-web.mjs` assembles it into `www/` for both apps.
 
 ## Updating the wrestling world
-The world (promotions, wrestlers, champions, TV deals, gimmicks, managers, annual tournaments, relationships, road agents, dojos, brands and venues) is in `data/world.json`, converted from a TEW IX real-world database:
+The world (promotions, wrestlers, champions, TV deals, gimmicks, managers, annual tournaments, relationships, road agents, dojos, brands, venues, title lineages, past awards, the Hall of Fame, retired legends and wrestling schools) is in `data/world.json`, converted from a TEW IX real-world database:
 ```
 python3 scripts/convert_tew.py "path/to/TEW9.mdb" data/world.json
 ```

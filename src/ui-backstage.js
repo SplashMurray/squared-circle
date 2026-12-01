@@ -1,5 +1,5 @@
 // ===== UI for backstage & business: locker room, staff, dojo, business, tours, brands =====
-// Continues the UI block opened in ui.js (shares its scope); concatenate after ui-booking.js. Closes the block.
+// Continues the UI block opened in ui.js (shares its scope); concatenate after ui-booking.js, then ui-legacy.js.
 
 const morBar = w => `<div class="row" style="flex-wrap:nowrap;gap:6px"><span style="width:24px;text-align:right">${Math.round(w.mor)}</span><div class="sp" style="min-width:60px">${bar(w.mor)}</div></div>`;
 const causeChips = (m, n = 3) => Object.entries(m || {}).filter(([, v]) => v).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, n).map(([k, v]) => `<span class="chip ${v > 0 ? 'F' : 'H'}" title="${MORC[k]} ${v > 0 ? '+' : ''}${v}">${MORC[k]} ${v > 0 ? '+' : ''}${v}</span>`).join(' ');
@@ -17,6 +17,7 @@ function backstagePanel(w) {
    <div class="panel"><h3>Development & business</h3><div class="pb" style="display:grid;gap:8px">
     <div class="row small"><span class="muted">Potential</span><span class="sp"></span>${potText(w)}</div>
     <div class="row small"><span class="muted">Improved this save</span><span class="sp"></span><b>${w.dev ? '+' + w.dev + ' attribute points' : '—'}</b></div>
+    ${w.school ? `<div class="row small"><span class="muted">Trained at</span><span class="sp"></span>${esc(w.school)}${w.rookie ? ' (class of ' + w.rookie + ')' : ''}</div>` : ''}
     ${w.dojo ? `<div class="row small"><span class="muted">Trained at</span><span class="sp"></span>${esc((G.cos[w.dojo] && G.cos[w.dojo].dojo && G.cos[w.dojo].dojo.name) || 'a dojo')}</div>` : ''}
     <div class="row small"><span class="muted">Merch this week</span><span class="sp"></span><b>${w.ms ? money(w.ms) : '—'}</b></div>
     <div class="row small"><span class="muted">Merch this year</span><span class="sp"></span><b>${w.msY ? money(w.msY) : '—'}</b></div>
@@ -243,4 +244,4 @@ Object.assign(CH, {
   brand(el) { const w = G.w[el.dataset.id]; w.br = +el.value || undefined; for (const t of titlesOf(G.player)) t.brand = brandOfTitle(t); render(); },
   tf(el) { const k = el.dataset.k; UI.tf.name = $('#tf_name') ? $('#tf_name').value : UI.tf.name; UI.tf[k] = el.type === 'checkbox' ? el.checked : k === 'region' ? el.value : +el.value; render(); }
 });
-} // end of UI block
+// (the UI block continues in ui-legacy.js, which closes it)

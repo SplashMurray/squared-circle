@@ -181,7 +181,7 @@ for u, w in W.items():
                co=FID[prim['FedUID']] if prim else 'FA', alt=[FID[c['FedUID']] for c in cs[1:] if FID[c['FedUID']] != (FID[prim['FedUID']] if prim else None)],
                ppa=not (prim and prim['WrittenContract']), wk=wk, al='F' if (prim['Face'] if prim else True) else 'H',
                pic=(prim['Picture'] if prim and prim['Picture'] else w['Picture']) or '', occ=bool(not w['Position_Wrestler'] and w['Position_Occasional']),
-               rsp=a20(s['Respect']), **({'br': prim['Brand']} if prim and len(BRANDS[prim['FedUID']]) >= 2 and prim['Brand'] in BRANDS[prim['FedUID']] else {}),
+               rsp=a20(s['Respect']), **({'ra': w['Age_Retires']} if w['Age_Retires'] else {}), **({'deb': (datetime.date(1899, 12, 30) + datetime.timedelta(days=int(w['DebutDate']))).year} if w['DebutDate'] and w['DebutDate'] > 0 else {}), **({'br': prim['Brand']} if prim and len(BRANDS[prim['FedUID']]) >= 2 and prim['Brand'] in BRANDS[prim['FedUID']] else {}),
                gim=[(prim['PlasterCaster_Gimmick'] or '') if prim else '', (prim['PlasterCaster_Rating'] * 16 if prim and prim['PlasterCaster_Rating'] and prim['PlasterCaster_Rating'] > 0 else 45)], mgrUID=(prim['Manager'] if prim else 0))
     if rec['n'] in ('', None): continue
     WIDX[u] = len(wout); wout.append(rec)
@@ -233,7 +233,7 @@ for u, bl in byfed.items():
             hs = [WIDX[b['Holder%d' % i]] for i in (1, 2, 3) if b['Holder%d' % i] in WIDX][:b['Style']]
             if b['Style'] == 1: hs = hs[:1]
             titles.append(dict(co=FID[u], name=b['Name'] if 'Champion' in b['Name'] else b['Name'] + (' Championship' if b['Style'] == 1 else ' Championships'),
-                               div='F' if g == 2 else 'M', tag=b['Style'] >= 2, size=b['Style'], tier=1 if (b['Style'] == 1 and (k == 0 or b['Prestige'] >= 0.85 * sing[0]['Prestige'])) else 2, prestige=max(10, b['Prestige']), holder=hs,
+                               div='F' if g == 2 else 'M', tag=b['Style'] >= 2, size=b['Style'], tier=1 if (b['Style'] == 1 and (k == 0 or b['Prestige'] >= 0.85 * sing[0]['Prestige'])) else 2, prestige=max(10, b['Prestige']), holder=hs, buid=b['UID'],
                                since=int(GAME_DAY - b['BeltCaptured']) if b['BeltCaptured'] and b['BeltCaptured'] > 0 else 60, pic=b['Picture']))
 
 for u, rv in REVIVE.items():
@@ -323,9 +323,50 @@ for l in R('tblLocation'):
     venues[GROUP[l['Region']][0]].append([l['Name'], l['Capacity'], l['Importance']])
 venues = {g: [v[:2] for v in sorted(vs, key=lambda v: -v[2])[:80]] for g, vs in venues.items()}
 
+# ---------------- history: title lineages, awards, Hall of Fame, legends, schools ----------------
+WN = {w['UID']: w['Name'] for w in W.values()}
+pre = defaultdict(list)
+for h in R('tblBeltPreHistory'):
+    if h['BeltLost'] and h['BeltLost'] > 0 and h['BeltCaptured'] and h['BeltCaptured'] > 0:
+        nm = ' & '.join(x for x in [h['Holder_Name1'] or WN.get(h['Holder1'], ''), h['Holder_Name2'] or WN.get(h['Holder2'], ''), h['Holder_Name3'] or WN.get(h['Holder3'], '')] if x)
+        pre[h['BeltUID']].append((h['BeltOrder'], nm, int(h['BeltCaptured'] - GAME_DAY), int(h['BeltLost'] - GAME_DAY), h['Defences']))
+nlin = 0
+for t in titles:
+    u = t.pop('buid', None)
+    if u in pre: t['lin'] = [list(x[1:]) for x in sorted(pre[u])]; nlin += len(t['lin'])
+FEDN = {f['UID']: f['Name'] for f in feds.values()}
+eoy = []
+for a in R('tblEOYAward'):
+    tag = ' & '.join(x for x in [WN.get(a['MaleTag1'], ''), WN.get(a['MaleTag2'], '')] if x)
+    eoy.append(dict(y=a['Year'], wotym=WN.get(a['MaleOverall'], ''), wotyf=WN.get(a['FemaleOverall'], ''), rook=WN.get(a['MaleYoung'], ''), tag=tag, imp=WN.get(a['Improved'], ''),
+                    match=a['Match'] or '', at=a['Match_At'] or '', show=a['Card'] or '', promo=FEDN.get(a['Fed'], '')))
+hall = []
+for h in R('tblHall'):
+    nm = ' & '.join(x for x in [WN.get(h['Worker1UID'], ''), WN.get(h['Worker2UID'], '')] if x) or h['RecordName']
+    y = (datetime.date(1899, 12, 30) + datetime.timedelta(days=int(h['InductedDate']))).year if h['InductedDate'] and h['InductedDate'] > 0 else 0
+    hall.append(dict(n=nm, y=y, icon=bool(h['Icon'])))
+legends = []
+for u, w in W.items():
+    if not w['Retired'] or w['Dead'] or u not in O or u not in S or w['NonWrestler'] if 'NonWrestler' in w else False: continue
+    rp = groupavg(O[u]); pk = max(rp.values())
+    if pk < 25: continue
+    bd = w['Birthday']; age = int((GAME_DAY - bd) / 365.25) if bd and bd > 0 else 55
+    if age < 25 or age > 95: continue
+    nat = NAT.get(w['Nationality'], 'INT'); s_ = S[u]
+    legends.append(dict(n=w['Name'], g='F' if w['Gender'] == 5 else 'M', age=age, nat=nat, home=NATREG.get(nat, 'EU'), st=style(s_, nat), rp=[rp[g] for g in RK],
+                        a=[a20(s_['Brawl']), a20(s_['Technical']), a20(s_['Air']), a20(s_['Power']), a20(s_['Psych']), a20(s_['Safety']), a20(s_['Charisma']), a20(s_['Mic']), a20(s_['Act']), a20(s_['Looks']), a20(s_['Star']), a20(s_['Stamina']), a20(s_['Tough']), a20(s_['Athletic'])],
+                        pic=w['Picture'] or '', **({'deb': (datetime.date(1899, 12, 30) + datetime.timedelta(days=int(w['DebutDate']))).year} if w['DebutDate'] and w['DebutDate'] > 0 else {})))
+legends = sorted(legends, key=lambda l: -max(l['rp']))[:450]
+owned = {d['name'] for d in DOJOS.values()}
+schools = []
+for d in R('tblDojo'):
+    if not d['Active'] or d['Name'] in owned or d['Based_In'] not in GROUP or (d['DojoClosing'] not in (NONE, 0) and d['DojoClosing'] < GAME_DAY): continue
+    schools.append(dict(n=d['Name'], r=GROUP[d['Based_In']][0], q=d['Training'], g={1: 'M', 5: 'F'}.get(d['Gender'], 'X')))
+print('lineage reigns', nlin, 'eoy', len(eoy), 'hall', len(hall), 'legends', len(legends), 'schools', len(schools), Counter(x['r'] for x in schools))
+
 info = R('tblInfo')[0]
 world = dict(source=info['Title'], credit='World data converted from Real World Chronicles (RWC August 2026) by Team RWC — Questlove & Regulus, with thanks to Fleisch, southside_hitmen, Devil_Cyborg & NLG.',
-             picdir=info['Picdir'], cos=sorted(cos, key=lambda c: -c['prestige']), w=wout, titles=titles, teams=teams, stables=stables, tourneys=tourneys, rels=rels, staff=staff, venues=venues)
+             picdir=info['Picdir'], cos=sorted(cos, key=lambda c: -c['prestige']), w=wout, titles=titles, teams=teams, stables=stables, tourneys=tourneys, rels=rels, staff=staff, venues=venues, eoy=eoy, hall=hall, legends=legends, schools=schools)
 json.dump(world, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('rels', len(rels), Counter(r[3] for r in rels)); print('dojos', len(DOJOS), 'brands', {FID[u]: len(b) for u, b in BRANDS.items()})
 print('tournaments', len(tourneys), Counter(t['kind'] for t in tourneys)); print('promotions', len(cos), 'wrestlers', len(wout), 'with company', sum(1 for w in wout if w['co'] != 'FA'), 'titles', len(titles), 'teams', len(teams), 'stables', len(stables))

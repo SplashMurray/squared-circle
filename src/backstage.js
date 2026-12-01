@@ -37,14 +37,15 @@ function develop(w, c) {
   if (w.nw) return;
   if (w.pot == null) w.pot = rollPot(w);
   const a = w.age;
-  let p = a <= 24 ? 0.05 : a <= 28 ? 0.035 : a <= 32 ? 0.02 : 0.006;
+  // roughly +1 overall a year for a young wrestler with a good trainer (14 attribute points), tapering with age
+  let p = a <= 24 ? 0.12 : a <= 28 ? 0.08 : a <= 32 ? 0.03 : 0.01;
   p *= 0.6 + 0.15 * (c.trainer || 0);
-  if (c.dojo && a <= 26) p += Math.max(c.dojo.q, 30 + 15 * (c.trainer || 0)) / 2000;
-  if (relsOf(w.id).some(r => r.m && r.b === w.id && G.w[r.a] && inRoster(G.w[r.a], w.co))) p += 0.015;
+  if (c.dojo && a <= 26) p += Math.max(c.dojo.q, 30 + 15 * (c.trainer || 0)) / 1000;
+  if (relsOf(w.id).some(r => r.m && r.b === w.id && G.w[r.a] && inRoster(G.w[r.a], w.co))) p += 0.03;
   if (G.day - w.last <= 14) p *= 1.2; // ring time helps
   if (overall(w) < w.pot && Math.random() < p) {
     const pref = DEV_ATTR[w.style] || []; const cand = [...pref, ...pref, 'psych', 'safety', 'char', 'mic', 'stamina', ...ALLATTR].filter(k => w.a[k] < 20);
-    const k = pick(cand); if (k) { w.a[k]++; w.dev = (w.dev || 0) + 1; }
+    const k = pick(cand); if (k) { w.a[k]++; w.dev = (w.dev || 0) + 1; w.devY = (w.devY || 0) + 1; }
   }
   if (a >= 35 && Math.random() < (a - 34) * 0.012 * ((c.trainer || 0) >= 3 ? 0.7 : 1)) { const k = pick(['stamina', 'athl', 'aerial', 'power', 'look']); w.a[k] = clamp(w.a[k] - 1, 1, 20); }
 }
@@ -374,6 +375,6 @@ function splitProblems(names, assign, extra) {
 function aiBrandSplit(c) {
   const weekly = c.shows.filter(s => (s.every || 1) === 1);
   const ros = roster(c.id).filter(w => w.co === c.id && !w.nw).length;
-  if (!isSplit(c) && weekly.length >= 2 && ros >= 70 && Math.random() < 0.3) createSplit(c, weekly.slice(0, 2).map(s => s.name.replace(new RegExp('^' + c.short + '\\s*', 'i'), '') || s.name), c.shows.map(s => { const k = weekly.indexOf(s); return k >= 0 && k < 2 ? k + 1 : 0; }), []);
+  if (!isSplit(c) && weekly.length >= 2 && ros >= 90 && power(c) >= 60 && Math.random() < 0.2) createSplit(c, weekly.slice(0, 2).map(s => s.name.replace(new RegExp('^' + c.short + '\\s*', 'i'), '') || s.name), c.shows.map(s => { const k = weekly.indexOf(s); return k >= 0 && k < 2 ? k + 1 : 0; }), []);
   else if (isSplit(c) && ros < 40 && Math.random() < 0.5) endSplit(c);
 }

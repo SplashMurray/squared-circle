@@ -175,7 +175,7 @@ function newGame(player, booker, custom) {
   } else {
     mail('Board of Directors', `Welcome to ${c.short}`, `Welcome aboard, ${G.booker}.\n\nThe board has appointed you Head Booker of ${c.name}. Put on great shows, grow the company's popularity across its regions, and keep the finances healthy.\n\nThe board expects an average show rating of at least ${boardTarget(c)} and will review confidence every four weeks.\n\nNote: champions were seeded from each roster's top stars at the start of this save — reassign them on the Championships screen if you'd rather follow real-world lineages.`, { go: 'home' });
   }
-  bookingInit([]); backstageInit(null);
+  bookingInit([]); backstageInit(null); legacyInit(null);
   return G;
 }
 
@@ -185,7 +185,7 @@ function rosterIndex() { if (RC && RC.g === G && RC.v === G.rv) return RC; const
 const roster = co => (rosterIndex().m[co] || []).slice();
 const inRoster = (w, co) => w.co === co || (!!w.alt && w.alt.includes(co));
 const active = co => roster(co).filter(w => w.inj <= 0);
-const wn = id => (G.w[id] ? G.w[id].name : '?');
+const wn = id => (G.w[id] ? G.w[id].name : G.ret && G.ret[id] ? G.ret[id].name : '?');
 const names = ids => ids.map(wn).join(' & ');
 function mail(from, subj, body, extra = {}) { G.inbox.unshift(Object.assign({ id: nid('m'), day: G.day, from, subj, body, read: false }, extra)); if (G.inbox.length > 150) G.inbox.length = 150; }
 function news(text, co) { G.news.unshift({ day: G.day, text, co }); if (G.news.length > 250) G.news.length = 250; }
@@ -373,7 +373,7 @@ function applySegment(s, r, ev, out, main) {
   const label = G.cos[ev.co].short + ' ' + ev.name;
   const PF = w => PUSH[pushOf(w, ev.co)]; const multi = s.type === 'match' && MULTI.includes(s.mt);
   ids.forEach(i => { const w = G.w[i]; w.last = G.day; w.mor = clamp(w.mor + 2, 0, 100); const d = (r - (38 + popIn(w, R) * 0.4)) / 30 * mult * (multi ? 0.4 : 1); popAdj(w, d * (d > 0 ? PF(w).gain : PF(w).loss), ev); const m = mgrOf(w); if (m && d > 0) popAdj(m, d * 0.3, ev); });
-  const H = (w, res) => { w.hist.unshift({ d: G.day, e: label, t: out.text, r, res }); if (w.hist.length > 15) w.hist.pop(); };
+  const H = (w, res) => { w.hist.unshift({ d: G.day, e: label, t: out.text, r, res }); if (w.hist.length > 15) w.hist.pop(); yStat(w, r, res, s); };
   if (s.type === 'match') {
     const t = s.time;
     ids.forEach(i => { const w = G.w[i]; w.cond = clamp(w.cond - t * 1.4 * (1.15 - w.a.stamina / 30), 5, 100); });
@@ -392,19 +392,19 @@ function applySegment(s, r, ev, out, main) {
       if (!retained && !['dq', 'co', 'nc'].includes(s.finish)) {
         const newH = T.tag ? ws.slice(0, T.size || 2) : [ws[0]];
         const last = T.reigns[T.reigns.length - 1]; if (last && last.to === null) last.to = G.day;
-        T.holder = newH; T.since = G.day; T.reigns.push({ h: [...newH], from: G.day, to: null });
+        T.holder = newH; T.since = G.day; T.reigns.push({ h: [...newH], n: names(newH), from: G.day, to: null, def: 0 });
         newH.forEach(i => { popAdj(G.w[i], 3, ev); G.w[i].mom = clamp(G.w[i].mom + 10, -50, 50); });
         out.text += ` NEW ${T.name.toUpperCase()}!`; out.titleChange = true;
         const msg = `${names(newH)} won the ${T.name} at ${label}.`;
         news(msg, ev.co); if (ev.co !== G.player && T.tier === 1 && G.cos[ev.co].pop >= 50) mail('News Desk', `Title change in ${G.cos[ev.co].short}`, msg);
-      } else out.text += ` (${T.name} retained)`;
+      } else { out.text += ` (${T.name} retained)`; const lr = T.reigns[T.reigns.length - 1]; if (retained && lr && lr.to === null) lr.def = (lr.def || 0) + 1; }
       T.prestige = clamp(T.prestige + (r - 58) / 22, 5, 100);
     }
     if (!multi) for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const f = feudBetween(ids[i], ids[j]); if (f) f.heat = clamp(f.heat + (f.payoff && !isPayoffEvent(f, ev) ? 3 : 6) + (r - 55) / 6, 0, 100); }
     ids.forEach(i => {
       const w = G.w[i]; const p = 0.0045 * t / 10 * (w.cond < 50 ? 2 : 1) * (w.a.tough < 9 ? 1.5 : 1) * (STIPS[s.stip || 'none'] || STIPS.none)[2] * (multi ? 0.5 : 1);
       if (Math.random() < p) {
-        w.inj = rint(7, 60); out.text += ` ${w.name} was injured during the match.`;
+        w.inj = Math.random() < 0.05 ? rint(120, 300) : rint(7, 60); out.text += ` ${w.name} was ${w.inj >= 120 ? 'seriously ' : ''}injured during the match.`; careerInjury(w, w.inj);
         if (w.co === G.player) mail('Medical Team', `${w.name} injured`, `${w.name} picked up an injury during ${ev.name} and is expected to miss around ${Math.ceil(w.inj / 7)} week(s).\n\nAny titles they hold remain on them unless you vacate.`, { wid: w.id });
       }
     });
@@ -415,9 +415,8 @@ function applySegment(s, r, ev, out, main) {
   }
   storyHook(s, r, ev, out); titleHook(s, out, ev);
   if (s.tour) tourResult(s.tour.tid, s.tour.mid, s.winner, r);
+  recordMatch(s, r, ev, out.text);
 }
-
-// ===== AI card builder (also player auto-book) =====
 function buildCard(ev) {
   const co = ev.co, ppv = ev.kind === 'PPV', R = ev.region;
   const pool = active(co).filter(w => w.cond > 35 && !w.nw && brandOK(w, ev)).map(w => ({ w, k: popIn(w, R) + w.mom / 3 + rnd(-8, 8) })).sort((a, b) => b.k - a.k).map(x => x.w);
@@ -547,7 +546,7 @@ function weekly() {
   // AI signings
   for (const co in G.cos) {
     if (co === G.player) continue; const c = G.cos[co];
-    const target = Math.max(c.target || 12, SIZE_ROSTER[sizeIdx(c)]);
+    const target = Math.round(Math.max(c.target || 12, SIZE_ROSTER[sizeIdx(c)]) * (isSplit(c) ? 1.4 : 1)); // each brand needs its own roster
     let need = target - roster(co).length, n = 0;
     while (need-- > 0 && n++ < 3 && (c.money > 0 || roster(co).length < 8)) {
       const fa = Object.values(G.w).filter(w => w.co === 'FA' && (c.ppa ? askPPA(w, co) * 30 : askSalary(w, co)) < Math.max(c.money * 0.5, 15) && (c.pop < 45 ? w.home === c.home : true) && (co === 'NXT' ? w.age <= 32 && w.pop < 66 : true) && willing(w, c) < 1.6)
@@ -566,6 +565,7 @@ function weekly() {
     touch();
   }
   backstageWeekly();
+  legacyWeekly();
   if (wk % 4 === 1) creativePitch();
   bookingWeekly();
   if (wk % 4 === 2) broadcastMarket();

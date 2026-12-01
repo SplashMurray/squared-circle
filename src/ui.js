@@ -10,6 +10,7 @@ const IC = {
   planner: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>', schedule: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   titles: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>', feuds: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3-3z"/>',
   locker: '<rect x="4" y="3" width="7" height="18" rx="1"/><rect x="13" y="3" width="7" height="18" rx="1"/><path d="M9 10v2M15 10v2"/>', business: '<path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3M3 12h18"/>',
+  history: '<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',
   tours: '<path d="M3 5h5v5H3zM3 14h5v5H3zM8 7.5h3v9H8M11 12h4M15 9.5h6v5h-6z"/>',
   world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', scout: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
   fin: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
@@ -18,7 +19,7 @@ const IC = {
 const face = (w, sz = 22) => { const u = w && picUrl('p', w.pic); return u ? `<img src="${u}" alt="" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;background:#0f1114">` : ''; };
 const logoImg = (c, h = 26) => { const u = c && picUrl('l', c.logo); return u ? `<img src="${u}" alt="${esc(c.short)}" style="height:${h}px;max-width:${h * 2.6}px;object-fit:contain;vertical-align:middle">` : ''; };
 const regBars = (rp, col) => `<div style="display:grid;gap:6px">${RK.map(r => `<div><div class="row small"><span class="lbl">${REGIONS[r]}</span><span class="sp"></span><b>${rp[r].toFixed(0)}</b></div>${bar(rp[r], col)}</div>`).join('')}</div>`;
-const NAV = [['home', 'Home'], ['inbox', 'Inbox'], ['roster', 'Roster'], ['locker', 'Locker Room'], ['planner', 'Show Planner'], ['schedule', 'Schedule'], ['titles', 'Championships'], ['feuds', 'Storylines'], ['tours', 'Tournaments'], ['scout', 'Talent Search'], ['world', 'World'], ['company', 'Company & Board'], ['fin', 'Finances'], ['business', 'Business'], ['news', 'News'], ['settings', 'Save & Settings']];
+const NAV = [['home', 'Home'], ['inbox', 'Inbox'], ['roster', 'Roster'], ['locker', 'Locker Room'], ['planner', 'Show Planner'], ['schedule', 'Schedule'], ['titles', 'Championships'], ['feuds', 'Storylines'], ['tours', 'Tournaments'], ['scout', 'Talent Search'], ['world', 'World'], ['company', 'Company & Board'], ['fin', 'Finances'], ['business', 'Business'], ['news', 'News'], ['history', 'History'], ['settings', 'Save & Settings']];
 
 const P = () => G.cos[G.player];
 const attCls = v => v <= 5 ? 'a1' : v <= 10 ? 'a2' : v <= 15 ? 'a3' : 'a4';
@@ -29,7 +30,7 @@ const starsH = n => { let h = ''; for (let i = 1; i <= 5; i++) h += n >= i ? '�
 const lum = h => { h = (h || '#444').replace('#', ''); return (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000; };
 const badge = co => { const c = G.cos[co]; return c ? `<span class="badge" style="--b:${c.color};--bf:${lum(c.color) > 150 ? '#111' : '#fff'}">${esc(c.short)}</span>` : `<span class="badge" style="--b:#3a3f49">FA</span>`; };
 const kindL = k => k === 'PPV' ? 'Major event' : k === 'TV' ? 'Weekly TV' : 'Live event';
-const wl = id => G.w[id] ? `<span class="nm" data-go="profile:${id}">${esc(G.w[id].name)}</span>` : '<span class="muted">Vacant</span>';
+const wl = id => G.w[id] ? `<span class="nm" data-go="profile:${id}">${esc(G.w[id].name)}</span>` : G.ret && G.ret[id] ? `<span class="nm muted" data-go="profile:${id}">${esc(G.ret[id].name)}</span>` : '<span class="muted">Vacant</span>';
 const wls = ids => ids.length ? ids.map(wl).join(' & ') : '<span class="muted">Vacant</span>';
 const momH = m => m > 8 ? `<span class="up">▲▲</span>` : m > 2 ? `<span class="up">▲</span>` : m < -8 ? `<span class="dn">▼▼</span>` : m < -2 ? `<span class="dn">▼</span>` : '<span class="muted">●</span>';
 const morH = m => m >= 75 ? '<span class="up">Superb</span>' : m >= 55 ? 'Good' : m >= 35 ? '<span style="color:var(--mid)">Poor</span>' : '<span class="dn">Very poor</span>';
@@ -106,7 +107,7 @@ S.inbox = () => {
   if (m) m.read = true;
   const list = G.inbox.map(x => `<div class="mi ${x.read ? '' : 'u'} ${m && x.id === m.id ? 'on' : ''}" data-act="openmail" data-arg="${x.id}"><b>${esc(x.subj)}</b><div>${esc(x.from)} · ${fmtDate(x.day, false)}</div></div>`).join('');
   return { t: 'Inbox', sub: `${G.inbox.filter(x => !x.read).length} unread`, h: `<div class="inbox"><div class="panel mlist">${list || '<div class="pb muted">Empty</div>'}</div>
-   <div class="panel" style="overflow:auto">${m ? `<h3>${esc(m.subj)}<span class="r">${esc(m.from)} · ${fmtDate(m.day)}</span></h3><div class="pb"><div class="mbody">${esc(m.body)}</div><div class="row" style="margin-top:16px">${m.wid ? `<button class="btn p" data-go="profile:${m.wid}">View ${esc(wn(m.wid))}</button>` : ''}${m.go ? `<button class="btn" data-go="${m.go}">Go to ${m.go}</button>` : ''}${m.spon && !m.done ? `<button class="btn p" data-act="acceptspon" data-arg="${m.id}">Accept sponsorship</button><button class="btn" data-act="declinespon" data-arg="${m.id}">Decline</button>` : m.spon ? `<span class="muted">${esc(m.done)}</span>` : ''}${m.pitch && !m.done ? `<button class="btn p" data-act="startpitch" data-arg="${m.id}">Start this storyline</button>` : m.pitch ? `<span class="muted">${esc(m.done)}</span>` : ''}${m.tvrenew && !m.done ? `<button class="btn p" data-act="tvneg" data-arg="${m.id}">Negotiate renewal</button>` : m.tvrenew ? `<span class="muted">${esc(m.done)}</span>` : ''}${m.offer >= 3 && !m.region && !m.done ? `<button class="btn p" data-act="tvneg" data-arg="${m.id}">Negotiate</button><button class="btn" data-act="declineoffer" data-arg="${m.id}">Decline</button>` : m.offer && !m.done ? `<button class="btn p" data-act="acceptoffer" data-arg="${m.id}">Accept offer</button><button class="btn" data-act="declineoffer" data-arg="${m.id}">Decline</button>` : m.offer ? `<span class="muted">${esc(m.done)}</span>` : ''}</div></div>` : ''}</div></div>` };
+   <div class="panel" style="overflow:auto">${m ? `<h3>${esc(m.subj)}<span class="r">${esc(m.from)} · ${fmtDate(m.day)}</span></h3><div class="pb"><div class="mbody">${esc(m.body)}</div><div class="row" style="margin-top:16px">${m.wid ? `<button class="btn p" data-go="profile:${m.wid}">View ${esc(wn(m.wid))}</button>` : ''}${m.go ? `<button class="btn" data-go="${m.go}">Go to ${m.go}</button>` : ''}${m.stay && !m.done ? `<button class="btn p" data-act="stay" data-arg="${m.id}">Offer a better deal to stay</button>` : m.stay ? `<span class="muted">${esc(m.done)}</span>` : ''}${m.spon && !m.done ? `<button class="btn p" data-act="acceptspon" data-arg="${m.id}">Accept sponsorship</button><button class="btn" data-act="declinespon" data-arg="${m.id}">Decline</button>` : m.spon ? `<span class="muted">${esc(m.done)}</span>` : ''}${m.pitch && !m.done ? `<button class="btn p" data-act="startpitch" data-arg="${m.id}">Start this storyline</button>` : m.pitch ? `<span class="muted">${esc(m.done)}</span>` : ''}${m.tvrenew && !m.done ? `<button class="btn p" data-act="tvneg" data-arg="${m.id}">Negotiate renewal</button>` : m.tvrenew ? `<span class="muted">${esc(m.done)}</span>` : ''}${m.offer >= 3 && !m.region && !m.done ? `<button class="btn p" data-act="tvneg" data-arg="${m.id}">Negotiate</button><button class="btn" data-act="declineoffer" data-arg="${m.id}">Decline</button>` : m.offer && !m.done ? `<button class="btn p" data-act="acceptoffer" data-arg="${m.id}">Accept offer</button><button class="btn" data-act="declineoffer" data-arg="${m.id}">Decline</button>` : m.offer ? `<span class="muted">${esc(m.done)}</span>` : ''}</div></div>` : ''}</div></div>` };
 };
 
 S.roster = () => {
@@ -128,7 +129,7 @@ S.roster = () => {
 };
 
 S.profile = () => {
-  const w = G.w[UI.p]; if (!w) return { t: 'Not found', h: '' };
+  const w = G.w[UI.p]; if (!w) return G.ret && G.ret[UI.p] ? retiredProfile(G.ret[UI.p]) : { t: 'Not found', h: '' };
   const c = G.cos[w.co]; const own = inRoster(w, G.player);
   const [tab, th] = tabs('prof', [['ov', 'Overview'], ['con', 'Contract'], ['his', 'History'], ['ed', 'Edit']]);
   const ap = (title, list) => `<div class="panel"><h3>${title}</h3><div class="attrs">${list.map(([k, l]) => `<div>${l}</div><div><span class="att ${attCls(w.a[k])}">${w.a[k]}</span></div>`).join('')}</div></div>`;
@@ -317,7 +318,7 @@ S.title = () => {
   const teams = Object.values(G.teams).filter(x => x.co === t.co);
   return { t: t.name, sub: G.cos[t.co].name, h: `<div class="hdr" style="--hc:${G.cos[t.co].color}"><div class="sp"><h2>${esc(t.name)}</h2><div class="muted" style="margin-top:6px">Current: ${wls(t.holder)} · Prestige ${t.prestige.toFixed(0)}</div></div></div>
    ${own ? `<div class="panel pb row" style="margin-bottom:14px"><span class="lbl">Booker's decision</span><select id="awardSel">${t.tag ? teams.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('') : elig.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select><button class="btn" data-act="award" data-arg="${t.id}">Award title</button><button class="btn d" data-act="vacate" data-arg="${t.id}" ${t.holder.length ? '' : 'disabled'}>Vacate</button><span class="small muted">Awarding off-screen is handy for setting real-world lineages; otherwise put the title on the line in the Show Planner.</span></div>` : ''}
-   <div class="panel"><h3>Title history (this save)</h3><table><thead><tr><th>#</th><th>Champion(s)</th><th>Won</th><th>Lost</th><th class="n">Days</th></tr></thead><tbody>${t.reigns.slice().reverse().map((r, i) => `<tr><td class="muted">${t.reigns.length - i}</td><td>${wls(r.h)}</td><td>${r.from < 0 ? 'Before save start' : fmtDate(r.from, false)}</td><td>${r.to === null ? '<b class="up">Current</b>' : fmtDate(r.to, false)}</td><td class="n">${(r.to === null ? G.day : r.to) - Math.max(r.from, r.from)}</td></tr>`).join('')}</tbody></table></div>` };
+   ${lineagePanel(t)}` };
 };
 
 S.scout = () => {
@@ -372,7 +373,8 @@ S.news = () => {
   const co = UI.tab.nco || 'all';
   const tl = `<div class="row" style="margin-bottom:14px"><select data-ch="tabsel" data-k="nco"><option value="all">All promotions</option>${Object.values(G.cos).sort((a, b) => power(b) - power(a)).map(x => `<option value="${x.id}" ${x.id === co ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>`;
   const l = G.news.filter(n => co === 'all' || n.co === co);
-  return { t: 'News', sub: 'Around the wrestling world', h: tl + `<div class="panel">${l.map(n => `<div class="ev" style="grid-template-columns:110px 60px minmax(0,1fr)"><span class="muted">${fmtDate(n.day, false)}</span>${badge(n.co)}<span>${esc(n.text)}</span></div>`).join('') || '<div class="pb muted">Nothing yet.</div>'}</div>` };
+  const [nth, nb] = newsTabs(co); if (nb) return { t: 'News', sub: 'Around the wrestling world', h: nth + tl + nb };
+  return { t: 'News', sub: 'Around the wrestling world', h: nth + tl + `<div class="panel">${l.map(n => `<div class="ev" style="grid-template-columns:110px 60px minmax(0,1fr)"><span class="muted">${fmtDate(n.day, false)}</span>${badge(n.co)}<span>${esc(n.text)}</span></div>`).join('') || '<div class="pb muted">Nothing yet.</div>'}</div>` };
 };
 
 S.settings = () => ({ t: 'Save & Settings', sub: 'Your game autosaves in this browser every time you continue', h: `<div class="grid g2">
@@ -380,6 +382,7 @@ S.settings = () => ({ t: 'Save & Settings', sub: 'Your game autosaves in this br
   <div class="panel"><h3>Load a save</h3><div class="pb" style="display:grid;gap:10px"><textarea id="iport" rows="6" placeholder="Paste an exported save here"></textarea><div class="row"><button class="btn" data-act="import">Load pasted save</button><input type="file" id="ifile" accept=".json,.txt"></div></div></div>
   <div class="panel"><h3>Picture pack<span class="r">${Object.keys(PICS).length} images loaded</span></h3><div class="pb" style="display:grid;gap:10px"><div class="small muted">Pick your TEW picture pack folder (e.g. SAMPP) or its .zip. Images stay in this browser — only the ones this world uses are kept.</div><div class="row"><label class="btn">Choose folder<input type="file" id="picdir" webkitdirectory multiple hidden></label><label class="btn">Choose .zip<input type="file" id="piczip" accept=".zip" hidden></label>${window.WORLD_DATA ? '<button class="btn" data-act="exportpics">Export trimmed pack (.zip)</button>' : ''}<button class="btn d" data-act="clearpics">Clear pictures</button></div><div id="picmsg" class="small muted"></div></div></div>
   ${typeof WORLD !== 'undefined' && WORLD ? `<div class="panel"><h3>World data</h3><div class="pb small">${esc(WORLD.credit)}</div></div>` : ''}
+  <div class="panel"><h3>World</h3><div class="pb" style="display:grid;gap:8px"><label class="row"><input type="checkbox" data-ch="deaths" ${!G.opt || G.opt.deaths !== false ? 'checked' : ''}> Retired legends can pass away</label><div class="small muted">Retirements, comebacks, new graduates and awards always happen. Turn this off if you'd rather the game never reports the death of a real person.</div></div></div>
   <div class="panel"><h3>Booker</h3><div class="pb row"><input type="text" id="bname" value="${esc(G.booker)}"><button class="btn" data-act="rename">Update name</button></div></div>
   <div class="panel"><h3>New game</h3><div class="pb row"><span class="muted">Start over with a different promotion. Your current save will be replaced.</span><button class="btn d" data-act="newgame">New game</button></div></div>
  </div>` });
