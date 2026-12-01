@@ -1,0 +1,49 @@
+// Headless simulation: starts a game, auto-books the player's shows, runs N years and prints a health report.
+// Usage: SquaredCircle.Sim [years=2] [player=WWE] [seed=1]
+using System.Diagnostics;
+using SquaredCircle;
+using static SquaredCircle.Sim;
+using static SquaredCircle.U;
+
+int years = args.Length > 0 ? int.Parse(args[0]) : 2;
+string player = args.Length > 1 ? args[1] : "WWE";
+U.Seed(args.Length > 2 ? int.Parse(args[2]) : 1);
+
+var sw = Stopwatch.StartNew();
+World.NewGame(player, "Sim");
+Console.WriteLine($"World: {World.Source} — {G.cos.Count} companies, {G.w.Count} wrestlers, {G.titles.Count} titles. Loaded in {sw.ElapsedMilliseconds} ms");
+var pc = G.cos[player];
+Console.WriteLine($"Player: {pc.name} ({sizeOf(pc)}), roster {roster(player).Count}, money {money(pc.money)}");
+
+var ratings = new List<double>(); sw.Restart();
+for (int d = 0; d < years * 364; d++)
+{
+    foreach (var ev in playerPending()) { var card = buildCard(ev); if (card.Count >= 2) ratings.Add(runShow(ev, card).overall); }
+    advanceDay();
+    if (G.day % 182 == 0)
+    {
+        Console.WriteLine($"-- {fmtDate(G.day)}: {player} pop {f1(pc.pop)} ({sizeOf(pc)}), avg rating {f1(avg(ratings.Skip(Math.Max(0, ratings.Count - 26))))}, money {money(pc.money)}, board {G.board}, roster {roster(player).Count}");
+    }
+}
+Console.WriteLine($"Simulated {years} year(s) in {sw.ElapsedMilliseconds} ms ({sw.ElapsedMilliseconds / Math.Max(1, years * 364.0):0.0} ms/day)");
+Console.WriteLine($"Active wrestlers: {G.w.Count}, free agents {G.w.Values.Count(w => w.co == "FA")}, elite (pop>=80) {G.w.Values.Count(w => w.pop >= 80)}");
+Console.WriteLine("Top companies:");
+foreach (var c in G.cos.Values.OrderByDescending(power).Take(12))
+    Console.WriteLine($"  {c.shortName,-10} {sizeOf(c),-13} power {f1(power(c)),5}  NA {f0(c.rp["NA"]),3} UK {f0(c.rp["UK"]),3} JP {f0(c.rp["JP"]),3} MX {f0(c.rp["MX"]),3}  avg {f1(avg(c.ratings)),5}  roster {roster(c.id).Count,3}  {money(c.money)}");
+Console.WriteLine("Top wrestlers:");
+foreach (var w in G.w.Values.OrderByDescending(w => w.pop).Take(10)) Console.WriteLine($"  {w.name,-24} {w.co,-8} pop {f1(w.pop),5} ovr {f1(overall(w)),5} age {w.age}");
+Console.WriteLine("Champions:");
+foreach (var t in titlesOf(player)) Console.WriteLine($"  {t.name}: {(t.holder.Count > 0 ? names(t.holder) : "vacant")} ({t.reigns.Count} reigns)");
+var last = G.results.Values.Where(r => r.co == player).OrderByDescending(r => r.day).FirstOrDefault();
+if (last != null)
+{
+    Console.WriteLine($"Last show: {last.name} {fmtDate(last.day)} — {last.overall} ({grade(last.overall)}), att {last.att}/{last.cap}, profit {money(last.profit)}");
+    foreach (var s in last.segs) Console.WriteLine($"  [{s.r,3}] {s.desc}\n        {s.text}");
+}
+Console.WriteLine("Recent news:");
+foreach (var n in G.news.Take(8)) Console.WriteLine($"  {fmtDate(n.day)}  {n.text}");
+
+// save/load round trip
+var path = Path.Combine(Path.GetTempPath(), "sc-test.scsave");
+SaveGame.Save(G, path); long size = new FileInfo(path).Length; var g2 = SaveGame.Load(path);
+Console.WriteLine($"Save round trip: {size / 1024} KB, {g2.w.Count} wrestlers, day {g2.day} — {(g2.w.Count > 0 && g2.day == G.day ? "OK" : "FAILED")}");

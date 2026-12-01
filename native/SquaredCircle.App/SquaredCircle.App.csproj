@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>SquaredCircle</AssemblyName>
+    <RootNamespace>SquaredCircle.App</RootNamespace>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Version>0.10.0</Version>
+    <Product>The Squared Circle</Product>
+    <NoWarn>CS8981;CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SquaredCircle.Core/SquaredCircle.Core.csproj" />
+  </ItemGroup>
+</Project>

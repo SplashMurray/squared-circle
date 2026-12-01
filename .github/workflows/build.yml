@@ -1,4 +1,4 @@
-name: Build apps
+name: Build Windows app
 
 on:
   push:
@@ -10,74 +10,51 @@ permissions:
   contents: write
 
 jobs:
-  windows:
-    name: Windows installer
+  native:
+    name: Native Windows app (WPF)
     runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-dotnet@v4
         with:
-          node-version: 20
-      - run: npm install --omit=optional   # Android icon tooling (sharp) isn't needed for Windows
-      - run: npm run dist:win
+          dotnet-version: 8.0.x
+      - name: Prepare output folder
+        run: mkdir -p ci-out/shots && echo "commit ${{ github.sha }}" > ci-out/status.txt
+      - name: Headless simulation (2 years)
+        run: |
+          if dotnet run --project native/SquaredCircle.Sim -c Release -- 2 WWE 1 > ci-out/sim.txt 2>&1; then echo "sim ok" >> ci-out/status.txt; else echo "sim FAILED" >> ci-out/status.txt; fi
+      - name: Publish single-file exe
+        run: |
+          if dotnet publish native/SquaredCircle.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish > ci-out/app-build.txt 2>&1; then echo "app ok" >> ci-out/status.txt; else echo "app FAILED" >> ci-out/status.txt; fi
+      - name: Screenshots
+        shell: pwsh
+        run: |
+          if (Test-Path publish/SquaredCircle.exe) {
+            $p = Start-Process -FilePath publish/SquaredCircle.exe -ArgumentList "--shots", "$PWD/ci-out/shots" -PassThru -Wait -RedirectStandardOutput ci-out/shots-log.txt -RedirectStandardError ci-out/shots-err.txt
+            "shots exit $($p.ExitCode)" | Add-Content ci-out/status.txt
+          }
+      - name: Push results to the ci-preview branch
+        if: always()
+        run: |
+          cd ci-out
+          git init -q && git checkout -q -b ci-preview
+          git add -A && git -c user.name="ci" -c user.email="ci@users.noreply.github.com" commit -q -m "CI preview for ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-preview
+      - name: Fail if anything failed
+        run: "! grep -q FAILED ci-out/status.txt"
       - uses: actions/upload-artifact@v4
         with:
           name: SquaredCircle-Windows
-          path: dist/*.exe
-          if-no-files-found: error
-
-  android:
-    name: Android APK
-    runs-on: ubuntu-latest
-    env:
-      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - run: npm install
-      - run: npm run android:prep
-      - name: Build debug APK (installable for testing)
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-      - name: Build signed release APK (only if signing secrets are set)
-        if: env.HAS_KEYSTORE == 'true'
-        env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        working-directory: android
-        run: |
-          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
-          ./gradlew assembleRelease bundleRelease --no-daemon \
-            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.jks" \
-            -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
-      - name: Collect APKs
-        run: |
-          mkdir -p out
-          cp android/app/build/outputs/apk/debug/app-debug.apk out/SquaredCircle-debug.apk
-          if [ -f android/app/build/outputs/apk/release/app-release.apk ]; then cp android/app/build/outputs/apk/release/app-release.apk out/SquaredCircle.apk; fi
-          if [ -f android/app/build/outputs/bundle/release/app-release.aab ]; then cp android/app/build/outputs/bundle/release/app-release.aab out/SquaredCircle.aab; fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SquaredCircle-Android
-          path: out/*
+          path: publish/SquaredCircle.exe
           if-no-files-found: error
 
   release:
     name: Publish GitHub release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [windows, android]
+    needs: [native]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
