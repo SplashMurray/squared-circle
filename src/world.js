@@ -39,22 +39,25 @@ function newWorldGame(player, booker, custom) {
   for (const r of WORLD.w) {
     const a = {}; WA.forEach((k, j) => a[k] = r.a[j]);
     const rp = {}; RK.forEach((k, j) => rp[k] = Math.max(1, r.rp[j] || 1));
-    const w = { id: nid('w'), name: r.n, g: r.g, age: r.age, nat: r.nat, home: RK.includes(r.home) ? r.home : 'EU', style: r.st, align: r.al, co: G.cos[r.co] ? r.co : 'FA', alt: (r.alt || []).filter(x => G.cos[x] && x !== r.co), a, rp, pic: r.pic, occ: !!r.occ, mom: 0, mor: 70, cond: 100, inj: 0, rec: { w: 0, l: 0, d: 0 }, hist: [], last: -99 };
+    const w = { id: nid('w'), name: r.n, g: r.g, age: r.age, nat: r.nat, home: RK.includes(r.home) ? r.home : 'EU', style: r.st, align: r.al, co: G.cos[r.co] ? r.co : 'FA', alt: (r.alt || []).filter(x => G.cos[x] && x !== r.co), a, rp, pic: r.pic, occ: !!r.occ, nw: !!r.nw, gim: r.gim && r.gim[0] ? { name: r.gim[0], r: r.gim[1] } : null, mom: 0, mor: 70, cond: 100, inj: 0, rec: { w: 0, l: 0, d: 0 }, hist: [], last: -99 };
     syncW(w);
     if (w.co === 'FA' && w.alt.length) w.co = w.alt.shift();
     if (w.co !== 'FA') { w.ppa = w.co === r.co ? !!r.ppa : true; w.sal = w.ppa ? askPPA(w, w.co) : askSalary(w, w.co); w.wk = r.wk > 0 ? r.wk : rint(26, 104); } else { w.ppa = false; w.sal = 0; w.wk = 0; }
     G.w[w.id] = w; ids.push(w.id);
   }
   touch();
+  WORLD.w.forEach((r, i) => { if (r.mgr != null && ids[r.mgr] && G.w[ids[i]]) G.w[ids[i]].mgr = ids[r.mgr]; });
+  for (const id of ids) { const w = G.w[id]; if (w.gim) w.gim.fit = gimFit(w, w.gim.name) ?? w.gim.r; }
   for (const [co, name, m] of WORLD.teams) { const id = nid('t'); G.teams[id] = { id, co, name, m: m.map(i => ids[i]) }; }
   for (const [co, name, m, logo] of WORLD.stables) { const id = nid('s'); G.stables[id] = { id, co, name, m: m.map(i => ids[i]), logo }; }
   for (const t of WORLD.titles) {
     const id = nid('c'); const holder = t.holder.map(i => ids[i]).filter(h => G.w[h] && inRoster(G.w[h], t.co));
-    G.titles[id] = { id, co: t.co, name: t.name, div: t.div, tag: t.tag, tier: t.tier, prestige: t.prestige, holder, since: -t.since, reigns: holder.length ? [{ h: [...holder], from: -t.since, to: null }] : [], pic: t.pic };
+    G.titles[id] = { id, co: t.co, name: t.name, div: t.div, tag: t.tag, size: t.size || (t.tag ? 2 : 1), tier: t.tier, prestige: t.prestige, holder, since: -t.since, reigns: holder.length ? [{ h: [...holder], from: -t.since, to: null }] : [], pic: t.pic };
   }
   if (custom) player = createCustomCompany(custom);
   for (const r of RK) for (let i = 0; i < 6; i++) genProspect(r);
   for (const co in G.cos) aiFeuds(co, roster(co).length > 30 ? 4 : 2);
+  bookingInit(WORLD.tourneys || []);
   const c = G.cos[player];
   if (G.owner) mail('Your accountant', `${c.name} is open for business`, `Congratulations — you now own and book ${c.name}, based in ${c.base}.\n\nYou start with ${money(c.money)}, no roster, no TV and almost no fans. Here's how promotions grow:\n\n1. Sign wrestlers from Talent Search. Local prospects are cheap; established names cost far more to a tiny company. Many indie wrestlers will work for you on a non-exclusive, per-appearance basis while keeping their other bookings.\n2. Book events in Schedule → Book an event. Start small: a pub back room or social club. Empty seats hurt the atmosphere.\n3. Launch a streaming channel (Company & Board) so people beyond the room can see you.\n4. Great shows grow your popularity in the region you run in. As you grow, streaming partners and TV networks will come calling.\n5. Tour other regions to build fans there. Global status needs strong popularity across several regions.\n\nRealistically, going from a back room to a global brand takes well over a decade of great booking. If the balance falls below ${money(-25 - c.money * 0.25)} you're bankrupt.`, { go: 'schedule' });
   else mail('Board of Directors', `Welcome to ${c.short}`, `Welcome aboard, ${G.booker}.\n\nThe board has appointed you Head Booker of ${c.name}. Put on great shows, grow the company's popularity across its regions, and keep the finances healthy.\n\nThe board expects an average show rating of at least ${boardTarget(c)} and will review confidence every four weeks.\n\nThis world comes from ${WORLD.source}: rosters, champions, tag teams and stables are as the mod had them at its release.`, { go: 'home' });

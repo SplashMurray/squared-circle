@@ -8,6 +8,14 @@ This repository builds two apps from the same game code:
 
 Both work fully offline. Saves are stored on the device.
 
+## What you can do
+- Take over any of the world's promotions, from WWE down to a local British indy, or found your own and grow it from a back room into a global brand.
+- Book every show segment by segment: singles, tag, triple threats, fatal 4-ways, trios, multi-man matches, battle royals and rumbles, with stipulations such as ladder, cage, street fight, last man standing and I Quit.
+- Set each wrestler's push (main event down to enhancement talent), gimmick and manager. Wins and losses count for more the higher the push, and wrestlers held below their level get unhappy.
+- Run storylines that build through promos, angles and matches towards a blow-off at a chosen major event. Betrayals split teams and stables, and challenges and contract signings make the match official.
+- Hold the world's annual tournaments as real multi-week events, or create your own: Royal Rumble, Money in the Bank (with briefcase cash-ins), G1 Climax, Best of the Super Juniors, Continental Classic, the British J Cup and more. Tournaments can be knockout brackets, round-robin leagues, rumbles, ladder matches or gauntlets.
+- Win #1 contender matches, defend titles, manage contracts and finances, and climb the TV ladder.
+
 ## Getting the apps (no tools needed on your PC)
 
 1. Create a new **private** repository on GitHub and push this folder to it (or upload the files through the GitHub website).
@@ -48,10 +56,10 @@ npm start               # runs the Windows/desktop app
 npm run dist:win        # builds the Windows installers into dist/ (on Windows)
 npm run android:open    # prepares the Android project and opens it in Android Studio (needs Android Studio + JDK 21)
 ```
-The game itself lives in `src/` (`data.js`, `engine.js`, `world.js`, `ui.js`, `style.css`). `scripts/build-web.mjs` assembles it into `www/` for both apps.
+The game itself lives in `src/` (`data.js`, `engine.js`, `booking.js`, `world.js`, `ui.js`, `ui-booking.js`, `style.css`; `ui-booking.js` continues the block opened in `ui.js`, so they must stay in that order). `scripts/build-web.mjs` assembles it into `www/` for both apps.
 
 ## Updating the wrestling world
-The world (promotions, wrestlers, champions, TV deals) is in `data/world.json`, converted from a TEW IX real-world database:
+The world (promotions, wrestlers, champions, TV deals, gimmicks, managers and annual tournaments) is in `data/world.json`, converted from a TEW IX real-world database:
 ```
 python3 scripts/convert_tew.py "path/to/TEW9.mdb" data/world.json
 ```

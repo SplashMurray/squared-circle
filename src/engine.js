@@ -175,6 +175,7 @@ function newGame(player, booker, custom) {
   } else {
     mail('Board of Directors', `Welcome to ${c.short}`, `Welcome aboard, ${G.booker}.\n\nThe board has appointed you Head Booker of ${c.name}. Put on great shows, grow the company's popularity across its regions, and keep the finances healthy.\n\nThe board expects an average show rating of at least ${boardTarget(c)} and will review confidence every four weeks.\n\nNote: champions were seeded from each roster's top stars at the start of this save — reassign them on the Championships screen if you'd rather follow real-world lineages.`, { go: 'home' });
   }
+  bookingInit([]);
   return G;
 }
 
@@ -224,14 +225,14 @@ function aiFeuds(co, n) {
 
 // ===== Simulation =====
 const FINISH = { clean: ['Clean finish', 0], sub: ['Submission', 1], cheat: ['Cheating heel win', -1], dq: ['Disqualification', -7], co: ['Count-out', -8], int: ['Interference', -3], nc: ['No contest', -10] };
-const MT = { singles: ['Singles', [1, 1]], tag: ['Tag Team', [2, 2]], triple: ['Triple Threat', [1, 1, 1]], four: ['Fatal 4-Way', [1, 1, 1, 1]], six: ['Six-Man Tag', [3, 3]], ladder: ['Ladder Match', [1, 1]], street: ['Street Fight', [1, 1]], cage: ['Steel Cage', [1, 1]] };
 function grade(r) { return r >= 92 ? 'A*' : r >= 85 ? 'A' : r >= 78 ? 'B+' : r >= 70 ? 'B' : r >= 62 ? 'C+' : r >= 54 ? 'C' : r >= 46 ? 'D+' : r >= 38 ? 'D' : r >= 28 ? 'E' : 'F'; }
 function starStr(r) { const s = Math.round(clamp(r / 20, 0, 5) * 4) / 4; const f = Math.floor(s), q = s - f; return '★'.repeat(f) + (q === 0.25 ? '¼' : q === 0.5 ? '½' : q === 0.75 ? '¾' : '') || 'DUD'; }
 function segIds(s) { return s.type === 'match' ? s.sides.flat().filter(Boolean) : [s.a, s.b].filter(Boolean); }
 function maxHeat(ids) { let h = 0; for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const f = feudBetween(ids[i], ids[j]); if (f) h = Math.max(h, f.heat); } return h; }
 function popAdj(w, d, ev) {
   const c0 = ev && G.cos[ev.co];
-  const room = r => d > 0 ? Math.min(1, (100 - w.rp[r]) / 35) * (c0 ? clamp((c0.rp[r] + 30 - w.rp[r]) / 30, 0.05, 1) * (ev.sc || 1) : 1) : 1;
+  const cap = c0 ? (w.co === ev.co ? PUSH[w.push || 'MC'].cap : 8) + 10 : 30;
+  const room = r => d > 0 ? Math.min(1, (100 - w.rp[r]) / 35) * (c0 ? clamp((c0.rp[r] + cap - w.rp[r]) / 30, 0.05, 1) * (ev.sc || 1) : 1) * (0.8 + gimR(w) / 250) : 1;
   const r0 = ev ? ev.region : w.home;
   w.rp[r0] = clamp(w.rp[r0] + d * room(r0), 1, 100);
   if (ev && ev.lvl > 0) { const c = G.cos[ev.co]; for (const r of RK) if (r !== r0) w.rp[r] = clamp(w.rp[r] + d * ceilFor(ev.lvl, r === c.home, c, r) / 100 * 0.7 * room(r), 1, 100); }
@@ -245,7 +246,9 @@ function rateSegment(s, ev, det) {
   const heat = s.type === 'match' ? maxHeat(ids) : (s.b ? maxHeat([s.a, s.b]) : 0);
   const pop = avg(ws.map(w => popIn(w, R))), mom = avg(ws.map(w => w.mom));
   let r;
-  if (s.type === 'match') {
+  if (s.type === 'match' && (normSeg(s), MULTI.includes(s.mt))) {
+    r = multiRating(s, ev, ws, R);
+  } else if (s.type === 'match') {
     const irs = ws.map(w => inRing(w) * 5);
     const work = avg(irs) * 0.6 + Math.max(...irs) * 0.4;
     r = work * 0.62 + pop * 0.12 + heat * 0.12 + 8 + mom / 8;
@@ -257,10 +260,9 @@ function rateSegment(s, ev, det) {
     if (al.length >= 2 && ((al[0].includes('F') && al[1].includes('H')) || (al[0].includes('H') && al[1].includes('F')))) r += 3; else if (al.length === 2 && al[0][0] === al[1][0]) r -= 2;
     if (ids.length >= 2) r += ((hash(ids.slice().sort().join()) % 9) - 4);
     if (s.title && G.titles[s.title]) r += G.titles[s.title].prestige / 18;
-    if (['ladder', 'street', 'cage'].includes(s.mt)) r += ev.kind === 'PPV' ? 4 : 1;
     r += (FINISH[s.finish] || FINISH.clean)[1];
     if (t <= 4) r = Math.min(r, 42);
-    if (s.mt === 'tag' || s.mt === 'six') { const tms = s.sides.map(sd => teamOf(sd[0])); if (tms[0] && tms[0].m.every(m => s.sides[0].includes(m))) r += 2; if (tms[1] && tms[1].m.every(m => s.sides[1].includes(m))) r += 2; }
+    if (s.mt === 'tag' || s.mt === 'trios') { const tms = s.sides.map(sd => teamOf(sd[0])); if (tms[0] && tms[0].m.every(m => s.sides[0].includes(m))) r += 2; if (tms[1] && tms[1].m.every(m => s.sides[1].includes(m))) r += 2; }
   } else if (s.type === 'promo') {
     const w = G.w[s.a]; r = entV(w) * 5 * 0.62 + popIn(w, R) * 0.15 + heat * 0.12 + 7 + w.mom / 10;
     if (s.time < 3) r -= 8; else if (s.time > 12) r -= 7;
@@ -268,21 +270,28 @@ function rateSegment(s, ev, det) {
     r = avg(ws.map(entV)) * 5 * 0.4 + pop * 0.25 + heat * 0.18 + 8;
     if (s.time > 8) r -= 5;
   }
+  r = bookingAdjust(s, ev, r, ws, det);
   return Math.round(clamp(r + (det ? 0 : rnd(-6, 6)), 5, 100));
 }
 
 function describe(s) {
   if (s.type === 'promo') return `${wn(s.a)} promo${s.b ? ' targeting ' + wn(s.b) : ''}`;
-  if (s.type === 'angle') return `Angle: ${wn(s.a)} attacks ${wn(s.b)}`;
-  const t = s.title && G.titles[s.title] ? G.titles[s.title].name + ' — ' : '';
-  return t + s.sides.map(names).join(' vs. ') + (s.mt !== 'singles' && s.mt !== 'tag' ? ` (${MT[s.mt][0]})` : '');
+  if (s.type === 'angle') return s.kind === 'betrayal' ? `Betrayal: ${wn(s.a)} turns on ${wn(s.b)}` : s.kind === 'challenge' ? `${wn(s.a)} challenges ${wn(s.b)}` : s.kind === 'contract' ? `Contract signing: ${wn(s.a)} & ${wn(s.b)}` : `Angle: ${wn(s.a)} attacks ${wn(s.b)}`;
+  normSeg(s);
+  const tour = s.tour && G.tours && G.tours[s.tour.tid]; const tm = tour && tour.matches.find(x => x.id === s.tour.mid);
+  const pre = (tour ? `${tour.name}${tm ? ' ' + tm.round : ''} — ` : '') + (s.title && G.titles[s.title] ? G.titles[s.title].name + ' — ' : '') + (s.contender && G.titles[s.contender] ? `#1 contender (${G.titles[s.contender].name}) — ` : '');
+  const body = MULTI.includes(s.mt) ? `${MT[s.mt][0]} (${s.sides.length} entrants)` : s.sides.map(names).join(' vs. ');
+  const tags = [['triple', 'four', 'trios', 'cashin'].includes(s.mt) ? MT[s.mt][0] : '', s.stip && s.stip !== 'none' ? STIPS[s.stip][0] : ''].filter(Boolean);
+  return pre + body + (tags.length ? ` (${tags.join(', ')})` : '');
 }
 function narrate(s, r) {
   if (s.type === 'promo') return r >= 75 ? `${wn(s.a)} had the crowd hanging on every word.` : r >= 55 ? `${wn(s.a)} delivered a solid promo.` : `${wn(s.a)}'s promo fell flat with the audience.`;
-  if (s.type === 'angle') return r >= 70 ? `${wn(s.a)} blindsided ${wn(s.b)}, and the crowd erupted.` : `${wn(s.a)} attacked ${wn(s.b)} after the segment.`;
+  if (s.type === 'angle') return s.kind === 'betrayal' ? `${wn(s.a)} turned on ${wn(s.b)}${r >= 70 ? ' — the building was stunned.' : '.'}` : s.kind === 'challenge' ? `${wn(s.a)} laid down the challenge to ${wn(s.b)}.` : s.kind === 'contract' ? `${wn(s.a)} and ${wn(s.b)} signed the contract${r >= 65 ? ', and it ended in a brawl.' : '.'}` : r >= 70 ? `${wn(s.a)} blindsided ${wn(s.b)}, and the crowd erupted.` : `${wn(s.a)} attacked ${wn(s.b)} after the segment.`;
   if (s.winner < 0) return `The match ended without a winner after ${s.time} minutes.`;
+  if (MULTI.includes(s.mt)) { const win = names(s.sides[s.winner]); const last = s.sides.filter((_, i) => i !== s.winner).slice(0, 2).map(names).join(' and '); return `${win} won the ${MT[s.mt][0].toLowerCase()}${s.stip === 'ladder' ? ' by pulling down the prize' : ''}, outlasting ${s.sides.length - 1} others including ${last}, after ${s.time} minutes.${r >= 80 ? ' A memorable spectacle.' : ''}`; }
   const win = names(s.sides[s.winner]), los = s.sides.filter((_, i) => i !== s.winner).map(names).join(' and ');
-  const how = { clean: 'by pinfall', sub: 'by submission', cheat: 'by pinfall with a handful of tights', dq: 'by disqualification', co: 'by count-out', int: 'after outside interference', nc: '' }[s.finish] || 'by pinfall';
+  const stipHow = { ladder: 'by climbing the ladder', cage: 'by escaping the cage', lms: 'as the opponent failed to answer the ten count', iquit: 'by forcing an "I quit"', tables: 'by putting the opponent through a table', sub: 'by submission', iron: 'on falls' }[s.stip];
+  const how = stipHow && s.finish === 'clean' ? stipHow : { clean: 'by pinfall', sub: 'by submission', cheat: 'by pinfall with a handful of tights', dq: 'by disqualification', co: 'by count-out', int: 'after outside interference', nc: '' }[s.finish] || 'by pinfall';
   const crowd = r >= 85 ? ' An instant classic.' : r >= 72 ? ' The crowd was hot throughout.' : r < 45 ? ' The audience never got into it.' : '';
   return `${win} defeated ${los} ${how} in ${s.time} minutes.${crowd}`;
 }
@@ -303,8 +312,11 @@ function runShow(ev, segs) {
   res.att = Math.round(Math.min(ev.cap, demand(ev, segs) * rnd(0.85, 1.12)));
   ev.sc = clamp(Math.log10(Math.max(res.att, 30)) / 4.6, 0.25, 1) * (ev.lvl >= 3 ? 1.15 : 1);
   const fill = res.att / ev.cap;
+  ev._stips = {};
   segs.forEach((s, idx) => {
+    if (s.type === 'match') { normSeg(s); if (isNoDQ(s) && ['dq', 'co'].includes(s.finish)) s.finish = 'clean'; }
     const r = rateSegment(s, ev);
+    if (s.type === 'match' && s.stip && s.stip !== 'none') ev._stips[s.stip] = (ev._stips[s.stip] || 0) + 1;
     const out = { desc: describe(s), text: narrate(s, r), r, type: s.type, main: idx === segs.length - 1 };
     applySegment(s, r, ev, out, idx === segs.length - 1);
     res.segs.push(out);
@@ -356,7 +368,8 @@ function pruneResults(co, keep = 8) { const ks = Object.keys(G.results).filter(k
 function applySegment(s, r, ev, out, main) {
   const R = ev.region; const ids = segIds(s), mult = main ? 1.4 : 1, ppv = ev.kind === 'PPV' ? 1.3 : 1;
   const label = G.cos[ev.co].short + ' ' + ev.name;
-  ids.forEach(i => { const w = G.w[i]; w.last = G.day; w.mor = clamp(w.mor + 2, 0, 100); popAdj(w, (r - (38 + popIn(w, R) * 0.4)) / 30 * mult, ev); });
+  const PF = w => PUSH[pushOf(w, ev.co)]; const multi = s.type === 'match' && MULTI.includes(s.mt);
+  ids.forEach(i => { const w = G.w[i]; w.last = G.day; w.mor = clamp(w.mor + 2, 0, 100); const d = (r - (38 + popIn(w, R) * 0.4)) / 30 * mult * (multi ? 0.4 : 1); popAdj(w, d * (d > 0 ? PF(w).gain : PF(w).loss), ev); const m = mgrOf(w); if (m && d > 0) popAdj(m, d * 0.3, ev); });
   const H = (w, res) => { w.hist.unshift({ d: G.day, e: label, t: out.text, r, res }); if (w.hist.length > 15) w.hist.pop(); };
   if (s.type === 'match') {
     const t = s.time;
@@ -364,8 +377,8 @@ function applySegment(s, r, ev, out, main) {
     if (s.winner >= 0) {
       s.sides.forEach((sd, k) => sd.forEach(i => {
         const w = G.w[i]; if (!w) return;
-        if (k === s.winner) { w.rec.w++; popAdj(w, 0.6 * mult * ppv, ev); w.mom = clamp(w.mom + 6 * ppv, -50, 50); }
-        else { w.rec.l++; popAdj(w, -(r >= 80 ? 0.15 : 0.5) * mult, ev); w.mom = clamp(w.mom - 5, -50, 50); w.mor = clamp(w.mor - 1, 0, 100); }
+        if (k === s.winner) { w.rec.w++; popAdj(w, (multi ? (s.mt === 'rumble' ? 3 : 1.5) : 0.6) * mult * ppv * PF(w).gain, ev); w.mom = clamp(w.mom + 6 * ppv, -50, 50); }
+        else { w.rec.l++; if (!multi) popAdj(w, -(r >= 80 ? 0.15 : 0.5) * mult * PF(w).loss, ev); w.mom = clamp(w.mom - 5, -50, 50); w.mor = clamp(w.mor - 1, 0, 100); }
         H(w, k === s.winner ? 'W' : 'L');
       }));
     } else s.sides.flat().forEach(i => { const w = G.w[i]; if (!w) return; w.rec.d++; H(w, 'D'); });
@@ -374,7 +387,7 @@ function applySegment(s, r, ev, out, main) {
       const ws = s.sides[s.winner];
       const retained = T.holder.length && T.holder.every(h => ws.includes(h));
       if (!retained && !['dq', 'co', 'nc'].includes(s.finish)) {
-        const newH = T.tag ? ws.slice(0, 2) : [ws[0]];
+        const newH = T.tag ? ws.slice(0, T.size || 2) : [ws[0]];
         const last = T.reigns[T.reigns.length - 1]; if (last && last.to === null) last.to = G.day;
         T.holder = newH; T.since = G.day; T.reigns.push({ h: [...newH], from: G.day, to: null });
         newH.forEach(i => { popAdj(G.w[i], 3, ev); G.w[i].mom = clamp(G.w[i].mom + 10, -50, 50); });
@@ -384,9 +397,9 @@ function applySegment(s, r, ev, out, main) {
       } else out.text += ` (${T.name} retained)`;
       T.prestige = clamp(T.prestige + (r - 58) / 22, 5, 100);
     }
-    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const f = feudBetween(ids[i], ids[j]); if (f) f.heat = clamp(f.heat + 6 + (r - 55) / 6, 0, 100); }
+    if (!multi) for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) { const f = feudBetween(ids[i], ids[j]); if (f) f.heat = clamp(f.heat + (f.payoff && !isPayoffEvent(f, ev) ? 3 : 6) + (r - 55) / 6, 0, 100); }
     ids.forEach(i => {
-      const w = G.w[i]; const p = 0.0045 * t / 10 * (w.cond < 50 ? 2 : 1) * (w.a.tough < 9 ? 1.5 : 1) * (['street', 'ladder', 'cage'].includes(s.mt) ? 1.6 : 1);
+      const w = G.w[i]; const p = 0.0045 * t / 10 * (w.cond < 50 ? 2 : 1) * (w.a.tough < 9 ? 1.5 : 1) * (STIPS[s.stip || 'none'] || STIPS.none)[2] * (multi ? 0.5 : 1);
       if (Math.random() < p) {
         w.inj = rint(7, 60); out.text += ` ${w.name} was injured during the match.`;
         if (w.co === G.player) mail('Medical Team', `${w.name} injured`, `${w.name} picked up an injury during ${ev.name} and is expected to miss around ${Math.ceil(w.inj / 7)} week(s).\n\nAny titles they hold remain on them unless you vacate.`, { wid: w.id });
@@ -397,35 +410,49 @@ function applySegment(s, r, ev, out, main) {
     if (s.type === 'angle') { const a = G.w[s.a]; if (a) a.mom = clamp(a.mom + 3, -50, 50); }
     ids.forEach(i => H(G.w[i], '—'));
   }
+  storyHook(s, r, ev, out); titleHook(s, out, ev);
+  if (s.tour) tourResult(s.tour.tid, s.tour.mid, s.winner, r);
 }
 
 // ===== AI card builder (also player auto-book) =====
 function buildCard(ev) {
   const co = ev.co, ppv = ev.kind === 'PPV', R = ev.region;
-  const pool = active(co).filter(w => w.cond > 35).map(w => ({ w, k: popIn(w, R) + w.mom / 3 + rnd(-8, 8) })).sort((a, b) => b.k - a.k).map(x => x.w);
+  const pool = active(co).filter(w => w.cond > 35 && !w.nw).map(w => ({ w, k: popIn(w, R) + w.mom / 3 + rnd(-8, 8) })).sort((a, b) => b.k - a.k).map(x => x.w);
   const used = new Set(), segs = [];
   const free = w => w && !used.has(w.id) && w.inj <= 0 && inRoster(w, co) && w.last !== G.day;
   const take = ws => ws.forEach(w => used.add(w.id));
-  const nMatch = ppv ? (pool.length >= 18 ? 7 : 6) : ev.kind === 'TV' ? 5 : clamp(Math.floor(pool.length / 2.4), 3, 6);
-  const decide = (sides, T) => {
-    const sc = sides.map(sd => avg(sd.map(i => popIn(G.w[i], R) + G.w[i].mom * 0.5)) + rnd(0, 22) + (T && T.holder.length && T.holder.every(h => sd.includes(h)) ? (ppv ? 10 : 22) : 0));
+  const nMatch = ppv ? (pool.length >= 18 ? 7 : 6) : ev.kind === 'TV' ? (ev.len >= 150 && pool.length >= 24 ? 7 : ev.len >= 100 && pool.length >= 16 ? 6 : 5) : clamp(Math.floor(pool.length / 2.4), 3, 6);
+  const decide = (sides, T, inst) => {
+    const sc = sides.map(sd => -repeatPen(sd, inst) + avg(sd.map(i => popIn(G.w[i], R) + G.w[i].mom * 0.5 + PUSH[pushOf(G.w[i], co)].win * 0.6)) + rnd(0, 22) + (T && T.holder.length && T.holder.every(h => sd.includes(h)) ? (ppv ? 10 : 22) : 0));
     return sc.indexOf(Math.max(...sc));
   };
+  // promised blow-offs come first: fans were told these matches would happen tonight
+  for (const f of G.feuds.filter(f => f.co === co && f.status !== 'paid' && isPayoffEvent(f, ev))) {
+    const a = G.w[f.a], b = G.w[f.b]; if (!free(a) || !free(b)) continue;
+    take([a, b]); const sides = [[a.id], [b.id]];
+    const T = f.title && G.titles[f.title] && G.titles[f.title].holder.length && [a.id, b.id].includes(G.titles[f.title].holder[0]) ? f.title : '';
+    segs.push({ type: 'match', mt: 'singles', stip: f.stip || 'none', sides, title: T, time: rint(15, 22), finish: 'clean', winner: decide(sides, T && G.titles[T]), big: true });
+  }
+  aiBookingExtras(ev, segs, free, take, (sides, inst) => decide(sides, null, inst));
   const ts = titlesOf(co).filter(T => T.holder.length && T.holder.every(h => free(G.w[h])));
   for (const T of ts) {
     if (!(ppv ? Math.random() < 0.8 : Math.random() < (ev.kind === 'TV' ? 0.25 : 0.35))) continue;
     const hs = T.holder.map(h => G.w[h]);
-    if (T.tag) {
+    if (T.tag && (T.size || 2) === 3) {
+      const ch = pool.filter(w => free(w) && w.g === T.div && !T.holder.includes(w.id)).slice(0, 3);
+      if (ch.length < 3) continue; take(hs); take(ch);
+      const sides = [T.holder.slice(), ch.map(w => w.id)]; segs.push({ type: 'match', mt: 'trios', sides, title: T.id, time: rint(10, 15), finish: 'clean', winner: decide(sides, T) });
+    } else if (T.tag) {
       const tm = Object.values(G.teams).find(t => t.co === co && t.m.every(m => free(G.w[m])) && !t.m.some(m => T.holder.includes(m)) && G.w[t.m[0]].g === T.div);
       if (!tm) continue; take(hs); take(tm.m.map(m => G.w[m]));
       const sides = [T.holder.slice(), tm.m.slice()]; segs.push({ type: 'match', mt: 'tag', sides, title: T.id, time: rint(10, 16), finish: 'clean', winner: decide(sides, T) });
     } else {
-      let ch = null; const f = G.feuds.find(f => (f.a === hs[0].id || f.b === hs[0].id));
-      if (f) ch = G.w[f.a === hs[0].id ? f.b : f.a];
+      let ch = T.contender && G.w[T.contender]; const f = G.feuds.find(f => (f.a === hs[0].id || f.b === hs[0].id));
+      if (!free(ch) && f) ch = G.w[f.a === hs[0].id ? f.b : f.a];
       if (!free(ch) || ch.g !== T.div || heldBy(ch.id).length) ch = pool.find(w => free(w) && w.g === T.div && w.id !== hs[0].id && !heldBy(w.id).length && (T.tier === 1 ? true : w.pop < hs[0].pop + 10));
       if (!ch) continue; take([hs[0], ch]);
       const sides = [[hs[0].id], [ch.id]];
-      segs.push({ type: 'match', mt: ppv && Math.random() < 0.2 ? pick(['ladder', 'street', 'cage']) : 'singles', sides, title: T.id, time: T.tier === 1 ? rint(16, ppv ? 28 : 20) : rint(10, 16), finish: 'clean', winner: decide(sides, T) });
+      segs.push({ type: 'match', mt: 'singles', stip: ppv && Math.random() < 0.2 ? pick(['ladder', 'street', 'cage', 'lms', 'iquit']) : (f && isPayoffEvent(f, ev) ? f.stip : 'none'), sides, title: T.id, time: T.tier === 1 ? rint(16, ppv ? 28 : 20) : rint(10, 16), finish: 'clean', winner: decide(sides, T) });
     }
   }
   for (const T of titlesOf(co).filter(T => !T.holder.length && !T.tag)) {
@@ -435,8 +462,9 @@ function buildCard(ev) {
   for (const f of G.feuds.filter(f => f.co === co)) {
     if (segs.filter(s => s.type === 'match').length >= nMatch) break;
     const a = G.w[f.a], b = G.w[f.b];
-    if (free(a) && free(b) && (ppv || Math.random() < 0.55)) { take([a, b]); const sides = [[a.id], [b.id]]; segs.push({ type: 'match', mt: 'singles', sides, time: rint(10, 18), finish: Math.random() < 0.15 ? pick(['dq', 'int', 'cheat']) : 'clean', winner: decide(sides) }); }
-    else if (free(a) && free(b) && Math.random() < 0.6) { take([a, b]); segs.push({ type: Math.random() < 0.5 ? 'promo' : 'angle', a: a.id, b: b.id, time: rint(4, 8) }); }
+    const pay = isPayoffEvent(f, ev);
+    if (free(a) && free(b) && (pay || (ppv && (!f.payoff || Math.random() < 0.4)) || Math.random() < (f.payoff ? 0.15 : 0.45))) { take([a, b]); const sides = [[a.id], [b.id]]; segs.push({ type: 'match', mt: 'singles', stip: pay ? (f.stip || 'none') : 'none', sides, time: pay ? rint(15, 22) : rint(10, 16), finish: pay ? 'clean' : Math.random() < 0.25 ? pick(['dq', 'int', 'cheat']) : 'clean', winner: decide(sides), big: pay }); }
+    else if (free(a) && free(b) && Math.random() < 0.75) { take([a, b]); const ang = Math.random() < 0.5; segs.push({ type: ang ? 'angle' : 'promo', kind: ang ? (f.payoff ? pick(['attack', 'attack', 'contract']) : 'challenge') : undefined, a: a.id, b: b.id, time: rint(4, 8) }); }
   }
   const tms = Object.values(G.teams).filter(t => t.co === co && t.m.every(m => free(G.w[m])));
   if (tms.length >= 2 && segs.filter(s => s.type === 'match').length < nMatch) { const [x, y] = tms.sort(() => Math.random() - 0.5); take([...x.m, ...y.m].map(m => G.w[m])); const sides = [x.m.slice(), y.m.slice()]; segs.push({ type: 'match', mt: 'tag', sides, time: rint(8, 13), finish: 'clean', winner: decide(sides) }); }
@@ -449,10 +477,10 @@ function buildCard(ev) {
     const a = f[Math.min(f.length - 1, rint(0, 4))]; const b = f.filter(x => x.id !== a.id && x.g === a.g)[rint(0, 3)];
     if (!b) { used.add(a.id); continue; }
     take([a, b]); const sides = [[a.id], [b.id]];
-    segs.push({ type: 'match', mt: 'singles', sides, time: rint(6, 12), finish: Math.random() < 0.1 ? 'cheat' : 'clean', winner: decide(sides) });
+    segs.push({ type: 'match', mt: 'singles', sides, time: ev.len >= 150 ? rint(9, 15) : rint(6, 12), finish: Math.random() < 0.1 ? 'cheat' : 'clean', winner: decide(sides) });
   }
   const star = pool.find(free); if (star && !ppv) { used.add(star.id); segs.unshift({ type: 'promo', a: star.id, b: '', time: rint(5, 9) }); }
-  const score = s => s.type !== 'match' ? -1 : avg(segIds(s).map(i => popIn(G.w[i], R))) + (s.title ? (G.titles[s.title].tier === 1 ? 30 : 6) : 0);
+  const score = s => s.type !== 'match' ? -1 : avg(segIds(s).slice(0, 6).map(i => popIn(G.w[i], R))) + (s.title ? (G.titles[s.title].tier === 1 ? 30 : 6) : 0) + (s.big ? 40 : 0);
   const first = segs[0] && segs[0].type === 'promo' && !segs[0].b ? [segs.shift()] : [];
   const rest = segs.sort(() => Math.random() - 0.5);
   if (!rest.length) return first;
@@ -460,6 +488,7 @@ function buildCard(ev) {
   const me = rest.splice(mainIdx, 1);
   if (me[0] && me[0].type === 'match') me[0].time = Math.max(me[0].time, ppv ? 22 : 16);
   const card = [...first, ...rest, ...me];
+  aiCashIns(card, co);
   let tot = card.reduce((a, s) => a + s.time, 0);
   while (tot > ev.len - 8 && card.length > 3) { const s = card.find(s => s.time > 6 && s !== me[0]); if (!s) break; s.time--; tot--; }
   return card;
@@ -471,6 +500,7 @@ function advanceDay() {
   for (const co in G.cos) if (co !== G.player) for (const ev of eventsOn(co, G.day)) if (!G.results[ev.id]) { const card = buildCard(ev); if (card.length >= 2) runShow(ev, card); }
   G.custom = G.custom.filter(e => e.day >= G.day - 1 || G.results[e.id]);
   G.day++;
+  tourDaily();
   for (const w of Object.values(G.w)) {
     w.cond = clamp(w.cond + 6, 0, 100);
     if (w.inj > 0) { w.inj--; if (w.inj === 0 && w.co === G.player) mail('Medical Team', `${w.name} cleared to compete`, `${w.name} has been medically cleared and is available for booking again.`, { wid: w.id }); }
@@ -508,7 +538,7 @@ function weekly() {
     }
   }
   G.feuds.forEach(f => f.heat -= 3);
-  G.feuds = G.feuds.filter(f => f.heat > 0 && G.w[f.a].co === f.co && G.w[f.b].co === f.co && (f.co === G.player || G.day - f.start < 84));
+  G.feuds = G.feuds.filter(f => f.heat > 0 && G.w[f.a].co === f.co && G.w[f.b].co === f.co && (f.co === G.player || G.day - f.start < 84 || (f.payDay && G.day <= f.payDay + 2)));
   for (const co in G.cos) if (co !== G.player) aiFeuds(co, roster(co).length > 30 ? 4 : 2);
   // AI signings
   for (const co in G.cos) {
@@ -533,6 +563,7 @@ function weekly() {
     for (const w of Object.values(G.w)) if (w.co === 'FA' && (!w.alt || !w.alt.length) && (w.age > 52 || (w.gen && w.age > 34 && w.pop < 20))) delete G.w[w.id];
     touch();
   }
+  bookingWeekly();
   if (wk % 4 === 2) broadcastMarket();
   if (wk % 4 === 0 && wk > 0) boardReview();
 }

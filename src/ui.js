@@ -9,6 +9,7 @@ const IC = {
   roster: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-4 3.5-6 6.5-6s5.7 2 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5.5 5"/>',
   planner: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>', schedule: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   titles: '<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/>', feuds: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3-3z"/>',
+  tours: '<path d="M3 5h5v5H3zM3 14h5v5H3zM8 7.5h3v9H8M11 12h4M15 9.5h6v5h-6z"/>',
   world: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', scout: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
   fin: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
   company: '<path d="M4 21V7l8-4 8 4v14"/><path d="M9 21v-5h6v5M8 10h2M14 10h2"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'
@@ -16,7 +17,7 @@ const IC = {
 const face = (w, sz = 22) => { const u = w && picUrl('p', w.pic); return u ? `<img src="${u}" alt="" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;background:#0f1114">` : ''; };
 const logoImg = (c, h = 26) => { const u = c && picUrl('l', c.logo); return u ? `<img src="${u}" alt="${esc(c.short)}" style="height:${h}px;max-width:${h * 2.6}px;object-fit:contain;vertical-align:middle">` : ''; };
 const regBars = (rp, col) => `<div style="display:grid;gap:6px">${RK.map(r => `<div><div class="row small"><span class="lbl">${REGIONS[r]}</span><span class="sp"></span><b>${rp[r].toFixed(0)}</b></div>${bar(rp[r], col)}</div>`).join('')}</div>`;
-const NAV = [['home', 'Home'], ['inbox', 'Inbox'], ['roster', 'Roster'], ['planner', 'Show Planner'], ['schedule', 'Schedule'], ['titles', 'Championships'], ['feuds', 'Storylines'], ['scout', 'Talent Search'], ['world', 'World'], ['company', 'Company & Board'], ['fin', 'Finances'], ['news', 'News'], ['settings', 'Save & Settings']];
+const NAV = [['home', 'Home'], ['inbox', 'Inbox'], ['roster', 'Roster'], ['planner', 'Show Planner'], ['schedule', 'Schedule'], ['titles', 'Championships'], ['feuds', 'Storylines'], ['tours', 'Tournaments'], ['scout', 'Talent Search'], ['world', 'World'], ['company', 'Company & Board'], ['fin', 'Finances'], ['news', 'News'], ['settings', 'Save & Settings']];
 
 const P = () => G.cos[G.player];
 const attCls = v => v <= 5 ? 'a1' : v <= 10 ? 'a2' : v <= 15 ? 'a3' : 'a4';
@@ -34,10 +35,11 @@ const morH = m => m >= 75 ? '<span class="up">Superb</span>' : m >= 55 ? 'Good' 
 const alignChip = a => `<span class="chip ${a}">${ALIGN[a]}</span>`;
 function rankRole(w) {
   if (w.co === 'FA') return 'Free agent';
+  if (w.push && PUSH[w.push]) return PUSH[w.push].label;
   const ros = roster(w.co).sort((a, b) => b.pop - a.pop); const i = ros.indexOf(w) / ros.length;
   return i < 0.1 ? 'Main Eventer' : i < 0.28 ? 'Upper Midcard' : i < 0.6 ? 'Midcard' : i < 0.82 ? 'Lower Midcard' : 'Opener';
 }
-const roleShort = r => ({ 'Main Eventer': 'ME', 'Upper Midcard': 'UM', 'Midcard': 'MC', 'Lower Midcard': 'LM', 'Opener': 'OP', 'Free agent': 'FA' }[r]);
+const roleShort = r => ({ 'Main Eventer': 'ME', 'Main Event': 'ME', 'Upper Midcard': 'UM', 'Midcard': 'MC', 'Lower Midcard': 'LM', 'Lower Card': 'LC', 'Enhancement': 'JB', 'Opener': 'OP', 'Free agent': 'FA' }[r]);
 
 function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); }
 function modal(html) { $('#modal').innerHTML = `<div class="panel">${html}</div>`; $('#modal').classList.add('on'); }
@@ -51,13 +53,13 @@ function wTable(list, mode = 'own', force) {
   const { k, d } = force || UI.sort;
   const RG = mode === 'scout' ? (UI.rf || P().home) : mode === 'other' ? (G.cos[list[0]?.co]?.home || P().home) : P().home;
   const ask = w => P().ppa ? askPPA(w, G.player) : askSalary(w, G.player);
-  const val = { name: w => w.name, role: w => -w.pop, age: w => w.age, abil: w => overall(w), ir: w => inRing(w), ent: w => entV(w), pop: w => popIn(w, RG), mom: w => w.mom, mor: w => w.mor, cond: w => w.cond, wk: w => w.wk, sal: w => mode === 'scout' ? ask(w) : annualCost(w), co: w => w.co, style: w => w.style };
+  const val = { name: w => w.name, role: w => PUSHK.indexOf(w.push || 'MC') * 1000 - w.pop, age: w => w.age, abil: w => overall(w), ir: w => inRing(w), ent: w => entV(w), pop: w => popIn(w, RG), mom: w => w.mom, mor: w => w.mor, cond: w => w.cond, wk: w => w.wk, sal: w => mode === 'scout' ? ask(w) : annualCost(w), co: w => w.co, style: w => w.style };
   const f = val[k] || val.pop;
   list = list.slice().sort((a, b) => { const x = f(a), y = f(b); return (x > y ? 1 : x < y ? -1 : 0) * d; });
   const th = (key, lbl, n) => `<th class="s ${n ? 'n' : ''}" data-act="sort" data-arg="${key}">${lbl}${k === key ? (d > 0 ? ' ▲' : ' ▼') : ''}</th>`;
   const rows = list.map(w => {
     const r = rankRole(w);
-    return `<tr class="click" data-go="profile:${w.id}"><td>${face(w)}<span class="nm">${esc(w.name)}</span>${w.co !== G.player && inRoster(w, G.player) && mode === 'own' ? ' <span class="chip role" title="Non-exclusive: also works elsewhere">NX</span>' : ''}${w.inj > 0 ? ' <span class="chip H">INJ</span>' : ''}${heldBy(w.id).length ? ' <span class="chip T">C</span>' : ''}</td>
+    return `<tr class="click" data-go="profile:${w.id}"><td>${face(w)}<span class="nm">${esc(w.name)}</span>${w.co !== G.player && inRoster(w, G.player) && mode === 'own' ? ' <span class="chip role" title="Non-exclusive: also works elsewhere">NX</span>' : ''}${w.inj > 0 ? ' <span class="chip H">INJ</span>' : ''}${heldBy(w.id).length ? ' <span class="chip T">C</span>' : ''}${statusChips(w)}</td>
     ${mode !== 'own' ? `<td>${badge(w.co)}</td>` : ''}<td><span class="chip role" title="${r}">${roleShort(r)}</span></td><td>${alignChip(w.align)}</td><td class="n">${w.age}</td><td>${w.g === 'F' ? 'W' : 'M'} · ${STYLE[w.style][0]}</td>
     <td>${starsH(stars(w))}</td><td class="n"><span class="att ${attCls(inRing(w))}">${inRing(w).toFixed(0)}</span></td><td class="n"><span class="att ${attCls(entV(w))}">${entV(w).toFixed(0)}</span></td>
     <td style="min-width:110px"><div class="row" style="flex-wrap:nowrap"><span style="width:24px;text-align:right">${popIn(w, RG).toFixed(0)}</span><div class="sp">${bar(popIn(w, RG))}</div></div></td>
@@ -107,7 +109,7 @@ S.inbox = () => {
 };
 
 S.roster = () => {
-  const [tab, th] = tabs('roster', [['all', 'Wrestlers'], ['teams', 'Tag teams'], ['stab', 'Stables'], ['inj', 'Injuries'], ['con', 'Contracts']]);
+  const [tab, th] = tabs('roster', [['all', 'Wrestlers'], ['push', 'Pushes & gimmicks'], ['teams', 'Tag teams'], ['stab', 'Stables'], ['inj', 'Injuries'], ['con', 'Contracts']]);
   const ros = roster(G.player);
   let body;
   if (tab === 'teams') {
@@ -116,7 +118,8 @@ S.roster = () => {
   } else if (tab === 'stab') {
     const st = Object.values(G.stables || {}).filter(s => s.co === G.player);
     body = `<div class="panel"><h3>Stables</h3><table><thead><tr><th>Stable</th><th>Members</th></tr></thead><tbody>${st.map(s => `<tr><td class="nm">${picUrl('s', s.logo) ? `<img src="${picUrl('s', s.logo)}" alt="" style="height:22px;vertical-align:middle;margin-right:6px">` : ''}${esc(s.name)}</td><td style="white-space:normal">${wls(s.m.filter(i => G.w[i]))}</td></tr>`).join('') || '<tr><td colspan="2" class="muted">No stables.</td></tr>'}</tbody></table></div>`;
-  } else if (tab === 'inj') body = `<div class="panel">${wTable(ros.filter(w => w.inj > 0))}</div>`;
+  } else if (tab === 'push') body = pushTable(ros);
+  else if (tab === 'inj') body = `<div class="panel">${wTable(ros.filter(w => w.inj > 0))}</div>`;
   else if (tab === 'con') body = `<div class="panel"><h3>Expiring soonest</h3>${wTable(ros, 'own', { k: 'wk', d: 1 })}</div>`;
   else body = `<div class="panel"><h3>${ros.length} wrestlers<span class="r">${genderFilter()}</span></h3>${wTable(gfilt(ros))}</div>`;
   return { t: 'Roster', sub: `${P().name} · talent ≈ ${money(ros.reduce((a, w) => a + annualCost(w), 0))}/yr`, h: th + body };
@@ -148,7 +151,7 @@ S.profile = () => {
     <div><span class="lbl">Tag team</span><div>${tm ? esc(tm.name) + ' (' + wls(tm.m.filter(x => x !== w.id)) + ')' : '—'}</div></div>
     <div><span class="lbl">Popularity by region</span>${regBars(w.rp)}</div>
     <div><span class="lbl">Storylines</span><div>${feuds.map(f => `vs ${wl(f.a === w.id ? f.b : f.a)} <span class="small muted">heat ${f.heat.toFixed(0)}</span>`).join('<br>') || '—'}</div></div>
-   </div></div></div>`;
+   </div></div></div>${charPanel(w, own)}`;
   else if (tab === 'con') body = `<div class="panel" style="max-width:640px"><h3>Contract</h3><div class="pb form"><span class="lbl">Company</span><div>${badge(w.co)} ${c ? esc(c.name) : 'Free agent'}</div><span class="lbl">Deal</span><div>${w.co === 'FA' ? '—' : (w.ppa ? 'Per appearance: ' : 'Written contract: ') + payStr(w)}</div><span class="lbl">Remaining</span><div>${w.co === 'FA' ? '—' : `${w.wk} weeks (expires ${fmtDate(G.day + w.wk * 7, false)})`}</div><span class="lbl">Asking from you</span><div>${money(askPPA(w, G.player))} per appearance, or ${money(askSalary(w, G.player))}/yr written</div></div></div>`;
   else if (tab === 'his') body = `<div class="panel"><table><thead><tr><th>Date</th><th>Event</th><th>Result</th><th>Segment</th><th class="n">Rating</th></tr></thead><tbody>${w.hist.map(h => `<tr><td>${fmtDate(h.d, false)}</td><td>${esc(h.e)}</td><td><b class="${h.res === 'W' ? 'up' : h.res === 'L' ? 'dn' : ''}">${h.res}</b></td><td style="white-space:normal">${esc(h.t)}</td><td class="n">${gChip(h.r)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">No appearances yet this save.</td></tr>'}</tbody></table></div>`;
   else body = `<div class="panel" style="max-width:820px"><h3>Edit wrestler<span class="r">Fix the database to match the real world as it changes</span></h3><div class="pb">
@@ -164,7 +167,7 @@ S.profile = () => {
     <div class="row" style="margin-top:14px"><button class="btn p" data-act="saveedit" data-arg="${w.id}">Save changes</button><span class="small muted">Changing company here moves them instantly and keeps their current contract length.</span></div></div></div>`;
   return { t: w.name, sub: `${c ? c.name : 'Free agent'} · ${rankRole(w)}`, h: `
    <div class="hdr" style="--hc:${c ? c.color : '#3a3f49'}"><div class="avatar" style="overflow:hidden">${picUrl('p', w.pic) ? `<img src="${picUrl('p', w.pic)}" alt="" style="width:100%;height:100%;object-fit:cover">` : esc(w.name.split(' ').map(x => x[0]).slice(0, 2).join(''))}</div>
-   <div class="sp"><h2>${esc(w.name)}</h2><div class="row" style="margin-top:6px">${badge(w.co)}${alignChip(w.align)}<span class="chip role">${rankRole(w)}</span><span>${w.age} yrs · ${esc(w.nat)} · ${w.g === 'F' ? "Women's" : "Men's"} division · ${STYLE[w.style][0]}</span></div></div>
+   <div class="sp"><h2>${esc(w.name)}</h2><div class="row" style="margin-top:6px">${badge(w.co)}${alignChip(w.align)}<span class="chip role">${rankRole(w)}</span>${statusChips(w)}<span>${w.age} yrs · ${esc(w.nat)} · ${w.g === 'F' ? "Women's" : "Men's"} division · ${STYLE[w.style][0]}</span></div></div>
    <div style="text-align:right"><div class="lbl">Popularity</div><div class="kpi">${w.pop.toFixed(0)}</div></div></div>
    <div class="row" style="margin-bottom:12px">${actions}</div>${th}${body}` };
 };
@@ -180,10 +183,13 @@ function rosterOpts(sel, allowEmpty = true) {
   return (allowEmpty ? '<option value="">— choose —</option>' : '') + `<optgroup label="Men">${ros.filter(w => w.g === 'M').map(o).join('')}</optgroup><optgroup label="Women">${ros.filter(w => w.g === 'F').map(o).join('')}</optgroup>`;
 }
 function newSeg(type) {
-  if (type === 'match') return { type, mt: 'singles', sides: [[''], ['']], winner: 0, finish: 'clean', title: '', time: 10 };
-  return { type, a: '', b: '', time: type === 'promo' ? 6 : 4 };
+  if (type === 'match') return { type, mt: 'singles', stip: 'none', sides: [[''], ['']], winner: 0, finish: 'clean', title: '', time: 10 };
+  return { type, kind: type === 'angle' ? 'attack' : undefined, a: '', b: '', time: type === 'promo' ? 6 : 4 };
 }
-function fitSides(s) { const shape = MT[s.mt][1]; s.sides = shape.map((n, k) => { const old = s.sides[k] || []; return Array.from({ length: n }, (_, j) => old[j] || ''); }); if (s.winner >= s.sides.length) s.winner = 0; }
+function fitSides(s) {
+  if (MULTI.includes(s.mt)) { s.sides = s.sides.flat().filter(Boolean).map(x => [x]); if (s.winner >= s.sides.length) s.winner = 0; return; }
+  if (s.mt === 'cashin') { const h = caseHolders()[0]; if (h) { const T = G.titles[h.case]; s.sides = [[h.id], [T.holder[0] || '']]; s.title = T.id; s.winner = 0; return; } }
+  const shape = MT[s.mt][1]; s.sides = shape.map((n, k) => { const old = s.sides[k] || []; return Array.from({ length: n }, (_, j) => old[j] || ''); }); if (s.winner >= s.sides.length) s.winner = 0; }
 function cardWarnings(ev, segs) {
   const out = []; const seen = {};
   segs.forEach((s, i) => {
@@ -194,6 +200,7 @@ function cardWarnings(ev, segs) {
     ids.forEach(id => { if (seen[id] !== undefined && seen[id] !== i) out.push(`${wn(id)} appears more than once.`); seen[id] = i; if (G.w[id] && G.w[id].inj > 0) out.push(`${wn(id)} is injured.`); });
     if (s.title && G.titles[s.title]) { const T = G.titles[s.title]; if (T.holder.length && !T.holder.every(h => ids.includes(h))) out.push(`${T.name}: champion isn't in the match — the winner will take the title.`); }
   });
+  extraWarnings(ev, segs).forEach(x => out.push(x));
   const tot = segs.reduce((a, s) => a + (+s.time || 0), 0);
   if (tot > ev.len) out.push(`Card runs ${tot - ev.len} min over the ${ev.len}-minute slot.`);
   if (tot < ev.len * 0.55) out.push(`Card only fills ${tot} of ${ev.len} minutes — thin shows get marked down.`);
@@ -206,27 +213,30 @@ S.planner = () => {
   const segs = G.cards[ev.id] = G.cards[ev.id] || [];
   if (UI.sel >= segs.length) UI.sel = Math.max(0, segs.length - 1);
   const tot = segs.reduce((a, s) => a + (+s.time || 0), 0);
-  const ready = s => s.type === 'match' ? !s.sides.flat().some(x => !x) : s.a && (s.type !== 'angle' || s.b);
-  const list = segs.map((s, i) => `<div class="seg ${i === UI.sel ? 'on' : ''}" data-act="selseg" data-arg="${i}"><span class="muted">${i + 1}</span><div><div class="ty">${s.type === 'match' ? MT[s.mt][0] : s.type === 'promo' ? 'Promo' : 'Angle'}${i === segs.length - 1 ? ' · MAIN EVENT' : ''}</div><div style="white-space:normal">${ready(s) ? esc(describe(s)) : '<span class="muted">Incomplete</span>'}</div></div><span class="muted">${s.time}m</span><div class="row" style="flex-wrap:nowrap;gap:4px">${ready(s) ? gChip(rateSegment(s, ev, true)) : ''}<button class="navbtn" style="width:24px;height:24px" data-act="segup" data-arg="${i}" title="Move up">↑</button><button class="navbtn" style="width:24px;height:24px" data-act="segdel" data-arg="${i}" title="Remove">✕</button></div></div>`).join('');
+  const ready = s => s.type === 'match' ? !s.sides.flat().some(x => !x) && s.sides.length >= 2 : s.a && (s.type !== 'angle' || s.b);
+  const list = segs.map((s, i) => `<div class="seg ${i === UI.sel ? 'on' : ''}" data-act="selseg" data-arg="${i}"><span class="muted">${i + 1}</span><div><div class="ty">${s.type === 'match' ? (s.tour ? '🏆 ' : '') + MT[normSeg(s).mt][0] + (s.stip && s.stip !== 'none' ? ' · ' + STIPS[s.stip][0] : '') : s.type === 'promo' ? 'Promo' : 'Angle · ' + ANGLES[s.kind || 'attack']}${i === segs.length - 1 ? ' · MAIN EVENT' : ''}</div><div style="white-space:normal">${ready(s) ? esc(describe(s)) : '<span class="muted">Incomplete</span>'}</div></div><span class="muted">${s.time}m</span><div class="row" style="flex-wrap:nowrap;gap:4px">${ready(s) ? gChip(rateSegment(s, ev, true)) : ''}<button class="navbtn" style="width:24px;height:24px" data-act="segup" data-arg="${i}" title="Move up">↑</button><button class="navbtn" style="width:24px;height:24px" data-act="segdel" data-arg="${i}" title="Remove">✕</button></div></div>`).join('');
   const s = segs[UI.sel];
   let ed = '<div class="pb muted">Add a segment to start building the card, or press Auto-book to have your road agents draft one.</div>';
   if (s) {
     if (s.type === 'match') {
       const teams = Object.values(G.teams).filter(t => t.co === G.player);
-      const sideH = s.sides.map((sd, k) => `<div class="side"><b class="small">Side ${k + 1}</b>${sd.length >= 2 && teams.length ? `<select data-ch="team" data-k="${k}"><option value="">Use a team…</option>${teams.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select>` : ''}${sd.map((id, j) => `<select data-ch="slot" data-k="${k}" data-j="${j}">${rosterOpts(id)}</select>`).join('')}</div>`).join('');
+      const sideH = s.sides.map((sd, k) => `<div class="side"><b class="small">Side ${k + 1}</b>${sd.length >= 2 && teams.length && !s.tour ? `<select data-ch="team" data-k="${k}"><option value="">Use a team…</option>${teams.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select>` : ''}${s.tour ? `<div>${wls(sd)}</div>` : sd.map((id, j) => `<select data-ch="slot" data-k="${k}" data-j="${j}">${rosterOpts(id)}</select>`).join('')}</div>`).join('');
       ed = `<div class="pb" style="display:grid;gap:12px">
-        <div class="row"><label class="lbl">Match type</label><select data-ch="mt">${Object.entries(MT).map(([k, v]) => `<option value="${k}" ${s.mt === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>
-        <label class="lbl">Time</label><input type="number" data-ch="time" value="${s.time}" min="1" max="60" style="width:70px"> min</div>
-        <div class="slots">${sideH}</div>
-        <div class="form"><span class="lbl">Winner</span><select data-ch="winner">${s.sides.map((sd, k) => `<option value="${k}" ${s.winner === k ? 'selected' : ''}>Side ${k + 1}${sd.some(Boolean) ? ': ' + esc(names(sd.filter(Boolean))) : ''}</option>`).join('')}<option value="-1" ${s.winner === -1 ? 'selected' : ''}>Draw / no winner</option></select>
+        ${s.tour ? tourNote(s) : `<div class="row"><label class="lbl">Format</label><select data-ch="mt">${Object.entries(MT).filter(([k]) => k !== 'cashin' || s.mt === 'cashin' || caseHolders().length).map(([k, v]) => `<option value="${k}" ${s.mt === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>`}
+        <label class="lbl">Stipulation</label><select data-ch="stip">${Object.entries(STIPS).map(([k, v]) => `<option value="${k}" ${(s.stip || 'none') === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>
+        <label class="lbl">Time</label><input type="number" data-ch="time" value="${s.time}" min="1" max="90" style="width:70px"> min</div>
+        ${MULTI.includes(s.mt) ? multiEditor(s) : `<div class="slots">${sideH}</div>`}
+        ${stipHint(s)}
+        <div class="form"><span class="lbl">Winner</span><select data-ch="winner">${s.sides.map((sd, k) => `<option value="${k}" ${s.winner === k ? 'selected' : ''}>Side ${k + 1}${sd.some(Boolean) ? ': ' + esc(names(sd.filter(Boolean))) : ''}</option>`).join('')}${MULTI.includes(s.mt) || (s.tour && G.tours[s.tour.tid] && G.tours[s.tour.tid].kind !== 'league') ? '' : `<option value="-1" ${s.winner === -1 ? 'selected' : ''}>Draw / no winner</option>`}</select>
         <span class="lbl">Finish</span><select data-ch="finish">${Object.entries(FINISH).map(([k, v]) => `<option value="${k}" ${s.finish === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select>
-        <span class="lbl">Championship</span><select data-ch="title"><option value="">Non-title</option>${titlesOf(G.player).map(t => `<option value="${t.id}" ${s.title === t.id ? 'selected' : ''}>${esc(t.name)} (${t.holder.length ? esc(names(t.holder)) : 'vacant'})</option>`).join('')}</select></div>
+        <span class="lbl">Championship</span><select data-ch="title"><option value="">Non-title</option>${titlesOf(G.player).map(t => `<option value="${t.id}" ${s.title === t.id ? 'selected' : ''}>${esc(t.name)} (${t.holder.length ? esc(names(t.holder)) : 'vacant'})</option>`).join('')}</select>
+        ${s.sides.every(sd => sd.length === 1) && !s.title && !s.tour ? `<span class="lbl">Winner becomes</span><select data-ch="contender"><option value="">—</option>${titlesOf(G.player).filter(t => !t.tag).map(t => `<option value="${t.id}" ${s.contender === t.id ? 'selected' : ''}>#1 contender: ${esc(t.name)}${t.contender ? ' (now ' + esc(wn(t.contender)) + ')' : ''}</option>`).join('')}</select>` : ''}</div>
         ${ready(s) ? `<div class="okbox">Projected rating: <b>${rateSegment(s, ev, true)}</b> (${grade(rateSegment(s, ev, true))}) — before crowd variance on the night.${maxHeat(segIds(s)) ? ` Storyline heat ${maxHeat(segIds(s)).toFixed(0)}.` : ''}</div>` : ''}</div>`;
     } else {
-      ed = `<div class="pb" style="display:grid;gap:12px"><div class="form"><span class="lbl">${s.type === 'promo' ? 'Speaker' : 'Attacker'}</span><select data-ch="a">${rosterOpts(s.a)}</select>
-        <span class="lbl">${s.type === 'promo' ? 'Target (optional)' : 'Victim'}</span><select data-ch="b">${rosterOpts(s.b)}</select>
+      ed = `<div class="pb" style="display:grid;gap:12px"><div class="form">${s.type === 'angle' ? `<span class="lbl">Angle</span><select data-ch="kind">${Object.entries(ANGLES).map(([k, v]) => `<option value="${k}" ${(s.kind || 'attack') === k ? 'selected' : ''}>${v}</option>`).join('')}</select>` : ''}<span class="lbl">${s.type === 'promo' ? 'Speaker' : s.kind === 'betrayal' ? 'Traitor' : s.kind === 'challenge' || s.kind === 'contract' ? 'Instigator' : 'Attacker'}</span><select data-ch="a">${rosterOpts(s.a)}</select>
+        <span class="lbl">${s.type === 'promo' ? 'Target (optional)' : s.kind === 'betrayal' ? 'Betrayed' : s.kind === 'challenge' || s.kind === 'contract' ? 'Opponent' : 'Victim'}</span><select data-ch="b">${rosterOpts(s.b)}</select>
         <span class="lbl">Time</span><div><input type="number" data-ch="time" value="${s.time}" min="1" max="30" style="width:70px"> min</div></div>
-        <div class="small muted">${s.type === 'promo' ? 'Promos lean on Charisma, Microphone and Star Quality. Naming a target starts or heats up a storyline.' : 'Angles build heat fast and set up future matches. Keep them short.'}</div>
+        <div class="small muted">${s.type === 'promo' ? 'Promos lean on Charisma, Microphone and Star Quality. Naming a target starts or heats up a storyline.' : ANGLE_HINT[s.kind || 'attack']}</div>
         ${ready(s) ? `<div class="okbox">Projected rating: <b>${rateSegment(s, ev, true)}</b> (${grade(rateSegment(s, ev, true))})</div>` : ''}</div>`;
     }
   }
@@ -239,7 +249,7 @@ S.planner = () => {
     <div class="panel"><h3>Running order<span class="r">${segs.length} segments</span></h3>${list}
      <div class="pb row"><button class="btn sm" data-act="addseg" data-arg="match">+ Match</button><button class="btn sm" data-act="addseg" data-arg="promo">+ Promo</button><button class="btn sm" data-act="addseg" data-arg="angle">+ Angle</button><span class="sp"></span><button class="btn sm" data-act="autobook">Auto-book</button><button class="btn sm d" data-act="clearcard">Clear</button></div></div>
     <div><div class="panel"><h3>${s ? `Segment ${UI.sel + 1}` : 'Segment editor'}${s ? `<span class="r">${['match', 'promo', 'angle'].map(t => `<button class="btn sm ${s.type === t ? 'p' : ''}" data-act="segtype" data-arg="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join(' ')}</span>` : ''}</h3>${ed}</div>
-     ${warns.map(w => `<div class="warnbox">${esc(w)}</div>`).join('')}
+     ${tourDuePanel(ev, segs)}${warns.map(w => `<div class="warnbox">${esc(w)}</div>`).join('')}
      <div class="row" style="margin-top:14px"><button class="btn p" style="height:44px;font-size:16px" data-act="runshow" ${canRun ? '' : 'disabled'}>Run the show</button><span class="muted small">${ev.day !== G.day ? `You can plan ahead; the show runs on ${fmtDate(ev.day, false)}.` : canRun ? 'Everything set — the crowd is waiting.' : 'Finish every segment to run the show.'}</span></div></div>
    </div>` };
 };
@@ -305,16 +315,6 @@ S.title = () => {
   return { t: t.name, sub: G.cos[t.co].name, h: `<div class="hdr" style="--hc:${G.cos[t.co].color}"><div class="sp"><h2>${esc(t.name)}</h2><div class="muted" style="margin-top:6px">Current: ${wls(t.holder)} · Prestige ${t.prestige.toFixed(0)}</div></div></div>
    ${own ? `<div class="panel pb row" style="margin-bottom:14px"><span class="lbl">Booker's decision</span><select id="awardSel">${t.tag ? teams.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('') : elig.map(w => `<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select><button class="btn" data-act="award" data-arg="${t.id}">Award title</button><button class="btn d" data-act="vacate" data-arg="${t.id}" ${t.holder.length ? '' : 'disabled'}>Vacate</button><span class="small muted">Awarding off-screen is handy for setting real-world lineages; otherwise put the title on the line in the Show Planner.</span></div>` : ''}
    <div class="panel"><h3>Title history (this save)</h3><table><thead><tr><th>#</th><th>Champion(s)</th><th>Won</th><th>Lost</th><th class="n">Days</th></tr></thead><tbody>${t.reigns.slice().reverse().map((r, i) => `<tr><td class="muted">${t.reigns.length - i}</td><td>${wls(r.h)}</td><td>${r.from < 0 ? 'Before save start' : fmtDate(r.from, false)}</td><td>${r.to === null ? '<b class="up">Current</b>' : fmtDate(r.to, false)}</td><td class="n">${(r.to === null ? G.day : r.to) - Math.max(r.from, r.from)}</td></tr>`).join('')}</tbody></table></div>` };
-};
-
-S.feuds = () => {
-  const mine = G.feuds.filter(f => f.co === G.player).sort((a, b) => b.heat - a.heat);
-  const other = G.feuds.filter(f => f.co !== G.player).sort((a, b) => b.heat - a.heat).slice(0, 20);
-  const row = (f, own) => `<tr><td>${wl(f.a)} <span class="muted">vs</span> ${wl(f.b)}</td>${own ? '' : `<td>${badge(f.co)}</td>`}<td style="width:30%">${bar(f.heat, '#e5534b')}</td><td class="n">${f.heat.toFixed(0)}</td><td class="n">${Math.floor((G.day - f.start) / 7)} wks</td>${own ? `<td class="n"><button class="btn sm d" data-act="endfeud" data-arg="${f.id}">End</button></td>` : ''}</tr>`;
-  return { t: 'Storylines', sub: 'Heat rises when rivals share the ring, cut promos on each other or brawl. It fades each week.', h: `
-   <div class="panel pb row" style="margin-bottom:14px"><b>New storyline</b><select id="fa">${rosterOpts('', false)}</select><span class="muted">vs</span><select id="fb">${rosterOpts('', false)}</select><button class="btn p" data-act="newfeud">Start</button></div>
-   <div class="grid g2"><div class="panel"><h3>Your storylines</h3><table><thead><tr><th>Rivalry</th><th>Heat</th><th></th><th class="n">Age</th><th></th></tr></thead><tbody>${mine.map(f => row(f, 1)).join('') || '<tr><td colspan="5" class="muted">No active storylines. Fans want reasons to care.</td></tr>'}</tbody></table></div>
-   <div class="panel"><h3>Around the industry</h3><table><thead><tr><th>Rivalry</th><th>Co.</th><th>Heat</th><th></th><th class="n">Age</th></tr></thead><tbody>${other.map(f => row(f, 0)).join('')}</tbody></table></div></div>` };
 };
 
 S.scout = () => {
@@ -422,7 +422,7 @@ async function startScreen() {
     } else newGame(UI.pick, bk);
     UI.s = 'home'; UI.back = []; save(true); boot();
   };
-  if ($('#resume')) $('#resume').onclick = () => { G = saved; boot(); };
+  if ($('#resume')) $('#resume').onclick = () => { G = saved; migrateSave(); boot(); };
 }
 
 function boot() {
@@ -437,7 +437,7 @@ function render() {
   const scr = (S[UI.s] || S.home)();
   const unread = G.inbox.filter(m => !m.read).length;
   const c = P();
-  $('#side').innerHTML = `<div class="crest">${picUrl('l', c.logo) ? `<span style="background:#fff;border-radius:6px;padding:3px;display:inline-grid">${logoImg(c, 34)}</span>` : `<span class="badge">${esc(c.short)}</span>`}<div><b>${esc(c.name)}</b><small>${esc(G.booker)}</small></div></div><nav>${NAV.map(([k, l]) => `<a class="${UI.s === k || (k === 'roster' && UI.s === 'profile') || (k === 'titles' && UI.s === 'title') || (k === 'planner' && UI.s === 'results') ? 'on' : ''}" data-go="${k}" title="${l}"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${l}</span>${k === 'inbox' && unread ? `<b class="cnt">${unread}</b>` : ''}</a>`).join('')}</nav><div class="foot">The Squared Circle · v1</div>`;
+  $('#side').innerHTML = `<div class="crest">${picUrl('l', c.logo) ? `<span style="background:#fff;border-radius:6px;padding:3px;display:inline-grid">${logoImg(c, 34)}</span>` : `<span class="badge">${esc(c.short)}</span>`}<div><b>${esc(c.name)}</b><small>${esc(G.booker)}</small></div></div><nav>${NAV.map(([k, l]) => `<a class="${UI.s === k || (k === 'roster' && UI.s === 'profile') || (k === 'tours' && UI.s === 'tour') || (k === 'titles' && UI.s === 'title') || (k === 'planner' && UI.s === 'results') ? 'on' : ''}" data-go="${k}" title="${l}"><svg viewBox="0 0 24 24">${IC[k]}</svg><span>${l}</span>${k === 'inbox' && unread ? `<b class="cnt">${unread}</b>` : ''}</a>`).join('')}</nav><div class="foot">The Squared Circle · v1</div>`;
   const pend = playerPending().length;
   $('#top').innerHTML = `<button class="navbtn" data-act="back" title="Back">‹</button><button class="navbtn" data-act="fwd" title="Forward">›</button>
    <div id="ttl"><h1>${esc(scr.t)}</h1><div>${scr.sub || ''}</div></div>
@@ -467,7 +467,7 @@ const A = {
   addseg(t) { const segs = G.cards[UI.p]; segs.push(newSeg(t)); UI.sel = segs.length - 1; render(); },
   segup(i) { i = +i; const s = G.cards[UI.p]; if (i > 0) { [s[i - 1], s[i]] = [s[i], s[i - 1]]; UI.sel = i - 1; render(); } },
   segdel(i) { G.cards[UI.p].splice(+i, 1); render(); },
-  segtype(t) { const segs = G.cards[UI.p]; segs[UI.sel] = newSeg(t); render(); },
+  segtype(t) { const segs = G.cards[UI.p]; segs[UI.sel] = newSeg(t); if (t === 'angle') segs[UI.sel].kind = 'attack'; render(); },
   autobook() { const ev = findEvent(UI.p); G.cards[ev.id] = buildCard(ev); UI.sel = 0; render(); toast('Your road agents drafted a card — tweak anything you like.'); },
   clearcard() { G.cards[UI.p] = []; render(); },
   runshow() {
@@ -538,7 +538,7 @@ const A = {
   savenow() { save(); },
   export() { $('#xport').value = JSON.stringify(G); },
   copyx() { const t = $('#xport').value; if (!t) return toast('Export first'); navigator.clipboard.writeText(t).then(() => toast('Copied'), () => { $('#xport').select(); toast('Select-all is ready — press Ctrl/Cmd+C'); }); },
-  import() { try { const g = JSON.parse($('#iport').value); if (!g.cos || !g.w) throw 0; G = g; save(true); UI.s = 'home'; boot(); toast('Save loaded'); } catch (e) { toast("That doesn't look like a Squared Circle save"); } },
+  import() { try { const g = JSON.parse($('#iport').value); if (!g.cos || !g.w) throw 0; G = g; migrateSave(); save(true); UI.s = 'home'; boot(); toast('Save loaded'); } catch (e) { toast("That doesn't look like a Squared Circle save"); } },
   rename() { G.booker = $('#bname').value.trim() || G.booker; render(); },
   newgame() { modal(`<h3>Start a new game?</h3><div class="pb"><p>This replaces your current save in this browser.</p><div class="row"><button class="btn d" data-act="doNew">Start over</button><button class="btn" data-act="close">Cancel</button></div></div>`); },
   doNew() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } idbPut('save', SAVE_KEY, '').catch(() => { }); G = null; UI.pick = null; startScreen(); }
@@ -591,4 +591,4 @@ try {
 } catch (e) { }
 document.body.innerHTML = '<div class="start"><h1>THE <span>SQUARED</span> CIRCLE</h1><div class="muted" id="ld">Loading the wrestling world…</div></div>';
 Promise.all([loadWorld(n => { const e = document.getElementById('ld'); if (e) e.textContent = `Loading the wrestling world… ${(n / 1048576).toFixed(1)} MB`; }), loadStoredPics()]).then(() => startScreen());
-}
+// (the UI block continues in ui-booking.js, which closes it)

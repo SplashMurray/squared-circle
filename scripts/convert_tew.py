@@ -170,9 +170,27 @@ for u, w in W.items():
                a=[a20(s['Brawl']), a20(s['Technical']), a20(s['Air']), a20(s['Power']), a20(s['Psych']), a20(s['Safety']), a20(s['Charisma']), a20(s['Mic']), a20(s['Act']), a20(s['Looks']), a20(s['Star']), a20(s['Stamina']), a20(s['Tough']), a20(s['Athletic'])],
                co=FID[prim['FedUID']] if prim else 'FA', alt=[FID[c['FedUID']] for c in cs[1:] if FID[c['FedUID']] != (FID[prim['FedUID']] if prim else None)],
                ppa=not (prim and prim['WrittenContract']), wk=wk, al='F' if (prim['Face'] if prim else True) else 'H',
-               pic=(prim['Picture'] if prim and prim['Picture'] else w['Picture']) or '', occ=bool(not w['Position_Wrestler'] and w['Position_Occasional']))
+               pic=(prim['Picture'] if prim and prim['Picture'] else w['Picture']) or '', occ=bool(not w['Position_Wrestler'] and w['Position_Occasional']),
+               gim=[(prim['PlasterCaster_Gimmick'] or '') if prim else '', (prim['PlasterCaster_Rating'] * 16 if prim and prim['PlasterCaster_Rating'] and prim['PlasterCaster_Rating'] > 0 else 45)], mgrUID=(prim['Manager'] if prim else 0))
     if rec['n'] in ('', None): continue
     WIDX[u] = len(wout); wout.append(rec)
+
+# ---------------- managers ----------------
+allc = defaultdict(list)
+for c in contracts:
+    if c['FedUID'] in active: allc[c['WorkerUID']].append(c)
+for r in list(wout):
+    mu = r.pop('mgrUID', 0)
+    if not mu or mu not in W or W[mu]['Dead'] or W[mu]['Retired']: continue
+    if mu not in WIDX and mu in S and mu in O:
+        mw = W[mu]; ms = S[mu]; nat = NAT.get(mw['Nationality'], 'INT'); rp = groupavg(O[mu])
+        mc = next((c for c in allc.get(mu, []) if FID.get(c['FedUID']) == r['co']), None)
+        bd = mw['Birthday']; age = int((GAME_DAY - bd) / 365.25) if bd and bd > 0 else 35
+        WIDX[mu] = len(wout)
+        wout.append(dict(n=(mc['Name'] if mc and mc['Name'] else mw['Name']), g='F' if mw['Gender'] == 5 else 'M', age=age if 16 <= age <= 85 else 35, nat=nat, home=NATREG.get(nat, 'EU'), st='E', rp=[rp[g] for g in RK],
+             a=[a20(ms['Brawl']), a20(ms['Technical']), a20(ms['Air']), a20(ms['Power']), a20(ms['Psych']), a20(ms['Safety']), a20(ms['Charisma']), a20(ms['Mic']), a20(ms['Act']), a20(ms['Looks']), a20(ms['Star']), a20(ms['Stamina']), a20(ms['Tough']), a20(ms['Athletic'])],
+             co=r['co'], alt=[], ppa=True, wk=-1, al=r['al'], pic=(mc['Picture'] if mc and mc['Picture'] else mw['Picture']) or '', occ=True, nw=True, gim=['Manager', 60]))
+    if mu in WIDX: r['mgr'] = WIDX[mu]
 
 # ---------------- revived promotions: attach rosters ----------------
 byname = {}
@@ -194,22 +212,42 @@ for u, rv in REVIVE.items():
 
 # ---------------- titles ----------------
 titles = []
-belts = [b for b in R('tblBelt') if b['Active'] and b['Fed'] in active and not b['Achievement'] and not b['AnnualTitle'] and b['Style'] in (1, 2)]
+belts = [b for b in R('tblBelt') if b['Active'] and b['Fed'] in active and not b['Achievement'] and not b['AnnualTitle'] and b['Style'] in (1, 2, 3)]
 byfed = defaultdict(list)
 for b in belts: byfed[b['Fed']].append(b)
 for u, bl in byfed.items():
     for g in (1, 2, 0):
         sing = sorted([b for b in bl if b['BeltGender'] == g and b['Style'] == 1], key=lambda b: -b['Prestige'])
-        for k, b in enumerate(sing + [b for b in bl if b['BeltGender'] == g and b['Style'] == 2]):
-            hs = [WIDX[b['Holder%d' % i]] for i in (1, 2) if b['Holder%d' % i] in WIDX]
+        for k, b in enumerate(sing + [b for b in bl if b['BeltGender'] == g and b['Style'] in (2, 3)]):
+            hs = [WIDX[b['Holder%d' % i]] for i in (1, 2, 3) if b['Holder%d' % i] in WIDX][:b['Style']]
             if b['Style'] == 1: hs = hs[:1]
             titles.append(dict(co=FID[u], name=b['Name'] if 'Champion' in b['Name'] else b['Name'] + (' Championship' if b['Style'] == 1 else ' Championships'),
-                               div='F' if g == 2 else 'M', tag=b['Style'] == 2, tier=1 if (b['Style'] == 1 and (k == 0 or b['Prestige'] >= 0.85 * sing[0]['Prestige'])) else 2, prestige=max(10, b['Prestige']), holder=hs,
+                               div='F' if g == 2 else 'M', tag=b['Style'] >= 2, size=b['Style'], tier=1 if (b['Style'] == 1 and (k == 0 or b['Prestige'] >= 0.85 * sing[0]['Prestige'])) else 2, prestige=max(10, b['Prestige']), holder=hs,
                                since=int(GAME_DAY - b['BeltCaptured']) if b['BeltCaptured'] and b['BeltCaptured'] > 0 else 60, pic=b['Picture']))
 
 for u, rv in REVIVE.items():
     for nm, div, tag, tier in rv['titles']:
         titles.append(dict(co=FID[u], name=nm, div=div, tag=tag, tier=tier, prestige=35 if tier == 1 else 25, holder=[], since=0, pic=''))
+
+# ---------------- tournaments (annual events) ----------------
+cardsAll = {c['UID']: c for c in R('tblCard')}
+LEAGUE = ('G1', 'Carnival', 'N-1', 'Continental Classic', '5STAR', 'DREAM STAR', 'League', 'Super Juniors', 'Fire Festival', 'D-Ou', 'Ikkitousen', 'Grand Prix', 'Royal Road', 'King of DDT')
+tourneys = []
+for b in R('tblBelt'):
+    if not b['Active'] or b['Fed'] not in active or not (b['Achievement'] or b['AnnualTitle']): continue
+    card = cardsAll.get(b['CardUID'])
+    if not card or not card['EventLockMonth']: continue
+    nm = b['Name']; at = b['AnnualType']
+    if at in (16, 13): kind = 'rumble'
+    elif at == 8: kind = 'ladder'
+    elif at == 17: kind = 'gauntlet'
+    elif b['Style'] == 1 and any(k.lower() in nm.lower() for k in LEAGUE) and 'Tag' not in nm: kind = 'league'
+    elif at in (1, 2, 3): kind = 'bracket'
+    else: kind = 'bracket'
+    tag = b['Style'] >= 2
+    if tag and kind in ('rumble', 'ladder', 'gauntlet'): continue
+    flag = {3: 'junior', 4: 'deathmatch', 5: 'rookie'}.get(b['Function'], '')
+    tourneys.append(dict(co=FID[b['Fed']], name=nm, kind=kind, tag=tag, div='F' if b['BeltGender'] == 2 else 'M', month=card['EventLockMonth'], card=card['Name'], flag=flag, prestige=b['Prestige'], pic=b['Picture']))
 
 # ---------------- teams & stables ----------------
 def shared(ids):
@@ -235,9 +273,9 @@ for s in R('tblStable'):
 
 info = R('tblInfo')[0]
 world = dict(source=info['Title'], credit='World data converted from Real World Chronicles (RWC August 2026) by Team RWC — Questlove & Regulus, with thanks to Fleisch, southside_hitmen, Devil_Cyborg & NLG.',
-             picdir=info['Picdir'], cos=sorted(cos, key=lambda c: -c['prestige']), w=wout, titles=titles, teams=teams, stables=stables)
+             picdir=info['Picdir'], cos=sorted(cos, key=lambda c: -c['prestige']), w=wout, titles=titles, teams=teams, stables=stables, tourneys=tourneys)
 json.dump(world, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
-print('promotions', len(cos), 'wrestlers', len(wout), 'with company', sum(1 for w in wout if w['co'] != 'FA'), 'titles', len(titles), 'teams', len(teams), 'stables', len(stables))
+print('tournaments', len(tourneys), Counter(t['kind'] for t in tourneys)); print('promotions', len(cos), 'wrestlers', len(wout), 'with company', sum(1 for w in wout if w['co'] != 'FA'), 'titles', len(titles), 'teams', len(teams), 'stables', len(stables))
 import os; print('bytes', os.path.getsize(OUT))
 
 # ---------------- brand colours from logos (colour only; logos are not shipped) ----------------
