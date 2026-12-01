@@ -12,7 +12,7 @@ namespace SquaredCircle.App;
 public partial class MainWindow : Window
 {
     readonly Grid root = new();
-    readonly StackPanel nav = new();
+    readonly StackPanel nav = new(), foot = new();
     readonly Border top = new(), crest = new(), tabsBar = new(), screenHost = new();
     readonly Border sidebar = new();
     readonly TextBlock title = new(), subtitle = new(), dateText = new(), dayText = new(), moneyText = new();

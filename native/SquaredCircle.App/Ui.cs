@@ -94,8 +94,9 @@ public static class Ui
     public static Grid KV(string k, string v, Brush fg = null) => KV(k, T(v, 13, fg, bold: true));
     public static Grid KV(string k, UIElement v)
     {
-        var g = Cols(new double[] { -1, 0 }, Muted(k, 13), v); g.Margin = new Thickness(0, 2, 0, 2);
+        var g = Cols(new double[] { 0, -1 }, Muted(k, 13).M(0, 0, 12, 0), v); g.Margin = new Thickness(0, 2, 0, 2);
         if (v is FrameworkElement fe) fe.HorizontalAlignment = HorizontalAlignment.Right;
+        if (v is TextBlock tb) tb.TextAlignment = TextAlignment.Right;
         return g;
     }
 
@@ -155,7 +156,8 @@ public static class Ui
             var col = new DataGridTemplateColumn
             {
                 Header = c.Head, CellTemplate = new DataTemplate { VisualTree = f }, SortMemberPath = "s" + i, CanUserSort = true,
-                Width = c.Width > 0 ? new DataGridLength(c.Width) : c.Width < 0 ? new DataGridLength(-c.Width, DataGridLengthUnitType.Star) : DataGridLength.Auto
+                Width = c.Width > 0 ? new DataGridLength(c.Width) : c.Width < 0 ? new DataGridLength(-c.Width, DataGridLengthUnitType.Star) : DataGridLength.Auto,
+                MinWidth = c.Width < 0 ? 150 * Math.Min(1.5, -c.Width) : 24
             };
             dg.Columns.Add(col);
         }
