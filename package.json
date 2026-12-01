@@ -23,7 +23,6 @@
     "jszip": "3.10.1"
   },
   "devDependencies": {
-    "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^7.0.0",
     "electron": "^33.0.0",
     "electron-builder": "^25.1.8"
@@ -32,10 +31,20 @@
     "appId": "com.squaredcircle.game",
     "productName": "The Squared Circle",
     "copyright": "Fan-made game. World data: Real World Chronicles by Team RWC.",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["www/**/*", "electron/**/*", "package.json"],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "www/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
     "win": {
-      "target": ["nsis", "portable"],
+      "target": [
+        "nsis",
+        "portable"
+      ],
       "icon": "build/icon.ico"
     },
     "nsis": {
@@ -45,6 +54,11 @@
       "shortcutName": "The Squared Circle",
       "artifactName": "SquaredCircle-Setup-${version}.${ext}"
     },
-    "portable": { "artifactName": "SquaredCircle-Portable-${version}.${ext}" }
+    "portable": {
+      "artifactName": "SquaredCircle-Portable-${version}.${ext}"
+    }
+  },
+  "optionalDependencies": {
+    "@capacitor/assets": "^3.0.5"
   }
 }

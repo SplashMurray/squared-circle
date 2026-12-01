@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install
+      - run: npm install --omit=optional   # Android icon tooling (sharp) isn't needed for Windows
       - run: npm run dist:win
       - uses: actions/upload-artifact@v4
         with:
