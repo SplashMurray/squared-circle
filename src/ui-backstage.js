@@ -147,14 +147,43 @@ function tourForm() {
 }
 
 // ---------- brands (roster tab) ----------
+const DOWOPTS = d => [1, 2, 3, 4, 5, 6, 0].map(x => `<option value="${x}" ${+d === x ? 'selected' : ''}>${DOWS[x]}</option>`).join('');
+const EVERYOPTS = e => [[1, 'Weekly'], [2, 'Every 2 weeks'], [4, 'Every 4 weeks']].map(([v, l]) => `<option value="${v}" ${+e === v ? 'selected' : ''}>${l}</option>`).join('');
+const showWhen = s => `${(s.every || 1) === 1 ? 'Weekly' : 'Every ' + s.every + ' wks'}, ${DOWS[s.dow]} · ${LVLS[s.lvl || 0]}`;
+function newShowForm(c, brands, prefix) {
+  const f = UI[prefix] = UI[prefix] || { name: c.short + ' ' + (brands[1] || 'Show'), brand: 1, dow: 3, every: 1, cap: VENUES[Math.max(0, venueIdx(demand({ co: c.id, region: c.home, major: false }, []) * 0.7))][1] };
+  return `<div class="form"><span class="lbl">Show name</span><input type="text" id="${prefix}_name" value="${esc(f.name)}">
+    <span class="lbl">Brand</span><select data-ch="nsf" data-p="${prefix}" data-k="brand">${brands.map((n, i) => `<option value="${i + 1}" ${+f.brand === i + 1 ? 'selected' : ''}>${esc(n || 'Brand ' + (i + 1))}</option>`).join('')}</select>
+    <span class="lbl">When</span><div class="row"><select data-ch="nsf" data-p="${prefix}" data-k="every">${EVERYOPTS(f.every)}</select><select data-ch="nsf" data-p="${prefix}" data-k="dow">${DOWOPTS(f.dow)}</select></div>
+    <span class="lbl">Venue</span><select data-ch="nsf" data-p="${prefix}" data-k="cap">${VENUES.map(v => `<option value="${v[1]}" ${+f.cap === v[1] ? 'selected' : ''}>${v[0]} (${v[1].toLocaleString()})</option>`).join('')}</select></div>
+   <div class="small muted">New shows start on ${LVL[Math.min(c.dist || 0, 2)].toLowerCase()} — only shows already on a TV network carry its fee. Each show adds production and venue costs and needs a card every time it runs.</div>`;
+}
 function brandsTab() {
   const c = P(); const ros = roster(G.player).filter(w => w.co === G.player && !w.nw).sort((a, b) => b.pop - a.pop);
-  const weekly = c.shows.filter(s => (s.every || 1) === 1);
-  if (!isSplit(c)) return `<div class="panel" style="max-width:760px"><h3>Brand split</h3><div class="pb" style="display:grid;gap:10px">${weekly.length >= 2 ? `<div>Split your roster between your weekly shows (${weekly.map(s => esc(s.name)).join(' and ')}). Each show then uses only its own brand's wrestlers and champions; major events bring everyone together.</div><div class="small muted">More wrestlers get TV time and storylines, but each show has fewer stars. Rivalries need wrestlers on the same brand.</div><div class="row"><button class="btn p" data-act="mksplit">Create a brand split</button></div>` : '<div class="muted">You need at least two weekly TV shows to split the roster into brands.</div>'}</div></div>`;
-  const ks = Object.keys(c.brands);
+  if (!isSplit(c)) {
+    const b = UI.bs = UI.bs || { names: c.shows.filter(s => (s.every || 1) === 1).length >= 2 ? c.shows.filter(s => (s.every || 1) === 1).slice(0, 2).map(s => s.name.replace(new RegExp('^' + c.short + '\\s*', 'i'), '') || s.name) : [c.short + ' Red', c.short + ' Blue'], assign: c.shows.map((s, i) => i < 2 ? i + 1 : 0), add: [] };
+    while (b.assign.length < c.shows.length) b.assign.push(0);
+    const probs = splitProblems(b.names, b.assign, b.add);
+    return `<div class="grid g2"><div class="panel"><h3>Create a brand split</h3><div class="pb" style="display:grid;gap:12px">
+      <div class="small muted">Split your roster into separate brands. Each brand's shows use only its own wrestlers and champions; major events and shared shows bring everyone together. More wrestlers get TV time and storylines, but each show has fewer stars, and rivalries need wrestlers on the same brand.</div>
+      <div class="form"><span class="lbl">Brands</span><select data-ch="bsn">${[2, 3].map(n => `<option ${b.names.length === n ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      ${b.names.map((n, i) => `<span class="lbl">Brand ${i + 1}</span><input type="text" class="bsname" data-i="${i}" value="${esc(n)}">`).join('')}</div>
+      <div><div class="lbl" style="margin-bottom:6px">Your shows</div><table><tbody>${c.shows.map((s, i) => `<tr><td><b>${esc(s.name)}</b><div class="small muted">${showWhen(s)}</div></td><td class="n"><select data-ch="bsa" data-i="${i}"><option value="0">Shared (all brands)</option>${b.names.map((n, k) => `<option value="${k + 1}" ${+b.assign[i] === k + 1 ? 'selected' : ''}>${esc(n || 'Brand ' + (k + 1))}</option>`).join('')}</select></td></tr>`).join('') || '<tr><td class="muted">No regular shows yet.</td></tr>'}
+       ${b.add.map((o, k) => `<tr><td><b>${esc(o.name)}</b> <span class="chip T">NEW</span><div class="small muted">${(+o.every === 1 ? 'Weekly' : 'Every ' + o.every + ' wks')}, ${DOWS[o.dow]} · ${esc(b.names[o.brand - 1] || '')}</div></td><td class="n"><button class="btn sm d" data-act="bsdel" data-arg="${k}">Remove</button></td></tr>`).join('')}</tbody></table></div>
+      ${probs.map(p => `<div class="warnbox">${esc(p)}</div>`).join('')}
+      <div class="row"><button class="btn p" data-act="mksplit" ${probs.length ? 'disabled' : ''}>Create the split</button><span class="small muted">You can rename brands, move shows and redraft at any time.</span></div></div></div>
+     <div class="panel"><h3>Launch a new show for a brand</h3><div class="pb" style="display:grid;gap:10px">${newShowForm(c, b.names, 'nsa')}<div class="row"><button class="btn" data-act="bsadd">Add to the plan</button></div></div></div></div>`;
+  }
+  const ks = Object.keys(c.brands); const names = ks.map(k => c.brands[k].n);
   const cnt = k => ros.filter(w => +w.br === +k);
-  return `<div class="grid g${Math.min(3, ks.length + 1)}" style="margin-bottom:14px">${ks.map(k => `<div class="panel pb"><div class="lbl">${esc(c.brands[k].n)}</div><div class="kpi">${cnt(k).length}<small> wrestlers</small></div><div class="small muted">Avg pop ${cnt(k).length ? avg(cnt(k).map(w => w.pop)).toFixed(0) : '—'} · ${c.shows.filter(s => +s.brand === +k).map(s => esc(s.name)).join(', ') || 'no show'}</div></div>`).join('')}
+  return `<div class="grid g${Math.min(4, ks.length + 1)}" style="margin-bottom:14px">${ks.map(k => `<div class="panel pb"><div class="lbl">${esc(c.brands[k].n)}</div><div class="kpi">${cnt(k).length}<small> wrestlers</small></div><div class="small muted">Avg pop ${cnt(k).length ? avg(cnt(k).map(w => w.pop)).toFixed(0) : '—'} · ${c.shows.filter(s => +s.brand === +k).map(s => esc(s.name)).join(', ') || 'no show'}</div></div>`).join('')}
     <div class="panel pb"><div class="lbl">Shared</div><div class="kpi">${ros.filter(w => !w.br).length}<small> wrestlers</small></div><div class="row" style="margin-top:8px"><button class="btn sm" data-act="redraft">Balanced draft</button><button class="btn sm d" data-act="unify">End the split</button></div></div></div>
+   <div class="grid g2" style="margin-bottom:14px"><div class="panel"><h3>Brands & shows</h3><div class="pb" style="display:grid;gap:10px">
+     <div class="form">${ks.map(k => `<span class="lbl">Brand ${k}</span><div class="row"><input type="text" class="brname" data-k="${k}" value="${esc(c.brands[k].n)}" style="flex:1"></div>`).join('')}</div>
+     <div class="row"><button class="btn sm" data-act="brrename">Save names</button>${ks.length < 3 ? '<button class="btn sm" data-act="braddbrand">Add a third brand</button>' : ''}</div>
+     <table><tbody>${c.shows.map((s, i) => `<tr><td><b>${esc(s.name)}</b><div class="small muted">${showWhen(s)}</div></td><td class="n"><select data-ch="showbrand" data-i="${i}"><option value="0">Shared (all brands)</option>${ks.map(k => `<option value="${k}" ${+s.brand === +k ? 'selected' : ''}>${esc(c.brands[k].n)}</option>`).join('')}</select>${s.own ? ` <button class="btn sm d" data-act="dropshow" data-arg="${i}">Cancel show</button>` : ''}</td></tr>`).join('')}</tbody></table>
+     ${ks.filter(k => !c.shows.some(s => +s.brand === +k)).map(k => `<div class="warnbox">${esc(c.brands[k].n)} has no show of its own.</div>`).join('')}</div></div>
+    <div class="panel"><h3>Launch a new show</h3><div class="pb" style="display:grid;gap:10px">${newShowForm(c, names, 'nsb')}<div class="row"><button class="btn p" data-act="brnewshow">Launch show</button></div></div></div></div>
    <div class="panel"><h3>Brand assignments</h3><div class="tw"><table><thead><tr><th>Name</th><th class="n">Pop</th><th>Push</th><th>Brand</th><th>Titles</th></tr></thead><tbody>${ros.map(w => `<tr><td>${face(w)}<span class="nm" data-go="profile:${w.id}">${esc(w.name)}</span>${statusChips(w)}</td><td class="n">${w.pop.toFixed(0)}</td><td class="small">${PUSH[pushOf(w, w.co)].label}</td><td>${brandSel(w)}</td><td class="small">${heldBy(w.id).map(t => esc(t.name)).join(', ')}</td></tr>`).join('')}</tbody></table></div>
    <div class="pb small muted">Champions take their titles with them: a title belongs to its champion's brand. “Both brands” wrestlers can appear anywhere.</div></div>`;
 }
@@ -193,11 +222,23 @@ Object.assign(A, {
     const made = bookTour(c, { name: f.name, region: f.region, n: +f.n, gap: +f.gap, cap: +f.cap, start: +f.start, len: 120, finale: f.finale });
     UI.tf = null; UI.tab.sched = 'mine'; save(true); toast(`${made} tour date${made === 1 ? '' : 's'} booked`); render();
   },
-  mksplit() { const c = P(); const weekly = c.shows.filter(s => (s.every || 1) === 1); c.brands = {}; weekly.slice(0, 3).forEach((s, i) => { c.brands[i + 1] = { n: s.name.replace(new RegExp('^' + c.short + '\\s*', 'i'), '') || s.name }; s.brand = i + 1; }); draftBrands(c); news(`${c.short} announces a brand split.`, c.id); save(true); toast('Brand split created — check the draft'); render(); },
+  mksplit() { const c = P(); const b = UI.bs; keepBs(); if (splitProblems(b.names, b.assign, b.add).length) return render(); createSplit(c, b.names, b.assign, b.add); UI.bs = null; save(true); toast('Brand split created — check the draft'); render(); },
+  bsadd() { const c = P(); keepBs(); const f = UI.nsa; f.name = ($('#nsa_name').value.trim() || c.short + ' Show'); UI.bs.add.push(Object.assign({}, f)); UI.nsa = null; render(); },
+  bsdel(k) { keepBs(); UI.bs.add.splice(+k, 1); render(); },
+  brrename() { const c = P(); document.querySelectorAll('.brname').forEach(e => { if (e.value.trim()) c.brands[e.dataset.k].n = e.value.trim().slice(0, 30); }); toast('Brand names saved'); render(); },
+  braddbrand() { const c = P(); const k = Math.max(...Object.keys(c.brands).map(Number)) + 1; c.brands[k] = { n: 'Brand ' + k }; toast('Third brand added — give it a show and draft wrestlers to it'); render(); },
+  brnewshow() { const c = P(); const f = UI.nsb; f.name = ($('#nsb_name').value.trim() || c.short + ' Show'); addBrandShow(c, f); UI.nsb = null; news(`${c.short} launches a new show: ${f.name}.`, c.id); save(true); toast(`${f.name} added to your schedule`); render(); },
+  dropshow(i) { const c = P(); const s = c.shows[+i]; if (!s || !s.own) return; c.shows.splice(+i, 1); toast(`${s.name} cancelled`); render(); },
+  gobrands() { UI.tab.roster = 'brands'; go('roster'); },
   redraft() { draftBrands(P()); toast('Rosters redrafted'); render(); },
-  unify() { const c = P(); c.shows.forEach(s => delete s.brand); roster(c.id).forEach(w => delete w.br); titlesOf(c.id).forEach(t => t.brand = 0); news(`${c.short} has ended its brand split.`, c.id); toast('Brand split ended'); render(); }
+  unify() { endSplit(P()); toast('Brand split ended'); render(); }
 });
+function keepBs() { if (!UI.bs) return; document.querySelectorAll('.bsname').forEach(e => UI.bs.names[+e.dataset.i] = e.value.trim()); }
 Object.assign(CH, {
+  bsn(el) { keepBs(); const n = +el.value; const b = UI.bs; while (b.names.length < n) b.names.push(P().short + ' ' + ['Red', 'Blue', 'Gold'][b.names.length]); b.names.length = n; b.assign = b.assign.map(x => x > n ? 0 : x); b.add = b.add.filter(o => o.brand <= n); render(); },
+  bsa(el) { keepBs(); UI.bs.assign[+el.dataset.i] = +el.value; render(); },
+  nsf(el) { keepBs(); const p = el.dataset.p; const nm = $('#' + p + '_name'); if (nm) UI[p].name = nm.value; UI[p][el.dataset.k] = +el.value; render(); },
+  showbrand(el) { const c = P(); const s = c.shows[+el.dataset.i]; if (+el.value) s.brand = +el.value; else delete s.brand; toast(isSplit(c) ? 'Show updated' : 'With fewer than two branded shows the split is paused'); render(); },
   stafflvl(el) { P()[el.dataset.k] = +el.value; render(); },
   brand(el) { const w = G.w[el.dataset.id]; w.br = +el.value || undefined; for (const t of titlesOf(G.player)) t.brand = brandOfTitle(t); render(); },
   tf(el) { const k = el.dataset.k; UI.tf.name = $('#tf_name') ? $('#tf_name').value : UI.tf.name; UI.tf[k] = el.type === 'checkbox' ? el.checked : k === 'region' ? el.value : +el.value; render(); }

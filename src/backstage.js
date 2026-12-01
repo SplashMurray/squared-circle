@@ -286,6 +286,7 @@ function businessWeekly() {
     c.money += rev - cost; c.weekRev += rev; c.weekCost += cost;
     c.agentB = agentBonus(c.id);
     if (c.id !== G.player && wk % 4 === 3) aiStaff(c);
+    if (c.id !== G.player && wk % 52 === 20) aiBrandSplit(c);
   }
   for (const s of Object.values(G.staff || {})) if (s.co !== 'FA') { s.wk--; if (s.wk <= 0) { if (s.co !== G.player && Math.random() < 0.7) s.wk = 104; else { if (s.co === G.player) mail('Talent Relations', `${s.name} has left`, `Road agent ${s.name}'s contract expired.`, { go: 'locker' }); s.co = 'FA'; } } else if (s.co === G.player && s.wk === 6) mail('Talent Relations', `${s.name}: contract expiring`, `Road agent ${s.name}'s deal ends in 6 weeks. Renew from the Locker Room → Staff tab.`, { go: 'locker' }); }
 }
@@ -346,4 +347,33 @@ function creativePitch() {
   const why = pitch.r && pitch.r.s <= -2 ? `There's genuine heat between them backstage (${pitch.r.l.toLowerCase()}) — it'll come through on screen.` : `${pitch.a.name} (${ALIGN[pitch.a.align].toLowerCase()}) and ${pitch.b.name} (${ALIGN[pitch.b.align].toLowerCase()}) are at a similar level and neither has a storyline.`;
   const nm = nextMajor(G.player, G.day + 21);
   mail('Creative Team', `Pitch: ${pitch.a.name} vs ${pitch.b.name}`, `${why}\n\n${nm ? `Build it on TV and blow it off at ${nm.name} (${fmtDate(nm.day, false)}).` : 'Build it on TV and pay it off at your next big show.'}${pick2[1] ? `\n\nAlso worth a look: ${pick2[1].a.name} vs ${pick2[1].b.name}.` : ''}`, { pitch: [pitch.a.id, pitch.b.id], payoff: nm ? nm.id : null, wid: pitch.a.id });
+}
+
+// ---------- creating and running brand splits (any promotion) ----------
+// A new show starts on the company's own streaming/live level; networks only carry shows already on TV.
+function addBrandShow(c, o) {
+  const lvl = Math.min(c.dist || 0, 2);
+  const every = +o.every || 1;
+  c.shows.push({ name: (o.name || c.short + ' Show').slice(0, 40), dow: +o.dow, every, off: (Math.floor(G.day / 7) + 1) % every, lvl, cap: +o.cap || 300, len: +o.len || 120, brand: +o.brand || undefined, own: true });
+}
+function createSplit(c, names, assign, extra) {
+  c.brands = {}; names.forEach((n, i) => c.brands[i + 1] = { n: (n || 'Brand ' + (i + 1)).slice(0, 30) });
+  c.shows.forEach((s, i) => { const b = +assign[i]; if (b) s.brand = b; else delete s.brand; });
+  (extra || []).forEach(o => addBrandShow(c, o));
+  draftBrands(c);
+  if (c.pop >= 25 || c.id === G.player) news(`${c.short} has split its roster into brands: ${names.join(' and ')}.`, c.id);
+}
+function endSplit(c) { c.shows.forEach(s => delete s.brand); roster(c.id).forEach(w => { if (w.co === c.id) delete w.br; }); titlesOf(c.id).forEach(t => t.brand = 0); if (c.pop >= 25 || c.id === G.player) news(`${c.short} has ended its brand split.`, c.id); }
+function splitProblems(names, assign, extra) {
+  const out = [];
+  if (names.length < 2) out.push('A split needs at least two brands.');
+  names.forEach((n, i) => { if (!assign.some(b => +b === i + 1) && !(extra || []).some(o => +o.brand === i + 1)) out.push(`${n || 'Brand ' + (i + 1)} has no show — give it one of your shows or add a new one.`); });
+  return out;
+}
+// AI promotions decide for themselves once a year
+function aiBrandSplit(c) {
+  const weekly = c.shows.filter(s => (s.every || 1) === 1);
+  const ros = roster(c.id).filter(w => w.co === c.id && !w.nw).length;
+  if (!isSplit(c) && weekly.length >= 2 && ros >= 70 && Math.random() < 0.3) createSplit(c, weekly.slice(0, 2).map(s => s.name.replace(new RegExp('^' + c.short + '\\s*', 'i'), '') || s.name), c.shows.map(s => { const k = weekly.indexOf(s); return k >= 0 && k < 2 ? k + 1 : 0; }), []);
+  else if (isSplit(c) && ros < 40 && Math.random() < 0.5) endSplit(c);
 }
