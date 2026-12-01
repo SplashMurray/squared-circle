@@ -275,7 +275,8 @@ public static partial class Sim
             "contract" => $"Contract signing: {wn(s.a)} & {wn(s.b)}", _ => $"Angle: {wn(s.a)} attacks {wn(s.b)}"
         };
         normSeg(s);
-        string pre = (!string.IsNullOrEmpty(s.title) && G.titles.TryGetValue(s.title, out var T) ? T.name + " — " : "")
+        var trn = s.tref != null && G.tinst.TryGetValue(s.tref.tid, out var ti) ? ti : null; var tm = trn?.matches.FirstOrDefault(x => x.id == s.tref.mid);
+        string pre = (trn != null ? $"{trn.name}{(tm != null ? " " + tm.round : "")} — " : "") + (!string.IsNullOrEmpty(s.title) && G.titles.TryGetValue(s.title, out var T) ? T.name + " — " : "")
                    + (!string.IsNullOrEmpty(s.contender) && G.titles.TryGetValue(s.contender, out var C) ? $"#1 contender ({C.name}) — " : "");
         string body = MULTI.Contains(s.mt) ? $"{MT[s.mt].label} ({s.sides.Count} entrants)" : string.Join(" vs. ", s.sides.Select(names));
         var tags = new[] { s.mt is "triple" or "four" or "trios" or "cashin" ? MT[s.mt].label : "", s.stip != "none" && STIPS.ContainsKey(s.stip) ? STIPS[s.stip].label : "" }.Where(x => x != "").ToList();
@@ -453,6 +454,7 @@ public static partial class Sim
             foreach (var i in ids) H(W(i), "—");
         }
         storyHook(s, r, ev, o); titleHook(s, o, ev);
+        if (s.tref != null) tourResult(s.tref.tid, s.tref.mid, s.winner, r);
         recordMatch(s, r, ev, o.text);
     }
 
@@ -465,9 +467,9 @@ public static partial class Sim
         void take(IEnumerable<Wrestler> ws) { foreach (var w in ws) used.Add(w.id); }
         int matches() => segs.Count(s => s.type == "match");
         int nMatch = ppv ? (pool.Count >= 18 ? 7 : 6) : ev.kind == "TV" ? (ev.len >= 150 && pool.Count >= 24 ? 7 : ev.len >= 100 && pool.Count >= 16 ? 6 : 5) : (int)clamp(Math.Floor(pool.Count / 2.4), 3, 6);
-        int decide(List<List<string>> sides, Title T = null)
+        int decide(List<List<string>> sides, Title T = null, TInst inst = null)
         {
-            var sc = sides.Select(sd => avg(sd.Select(i => popIn(W(i), R) + W(i).mom * 0.5 + PUSH[pushOf(W(i), co)].win * 0.6)) + rnd(0, 22) + (T != null && T.holder.Count > 0 && T.holder.All(h => sd.Contains(h)) ? (ppv ? 10 : 22) : 0)).ToList();
+            var sc = sides.Select(sd => -repeatPen(sd, inst) + avg(sd.Select(i => popIn(W(i), R) + W(i).mom * 0.5 + PUSH[pushOf(W(i), co)].win * 0.6)) + rnd(0, 22) + (T != null && T.holder.Count > 0 && T.holder.All(h => sd.Contains(h)) ? (ppv ? 10 : 22) : 0)).ToList();
             return sc.IndexOf(sc.Max());
         }
         List<List<string>> S(params Wrestler[] ws) => ws.Select(w => new List<string> { w.id }).ToList();
@@ -479,6 +481,7 @@ public static partial class Sim
             string T = f.title != null && G.titles.TryGetValue(f.title, out var ft) && ft.holder.Count > 0 && (ft.holder[0] == a.id || ft.holder[0] == b.id) ? f.title : "";
             segs.Add(new Segment { type = "match", mt = "singles", stip = f.stip ?? "none", sides = sides, title = T, time = rint(15, 22), finish = "clean", winner = decide(sides, T != "" ? G.titles[T] : null), big = true });
         }
+        aiBookingExtras(ev, segs, free, take, (sides, inst) => decide(sides, null, inst));
         var ts = titlesOf(co).Where(T => T.holder.Count > 0 && T.holder.All(h => free(W(h)))).ToList();
         foreach (var T in ts)
         {
@@ -577,6 +580,7 @@ public static partial class Sim
         foreach (var co in G.cos.Keys.ToList()) if (co != G.player) foreach (var ev in eventsOn(co, G.day)) if (!G.results.ContainsKey(ev.id)) { var card = buildCard(ev); if (card.Count >= 2) runShow(ev, card); }
         G.custom = G.custom.Where(e => e.day >= G.day - 1 || G.results.ContainsKey(e.id)).ToList();
         G.day++;
+        tourDaily();
         foreach (var w in G.w.Values)
         {
             w.cond = clamp(w.cond + 6, 0, 100);
@@ -657,6 +661,7 @@ public static partial class Sim
         }
         backstageWeekly();
         legacyWeekly();
+        if (wk % 4 == 1) creativePitch();
         bookingWeekly();
         if (wk % 4 == 2) broadcastMarket();
         if (wk % 4 == 0 && wk > 0) boardReview();

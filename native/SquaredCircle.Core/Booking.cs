@@ -77,6 +77,7 @@ public static partial class Sim
             if (ws.Any(w => mgrOf(w) != null) && s.finish is "cheat" or "int") r += 2;
             if (!string.IsNullOrEmpty(s.title) && G.titles.TryGetValue(s.title, out var T) && T.contender != null && segIds(s).Contains(T.contender)) r += 3;
             if (s.mt == "cashin") r = Math.Max(r, 58) + 6;
+            if (s.tref != null && G.tinst.TryGetValue(s.tref.tid, out var ti) && G.tdefs.TryGetValue(ti.def, out var td)) r += td.prestige / 20.0 + (s.tref.final ? 4 : 0);
             var f = storyMatch(s, ev);
             if (f != null && isPayoffEvent(f, ev)) r += f.heat / 8 + (f.beats.Count >= 3 ? 3 : 0) + (f.stip != null && f.stip != "none" && s.stip == f.stip ? 3 : 0) - f.spoil * 3;
         }
@@ -217,7 +218,7 @@ public static partial class Sim
             }
             if (w.@case != null && G.day - w.caseDay > 365) { w.@case = null; if (w.co == G.player) mail("Head of Creative", $"{w.name}'s briefcase has expired", $"{w.name} never cashed in, and the contract has run out.", wid: w.id); }
         }
-        storyWeekly();
+        storyWeekly(); tourWeekly();
     }
     public static void bookingInit()
     {

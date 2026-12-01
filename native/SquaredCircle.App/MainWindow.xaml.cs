@@ -24,7 +24,7 @@ public partial class MainWindow : Window
     public static readonly (string key, string label, string icon)[] NAV =
     {
         ("home", "Home", ""), ("inbox", "Inbox", ""), ("roster", "Roster", ""), ("planner", "Show Planner", ""),
-        ("schedule", "Schedule", ""), ("results", "Results", ""), ("titles", "Championships", ""), ("stories", "Storylines", ""),
+        ("schedule", "Schedule", ""), ("results", "Results", ""), ("titles", "Championships", ""), ("stories", "Storylines", ""), ("tourneys", "Tournaments", ""),
         ("talent", "Talent Search", ""), ("staff", "Locker Room", ""), ("history", "History", ""), ("world", "World", ""), ("news", "News", ""), ("finances", "Finances", ""), ("company", "Company & Board", "")
     };
 
@@ -204,6 +204,7 @@ public partial class MainWindow : Window
         "company" => CompanyScreen(),
         "save" => SaveScreen(),
         "staff" => LockerScreen(a as string),
+        "tourneys" => TourneysScreen(a as string),
         "history" => HistoryScreen(a as string),
         _ => HomeScreen()
     };
@@ -228,7 +229,7 @@ public partial class MainWindow : Window
         World.NewGame("WWE", "Test Booker"); back.Clear();
         Go("home"); Snap("02-home-day0");
         // play three weeks, auto-booking our own shows
-        for (int d = 0; d < 21; d++) { foreach (var ev in playerPending()) { var card = buildCard(ev); G.cards[ev.id] = card; runShow(ev, card); G.cards.Remove(ev.id); } advanceDay(); }
+        for (int d = 0; d < 45; d++) { foreach (var ev in playerPending()) { var card = buildCard(ev); G.cards[ev.id] = card; runShow(ev, card); G.cards.Remove(ev.id); } advanceDay(); }
         var next = upcoming(G.player, G.day, 14).FirstOrDefault();
         if (next != null) G.cards[next.id] = buildCard(next);
         Go("home"); Snap("03-home");
@@ -247,6 +248,7 @@ public partial class MainWindow : Window
         Go("news"); Snap("15-news");
         Go("finances"); Snap("16-finances");
         Go("company"); Snap("17-company");
+        Go("tourneys"); Snap("17b-tourneys");
         Go("staff"); Snap("18-locker");
         Go("staff", "staff"); Snap("19-staff");
         Go("staff", "biz"); Snap("20-business");

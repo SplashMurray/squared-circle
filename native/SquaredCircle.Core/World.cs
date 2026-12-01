@@ -73,6 +73,8 @@ public static class World
     /// <summary>Read-only reference data that saves don't carry (school list, historic awards).</summary>
     public static void LoadReference()
     {
+        Sim.Venues = new();
+        if (Root.TryGetProperty("venues", out var vn)) foreach (var kv in vn.EnumerateObject()) Sim.Venues[kv.Name] = kv.Value.EnumerateArray().Select(v => (v[0].GetString(), (int)v[1].GetDouble())).ToList();
             Sim.Schools = Root.TryGetProperty("schools", out var sch) ? sch.EnumerateArray().Select(x => new Sim.School(Str(x, "n"), Str(x, "r", "NA"), Int(x, "q", 40), Str(x, "g", "X"))).ToList() : new();
             Sim.HistEoy = Root.TryGetProperty("eoy", out var eoy) ? eoy.EnumerateArray().Select(x => new Sim.EoyRow(Int(x, "y"), Str(x, "wotym"), Str(x, "wotyf"))).ToList() : new();
     }
@@ -145,6 +147,8 @@ public static class World
             }
         if (Root.TryGetProperty("hall", out var hall)) foreach (var h in hall.EnumerateArray()) G.hof.Add(new Hof { n = Str(h, "n"), y = Int(h, "y"), icon = Bool(h, "icon") });
         LoadReference();
+        if (Root.TryGetProperty("tourneys", out var tl))
+            Sim.initTourneys(tl.EnumerateArray().Select(t => new TDef { co = Str(t, "co"), name = Str(t, "name"), kind = Str(t, "kind", "bracket"), tag = Bool(t, "tag"), div = Str(t, "div", "M"), month = Int(t, "month", 1), card = Str(t, "card"), flag = Str(t, "flag"), prestige = Int(t, "prestige", 40), pic = Str(t, "pic") }).ToList());
         if (Root.TryGetProperty("legends", out var legs))
         {
             var have = G.w.Values.Select(x => x.name).ToHashSet();

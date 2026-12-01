@@ -56,7 +56,7 @@ public partial class MainWindow
             V(Muted("BROADCAST", 11), T(LVLS[ev.lvl], 15, bold: true)));
         var cardPanel = Panel(ev.name + " — card", Rows(new double[] { 0, 0, -1 }, top.M(12, 10, 12, 10), summary.M(12, 0, 12, 10), Scroll(list)), pad: false);
 
-        var add = Scroll(V(AddMatchForm(ev, card), AddTalkForm(ev, card)));
+        var add = Scroll(V(TourneyDuePanel(ev, card), AddMatchForm(ev, card), AddTalkForm(ev, card)));
         return Cols(new double[] { -1.5, -1 }, cardPanel, Panel("Add to the card", add));
     }
 
@@ -191,7 +191,7 @@ public partial class MainWindow
                 Toast($"{name.Text} booked for {fmtDate(d)}."); Refresh();
             }, "Primary"),
             Muted("Running outside your home region costs extra travel but builds fans there.", 12, true).M(0, 8, 0, 0));
-        return Cols(new double[] { -2, -1 }, Panel("Upcoming events (click to plan)", table, pad: false), Scroll(Panel("Book a one-off event", form)));
+        return Cols(new double[] { -2, -1 }, Panel("Upcoming events (click to plan)", table, pad: false), Scroll(V(Panel("Book a one-off event", form), Panel("Book a tour", TourForm()))));
     }
 
     // ---------- results ----------

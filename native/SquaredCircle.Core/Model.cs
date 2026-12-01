@@ -64,6 +64,7 @@ public class Wrestler
     public int rsp; // respect (locker-room leadership)
     public string @case; public int caseDay; // money-in-the-bank briefcase (title id)
     public int deb; // debut year
+    public List<string> hon = new(); // tournament wins
     // careers
     public int ra; public int? retiring; public string retWhy; public RetInfo ret; public int? dead; public int comeback; public double peak;
     public YStat ys; public int dev, devY; public List<string> awards = new(); public string school, dojo; public int rookie; public int injNews = -999;
@@ -99,6 +100,7 @@ public class Mail
     public string id = "", from = "", subj = "", body = ""; public int day; public bool read;
     public string go, wid; public int offer; public string region; public string done;
     public Sponsor spon; public string stay;
+    public int tvrenew; public double? noise; public int tries; public List<string> pitch; public string payoff;
 }
 public class NewsItem { public int day; public string text = ""; public string co; }
 
@@ -114,7 +116,7 @@ public class Ev
 public class CustomEvent
 {
     public string id = "", co = "", name = "", kind = "LIVE", region = "NA", tour, tourName;
-    public int day, cap, len = 120; public bool major;
+    public int day, cap, len = 120; public bool major, special;
 }
 
 /// <summary>One segment of a show card: a match, promo or angle.</summary>
@@ -126,7 +128,9 @@ public class Segment
     public int winner; public int time = 10;
     public string a = "", b = "";
     public bool big;
+    public TRef tref; // tournament match
 }
+public class TRef { public string tid = "", mid = ""; public bool final; }
 public class SegOut { public string desc = "", text = "", type = ""; public double r; public bool main, titleChange; }
 public class Revenue { public double tv, gate, ppv, merch; }
 public class Costs { public double prod, venue, talent, travel; }
@@ -160,6 +164,10 @@ public class GameState
     public Dictionary<string, bool> offers = new();
     public Dictionary<string, Wrestler> ret = new(); // retired wrestlers (history)
     public List<FeudOfYear> fotY = new();
+    public Dictionary<string, TDef> tdefs = new();
+    public Dictionary<string, TInst> tinst = new();
+    public Dictionary<string, int> pitched = new();
+    public Dictionary<string, TourInfo> tours2 = new();
     public List<Rel> rel = new();
     public Dictionary<string, Staff> staff = new();
     public List<Sponsor> spons = new();
@@ -170,3 +178,25 @@ public class GameState
     public int awStart; public bool deaths = true;
     public string worldName = "";
 }
+
+/// <summary>A tournament definition (annual or one-off).</summary>
+public class TDef
+{
+    public string id = "", co = "", name = "", kind = "bracket", div = "M", card = "", flag = "", pic = "", finalId;
+    public bool tag, own; public int month = 1, prestige = 40, size, skip = -1;
+    public List<THist> hist = new();
+}
+public class THist { public int y; public string w = ""; public List<string> ids = new(); }
+/// <summary>A running (or finished) tournament.</summary>
+public class TInst
+{
+    public string id = "", def = "", co = "", name = "", kind = "", finalId = "", finalName = "", status = "running";
+    public bool tag; public int year, finalDay, start, n;
+    public List<List<string>> entrants = new();
+    public List<TMatch> matches = new();
+    public List<List<string>> blocks; // league blocks: entrant keys ("id+id")
+    public List<string> winner;
+}
+public class TMatch { public string id = "", round = ""; public List<List<string>> sides = new(); public bool done, final, offair; public int winner = -2; public int block = -1; public double r; }
+public class Standing { public string key = ""; public int p, w, l, d; }
+public class TourInfo { public string id = "", co = "", name = "", region = ""; public int start, n; }

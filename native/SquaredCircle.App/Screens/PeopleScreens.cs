@@ -26,8 +26,25 @@ public partial class MainWindow
         UIElement body = Muted("No messages.");
         if (m != null)
         {
-            var actions = H();
-            if (m.offer > 0 && m.done == null)
+            var actions = new WrapPanel();
+            if (m.done == null && (m.tvrenew > 0 || (m.offer >= 3 && m.region == null)))
+            {
+                actions.Children.Add(TvNegotiation(m));
+                actions.Children.Add(Btn("Decline", () => { m.done = "declined"; Refresh(); }).M(0, 8, 0, 0));
+            }
+            else if (m.pitch != null && m.done == null)
+            {
+                actions.Children.Add(Btn("Start this storyline", () =>
+                {
+                    var a = W(m.pitch[0]); var b = W(m.pitch[1]);
+                    if (a == null || b == null || !inRoster(a, G.player) || !inRoster(b, G.player)) { Toast("That pitch is out of date.", true); return; }
+                    var f = addFeud(G.player, a.id, b.id, 25); var pe = m.payoff != null ? findEvent(m.payoff) : null;
+                    if (f != null && pe != null && !G.results.ContainsKey(pe.id)) planPayoff(f, pe);
+                    m.done = "accepted"; Toast($"{a.name} vs {b.name} is under way."); Refresh();
+                }, "Primary"));
+                actions.Children.Add(Btn("Pass", () => { m.done = "declined"; Refresh(); }));
+            }
+            else if (m.offer > 0 && m.done == null)
             {
                 actions.Children.Add(Btn("Accept offer", () =>
                 {

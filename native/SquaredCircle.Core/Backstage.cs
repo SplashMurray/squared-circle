@@ -219,6 +219,97 @@ public static partial class Sim
 
     // ---------- TV deals ----------
     public static double dealMult(Company c) => c.deal != null && c.deal.until > G.day ? c.deal.mult : 1;
+    public static double tvLeverage(Company c, int lvl) => (c.rp[c.home] - THRESH[lvl]) / 15 + ((c.ratings.Count > 0 ? avg(c.ratings.Skip(Math.Max(0, c.ratings.Count - 8))) : 50) - OFFER_RATING[lvl]) / 10;
+    public record NegResult(bool ok, double max);
+    public static NegResult negotiateTV(Company c, int lvl, double ask, int years, bool clause, double noise)
+    {
+        double lev = tvLeverage(c, lvl) + (clause ? 0.6 : 0) + (years - 1) * 0.25 + noise;
+        double max = Math.Round(1 + clamp(lev, 0, 3) / 6, 2);
+        return ask <= max + 1e-9 ? new(true, max) : new(false, Math.Floor(max * 20) / 20);
+    }
+    public static void signDeal(Company c, int lvl, double mult, int years, bool clause) => c.deal = new TvDeal { lvl = lvl, mult = mult, until = G.day + years * 364, minR = clause ? (int)Math.Max(45, Math.Round(OFFER_RATING[lvl] - 3.0)) : 0, strikes = 0, signed = G.day };
+    static void dealWeekly(Company c)
+    {
+        var d = c.deal; if (d == null) return;
+        double rec = c.ratings.Count > 0 ? avg(c.ratings.Skip(Math.Max(0, c.ratings.Count - 6))) : 0;
+        if (d.minR > 0 && c.ratings.Count >= 4 && rec < d.minR)
+        {
+            d.strikes++;
+            if (d.strikes == 2) mail("Broadcast partner", "Quality clause warning", $"Your recent shows have averaged {f0(rec)}, below the {d.minR} your deal requires. One more month like this and we'll cut the rights fee.", go: "company");
+            if (d.strikes >= 6) { d.mult = Math.Min(d.mult, 0.85); d.minR = 0; mail("Broadcast partner", "Rights fee cut", $"Show quality stayed below the level in your contract, so the rights fee has been cut to {Math.Round(d.mult * 100)}% of standard for the rest of the deal.", go: "company"); }
+        }
+        else if (d.strikes > 0) d.strikes--;
+        if (d.until <= G.day && !d.renewMail)
+        {
+            d.renewMail = true;
+            G.inbox.Insert(0, new Mail { id = nid("m"), day = G.day, from = "Broadcast partner", subj = "Your TV deal is up for renewal", tvrenew = Math.Max(3, maxLvl(c)), noise = Math.Round(rnd(-0.4, 0.4), 2),
+                body = $"Your {LVL[d.lvl].ToLower()} deal has run its course. Until a new one is signed you're paid the standard rate.
+
+Negotiate the next contract below." });
+        }
+    }
+
+    // ---------- tours ----------
+    static readonly Dictionary<string, string[]> TOUR_FALLBACK = new()
+    {
+        ["NA"] = new[] { "Chicago", "Philadelphia", "Dallas", "Atlanta", "Toronto", "Las Vegas", "Orlando", "Boston", "Detroit", "Seattle" },
+        ["UK"] = new[] { "London", "Manchester", "Glasgow", "Birmingham", "Cardiff", "Leeds", "Newcastle", "Dublin", "Bristol", "Belfast" },
+        ["EU"] = new[] { "Berlin", "Paris", "Madrid", "Milan", "Vienna", "Oberhausen", "Stockholm", "Warsaw", "Brussels", "Amsterdam" },
+        ["JP"] = new[] { "Tokyo", "Osaka", "Nagoya", "Sapporo", "Fukuoka", "Sendai", "Hiroshima", "Kobe", "Yokohama", "Niigata" },
+        ["MX"] = new[] { "Mexico City", "Guadalajara", "Monterrey", "Puebla", "Tijuana", "Acapulco", "León", "Querétaro", "Mérida", "Cancún" },
+        ["OZ"] = new[] { "Melbourne", "Sydney", "Brisbane", "Perth", "Adelaide", "Auckland", "Wellington", "Hobart", "Gold Coast", "Canberra" }
+    };
+    public static Dictionary<string, List<(string name, int cap)>> Venues = new();
+    static List<(string name, int cap)> tourVenues(string region, int cap, int n)
+    {
+        var list = Venues.TryGetValue(region, out var l) ? l.Where(v => v.cap >= cap * 0.5 && v.cap <= cap * 2.5).ToList() : new();
+        var outL = list.Shuffle().Take(n).Select(v => (v.name, Math.Min(v.cap, cap))).ToList();
+        var fb = TOUR_FALLBACK[region].ToList().Shuffle();
+        while (outL.Count < n) outL.Add((fb[outL.Count % fb.Count], cap));
+        return outL;
+    }
+    public static int bookTour(Company c, string name, string region, int n, int gap, int cap, int start, bool finale)
+    {
+        var id = nid("tour"); var vs = tourVenues(region, cap, n); int d = start, made = 0;
+        for (int k = 0; k < n; k++)
+        {
+            while (eventsOn(c.id, d).Count > 0 && d < start + n * (gap + 3)) d++;
+            if (eventsOn(c.id, d).Count > 0) continue;
+            string nm = $"{name} — {vs[k].name}"; if (nm.Length > 60) nm = nm[..60];
+            G.custom.Add(new CustomEvent { id = $"{c.id}-{d}-{System.Text.RegularExpressions.Regex.Replace(nm, "[^A-Za-z0-9 ]", "")}", co = c.id, day = d, name = nm, kind = "LIVE", cap = vs[k].cap, len = 120, region = region, major = k == n - 1 && finale, tour = id, tourName = name });
+            made++; d += gap;
+        }
+        G.tours2[id] = new TourInfo { id = id, co = c.id, name = name, region = region, start = start, n = made };
+        return made;
+    }
+
+    // ---------- creative pitches ----------
+    static void creativePitch()
+    {
+        if (!G.cos.TryGetValue(G.player, out var c) || c.creative < 1) return;
+        var busy = G.feuds.Where(f => f.co == G.player).SelectMany(f => new[] { f.a, f.b }).ToHashSet();
+        var ros = roster(G.player).Where(w => w.co == G.player && !w.nw && !busy.Contains(w.id) && w.inj <= 0).ToList();
+        var ideas = new List<(Wrestler a, Wrestler b, double sc, Rel r)>();
+        foreach (var a in ros) foreach (var b in ros)
+            {
+                if (string.CompareOrdinal(a.id, b.id) >= 0 || a.g != b.g || a.align == b.align || (isSplit(c) && a.br != 0 && b.br != 0 && a.br != b.br) || (G.pitched.TryGetValue(a.id + b.id, out var pd) && pd > G.day - 180)) continue;
+                int pa = Array.IndexOf(PUSHK, a.push ?? "MC"), pb = Array.IndexOf(PUSHK, b.push ?? "MC"); if (Math.Abs(pa - pb) > 1 || Math.Max(pa, pb) > 2) continue;
+                var r = relBetween(a.id, b.id); var tm = teamOf(a.id);
+                ideas.Add((a, b, a.pop + b.pop + (r != null && r.s <= -2 ? 25 : 0) + (r != null && r.s > 0 && tm != null && tm.m.Contains(b.id) ? 20 : 0) - rnd(0, 30 - c.creative * 5) + rnd(0, 20), r));
+            }
+        var top = ideas.OrderByDescending(x => x.sc).Take(c.creative >= 3 ? 2 : 1).ToList();
+        if (top.Count == 0) return;
+        var p = top[0]; G.pitched[p.a.id + p.b.id] = G.day;
+        string why = p.r != null && p.r.s <= -2 ? $"There's genuine heat between them backstage ({p.r.l.ToLower()}) — it'll come through on screen." : $"{p.a.name} ({ALIGN[p.a.align].ToLower()}) and {p.b.name} ({ALIGN[p.b.align].ToLower()}) are at a similar level and neither has a storyline.";
+        var nm = nextMajor(G.player, G.day + 21);
+        G.inbox.Insert(0, new Mail { id = nid("m"), day = G.day, from = "Creative Team", subj = $"Pitch: {p.a.name} vs {p.b.name}", wid = p.a.id, pitch = new() { p.a.id, p.b.id }, payoff = nm?.id,
+            body = $"{why}
+
+{(nm != null ? $"Build it on TV and blow it off at {nm.name} ({fmtDate(nm.day, false)})." : "Build it on TV and pay it off at your next big show.")}{(top.Count > 1 ? $"
+
+Also worth a look: {top[1].a.name} vs {top[1].b.name}." : "")}" });
+    }
+
 
     // ---------- sponsors ----------
     static readonly string[] SP_A = { "Apex", "Ironclad", "Redline", "Northstar", "Volt", "Summit", "Blackrock", "Crimson", "Harbor", "Falcon", "Granite", "Nova", "Riverside", "Sakura", "Dragonfly", "Southern Cross", "Thistle", "Kingsway", "Lone Star", "Maple Leaf", "Rising Sun", "Sierra", "Copperhead", "Bulldog" };
@@ -349,7 +440,7 @@ public static partial class Sim
             c.merchWk = r2(rev);
             foreach (var s in staffOf(c.id)) cost += s.sal / 52;
             cost += lvlCost(c, c.trainer) + lvlCost(c, c.creative) + dojoUpkeep(c);
-            if (c.id == G.player) rev += sponsorWeekly(c);
+            if (c.id == G.player) { rev += sponsorWeekly(c); dealWeekly(c); }
             c.money += rev - cost; c.weekRev += rev; c.weekCost += cost;
             c.agentB = agentBonus(c.id);
             if (c.id != G.player && wk % 4 == 3) aiStaff(c);

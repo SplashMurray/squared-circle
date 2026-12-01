@@ -200,6 +200,8 @@ public partial class MainWindow
         var pop = V(); foreach (var r in RK) pop.Children.Add(BarRow(REGIONS[r], c.rp[r], 100, r == c.home ? AccentBrush() : Hex("#5B6475")));
         int L = maxLvl(c);
         var tv = V(KV("Broadcast level", LVLS[L]), KV("Home popularity", f0(c.rp[c.home])),
+            c.deal != null && c.deal.until > G.day ? KV("TV deal", $"{Math.Round(c.deal.mult * 100)}% of standard until {fmtDate(c.deal.until, false)}{(c.deal.minR > 0 ? $" · quality clause {c.deal.minR}" : "")}") : null,
+            L >= 1 ? KV("Fee per broadcast now", money(tvFee(c, L))) : null,
             L < 5 ? KV("Next level needs", $"{THRESH[L + 1]} popularity at home and {OFFER_RATING[L + 1]}+ average ratings") : null,
             V(c.intl.Where(kv => kv.Value > 0).Select(kv => (UIElement)KV("Abroad: " + REGIONS[kv.Key], LVLS[kv.Value])).ToArray()),
             Muted("Broadcasters approach you through the inbox when you qualify. Falling popularity can lose you a deal.", 12, true).M(0, 8, 0, 0));
