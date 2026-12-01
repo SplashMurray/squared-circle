@@ -243,9 +243,7 @@ public static partial class Sim
         {
             d.renewMail = true;
             G.inbox.Insert(0, new Mail { id = nid("m"), day = G.day, from = "Broadcast partner", subj = "Your TV deal is up for renewal", tvrenew = Math.Max(3, maxLvl(c)), noise = Math.Round(rnd(-0.4, 0.4), 2),
-                body = $"Your {LVL[d.lvl].ToLower()} deal has run its course. Until a new one is signed you're paid the standard rate.
-
-Negotiate the next contract below." });
+                body = $"Your {LVL[d.lvl].ToLower()} deal has run its course. Until a new one is signed you're paid the standard rate.\n\nNegotiate the next contract below." });
         }
     }
 
@@ -303,11 +301,7 @@ Negotiate the next contract below." });
         string why = p.r != null && p.r.s <= -2 ? $"There's genuine heat between them backstage ({p.r.l.ToLower()}) — it'll come through on screen." : $"{p.a.name} ({ALIGN[p.a.align].ToLower()}) and {p.b.name} ({ALIGN[p.b.align].ToLower()}) are at a similar level and neither has a storyline.";
         var nm = nextMajor(G.player, G.day + 21);
         G.inbox.Insert(0, new Mail { id = nid("m"), day = G.day, from = "Creative Team", subj = $"Pitch: {p.a.name} vs {p.b.name}", wid = p.a.id, pitch = new() { p.a.id, p.b.id }, payoff = nm?.id,
-            body = $"{why}
-
-{(nm != null ? $"Build it on TV and blow it off at {nm.name} ({fmtDate(nm.day, false)})." : "Build it on TV and pay it off at your next big show.")}{(top.Count > 1 ? $"
-
-Also worth a look: {top[1].a.name} vs {top[1].b.name}." : "")}" });
+            body = $"{why}\n\n{(nm != null ? $"Build it on TV and blow it off at {nm.name} ({fmtDate(nm.day, false)})." : "Build it on TV and pay it off at your next big show.")}{(top.Count > 1 ? $"\n\nAlso worth a look: {top[1].a.name} vs {top[1].b.name}." : "")}" });
     }
 
 
