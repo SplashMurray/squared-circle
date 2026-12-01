@@ -242,7 +242,7 @@ public static partial class Sim
             var al = s.sides.Select(sd => sd.Select(W).Where(x => x != null).Select(w => w.align).ToList()).ToList();
             if (al.Count >= 2 && ((al[0].Contains("F") && al[1].Contains("H")) || (al[0].Contains("H") && al[1].Contains("F")))) r += 3;
             else if (al.Count == 2 && al[0].Count > 0 && al[1].Count > 0 && al[0][0] == al[1][0]) r -= 2;
-            if (ids.Count >= 2) r += (hash(string.Join(",", ids.OrderBy(x => x, StringComparer.Ordinal))) % 9) - 4;
+            if (ids.Count >= 2) r += (int)(hash(string.Join(",", ids.OrderBy(x => x, StringComparer.Ordinal))) % 9) - 4;
             if (!string.IsNullOrEmpty(s.title) && G.titles.TryGetValue(s.title, out var T)) r += T.prestige / 18;
             r += (FINISH.TryGetValue(s.finish ?? "clean", out var fi) ? fi : FINISH["clean"]).mod;
             if (t <= 4) r = Math.Min(r, 42);
