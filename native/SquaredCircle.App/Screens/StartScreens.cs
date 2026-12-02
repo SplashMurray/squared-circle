@@ -141,5 +141,5 @@ public partial class MainWindow
         return Scroll(Cols(new double[] { -1, -1, -1 }, col1, col2, col3));
     }
 
-    public static string EvLine(Ev e) => $"{(e.kind == "PPV" ? "Major event" : e.kind == "TV" ? "Television" : "Live event")} · {REGIONS[e.region]} · {e.cap:N0} seats · {e.len} min{(e.lvl > 0 ? " · " + LVLS[e.lvl] : "")}";
+    public static string EvLine(Ev e) => $"{(e.kind == "PPV" ? "Major event" : e.kind == "TV" ? "Television" : "Live event")} · {(e.venueName != "" ? e.venueName + ", " : "")}{REGIONS[e.region]} · {e.cap:N0} seats · {e.len} min{(e.lvl > 0 ? " · " + LVLS[e.lvl] : "")}";
 }

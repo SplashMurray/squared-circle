@@ -66,6 +66,7 @@ public static class World
         {
             c.ppv = new Ppv { dow = Int(p, "dow"), every = Math.Max(1, Int(p, "every", 4)), off = Int(p, "off"), lvl = Int(p, "lvl"), cap = Int(p, "cap", 1000), len = Int(p, "len", 180) };
             if (p.TryGetProperty("names", out var nm)) foreach (var n in nm.EnumerateArray()) c.ppv.names.Add(n.GetString());
+            if (p.TryGetProperty("a", out var at) && at.ValueKind == JsonValueKind.Array) foreach (var n in at.EnumerateArray()) c.ppv.a.Add(n.GetString());
             if (p.TryGetProperty("byMonth", out var bm) && bm.ValueKind == JsonValueKind.Object) foreach (var kv in bm.EnumerateObject()) c.ppv.byMonth[kv.Name] = kv.Value.EnumerateArray().Select(x => x.GetString()).ToList();
         }
         if (c0.TryGetProperty("intl", out var it) && it.ValueKind == JsonValueKind.Object) foreach (var kv in it.EnumerateObject()) c.intl[kv.Name] = (int)kv.Value.GetDouble();
@@ -97,7 +98,12 @@ public static class World
     public static void LoadReference()
     {
         Sim.Venues = new();
-        if (Root.TryGetProperty("venues", out var vn)) foreach (var kv in vn.EnumerateObject()) Sim.Venues[kv.Name] = kv.Value.EnumerateArray().Select(v => (v[0].GetString(), (int)v[1].GetDouble())).ToList();
+        Sim.VenueData = new();
+        if (Root.TryGetProperty("venues", out var vn)) foreach (var kv in vn.EnumerateObject())
+            {
+                Sim.Venues[kv.Name] = kv.Value.EnumerateArray().Select(v => (v[0].GetString(), (int)v[1].GetDouble())).ToList();
+                Sim.VenueData[kv.Name] = kv.Value.EnumerateArray().Select(v => (v[0].GetString(), (int)v[1].GetDouble(), v.GetArrayLength() > 2 ? v[2].GetDouble() : 50, v.GetArrayLength() > 3 ? v[3].GetString() ?? "" : "")).ToList();
+            }
             Sim.Schools = Root.TryGetProperty("schools", out var sch) ? sch.EnumerateArray().Select(x => new Sim.School(Str(x, "n"), Str(x, "r", "NA"), Int(x, "q", 40), Str(x, "g", "X"))).ToList() : new();
             Sim.HistEoy = Root.TryGetProperty("eoy", out var eoy) ? eoy.EnumerateArray().Select(x => new Sim.EoyRow(Int(x, "y"), Str(x, "wotym"), Str(x, "wotyf"))).ToList() : new();
     }
@@ -194,6 +200,7 @@ public static class World
         foreach (var co in G.cos.Keys.ToList()) Sim.aiFeuds(co, Sim.roster(co).Count > 30 ? 4 : 2);
         Sim.bookingInit();
         Sim.backstageInit();
+        Sim.venuesInit();
         Sim.legacyInit();
         var pc = G.cos[player];
         if (G.owner) Sim.mail("Your accountant", $"{pc.name} is open for business", $"Congratulations — you now own and book {pc.name}, based in {pc.@base}.\n\nYou start with {money(pc.money)}, no roster, no TV and almost no fans. Here's how promotions grow:\n\n1. Sign wrestlers from Talent Search. Local prospects are cheap; established names cost far more to a tiny company. Many indie wrestlers will work for you on a non-exclusive, per-appearance basis while keeping their other bookings.\n2. Book events from the Schedule screen. Start small: a pub back room or social club. Empty seats hurt the atmosphere.\n3. As you grow, streaming partners and TV networks will come calling.\n4. Tour other regions to build fans there. Global status needs strong popularity across several regions.\n\nIf the balance falls below {money(-25 - pc.money * 0.25)} you're bankrupt.", go: "schedule");

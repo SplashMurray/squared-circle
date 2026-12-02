@@ -170,6 +170,14 @@ public static partial class Sim
         }
         foreach (var e in G.custom) if (e.co == co && e.day == d)
                 outL.Add(new Ev { id = e.id, co = e.co, day = e.day, name = e.name, kind = e.kind, cap = e.cap, len = e.len, region = e.region, major = e.major, tour = e.tour, lvl = e.major ? maxLvl(c) : Math.Min(c.dist, maxLvl(c)) });
+        foreach (var ev in outL)
+        {
+            ev.aTier = ev.kind == "PPV" && isATier(c, ev.name);
+            var v = venueFor(ev.id);
+            // nothing booked by the day of the show: the events team grabs whatever is free
+            if (v == null && d == G.day && G.venues.Count > 0 && !G.results.ContainsKey(ev.id)) v = autoVenue(ev);
+            if (v != null) { ev.venue = v.id; ev.venueName = v.name; ev.cap = v.cap; }
+        }
         return outL;
     }
     public static List<Ev> upcoming(string co, int from, int days) { var o = new List<Ev>(); for (int d = from; d < from + days; d++) o.AddRange(eventsOn(co, d)); return o; }
@@ -376,7 +384,7 @@ public static partial class Sim
         };
         double ppaCost = allIds.Sum(i => { var w = W(i); return w.co == ev.co ? (w.ppa ? w.sal : 0) : askPPA(w, ev.co); });
         double travel = (R != c.home ? rentFor(ev.cap) * 0.6 + allIds.Count * (0.15 + tierOf(c) * 3) : 0) * (ev.tour != null ? 0.45 : 1);
-        res.costs = new Costs { prod = PROD[ev.lvl] * (ev.kind == "PPV" ? 2 : 1), venue = rentFor(ev.cap) * (ev.major ? 1.2 : 1), talent = ppaCost, travel = travel };
+        res.costs = new Costs { prod = PROD[ev.lvl] * (ev.kind == "PPV" ? 2 : 1), venue = venueFor(ev.id) is Venue vv ? (vv.owner == ev.co ? 0 : venueRent(vv)) : rentFor(ev.cap) * (ev.major ? 1.2 : 1), talent = ppaCost, travel = travel };
         res.cost = r1(res.costs.prod + res.costs.venue + res.costs.talent + res.costs.travel);
         double income = res.rev.tv + res.rev.gate + res.rev.ppv + res.rev.merch;
         sponsorShow(ev, segs, res);
@@ -385,6 +393,7 @@ public static partial class Sim
         exposure(c, ev, res);
         res.popAfter = new(c.rp);
         foreach (var i in allIds) { var w = W(i); if (w == null) continue; double dd = w.pop - before[i]; if (Math.Abs(dd) >= 0.05) res.movers[i] = r1(dd); }
+        res.venue = ev.venueName ?? "";
         reviewShow(res, ev, segs);
         G.results[ev.id] = res;
         if (ev.co != G.player)
@@ -683,6 +692,7 @@ public static partial class Sim
             foreach (var w in G.w.Values.ToList()) if (w.co == "FA" && w.alt.Count == 0 && (w.age > 52 || (w.gen && w.age > 34 && w.pop < 20))) G.w.Remove(w.id);
             touch();
         }
+        venueWeekly();
         backstageWeekly();
         legacyWeekly();
         if (wk % 4 == 1) creativePitch();

@@ -57,7 +57,7 @@ public partial class MainWindow
     FrameworkElement LiveView()
     {
         var ev = live.ev; var c = G.cos[ev.co];
-        Header(evLabel(c, ev.name), $"{c.name} · {(ev.co == G.player ? "your show" : "attending")} · {live.res.att:N0} in the building ({f0(live.fill * 100)}%)");
+        Header(evLabel(c, ev.name), $"{c.name} · {(ev.co == G.player ? "your show" : "attending")} · {live.res.att:N0} at {(ev.venueName != "" ? ev.venueName : "the building")} ({f0(live.fill * 100)}%)");
         // card list
         var card = new StackPanel();
         for (int i = 0; i < live.segs.Count; i++)
@@ -121,7 +121,7 @@ public partial class MainWindow
 
         var head = Cols(new double[] { 0, 0, -1, 0 }, Pic(Pics.EventLogo(c, res.name), 70, 200)?.M(0, 0, 16, 0) ?? CoCrest(c, 54).M(0, 0, 16, 0),
             V(T(grade(res.overall), 44, Scale(res.overall), bold: true), Muted(res.verdict != "" ? res.verdict : "Rating " + f0(res.overall), 12)).M(0, 0, 20, 0),
-            V(Head(evLabel(c, res.name), 22), Muted($"{c.name} · {fmtDate(res.day)} · {REGIONS[res.region]}", 12.5),
+            V(Head(evLabel(c, res.name), 22), Muted($"{c.name} · {fmtDate(res.day)} · {(res.venue != "" ? res.venue + ", " : "")}{REGIONS[res.region]}", 12.5),
               Muted($"{res.att:N0} fans ({f0(res.fill * 100)}% full){(res.viewers > 0 ? $" · {res.viewers:0.00}M viewers" : "")} · rating {f0(res.overall)}", 12.5)),
             res.co == G.player ? V(Muted("PROFIT", 11), T(money(res.profit), 22, res.profit >= 0 ? B("Good") : B("Bad"), bold: true)) : null);
         var segs = new StackPanel();

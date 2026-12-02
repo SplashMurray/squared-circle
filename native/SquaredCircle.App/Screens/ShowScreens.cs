@@ -49,6 +49,8 @@ public partial class MainWindow
             Btn("Auto-book card", () => { G.cards[ev.id] = buildCard(ev); Refresh(); }, tip: "Let your creative team fill the card"),
             Btn("Clear", () => { G.cards.Remove(ev.id); Refresh(); }),
             today ? H(Btn("Run live ▶", () => RunPlayerShow(ev, true), "ContinueBtn", "Watch the show segment by segment").M(0, 0, 6, 0), Btn("Sim whole show ⏭", () => RunPlayerShow(ev, false), tip: "Simulate the whole show at once")) : (UIElement)Muted($"This event is in {ev.day - G.day} day(s). You can plan the card now.", 12.5).M(10, 6, 0, 0));
+        var vcur = venueFor(ev.id);
+        top.Children.Add(Btn(vcur != null ? $"Venue: {vcur.name}" : "Book a venue", () => Go("venues", "pick:" + ev.id), tip: "Change the venue").M(10, 0, 0, 0));
         var summary = Cols(new double[] { -1, -1, -1, -1 },
             V(Muted("RUNNING TIME", 11), T($"{used} / {ev.len} min", 15, used > ev.len + 10 || used < ev.len * 0.55 ? B("Warn") : B("Text"), bold: true)),
             V(Muted("SEGMENTS", 11), T(card.Count.ToString(), 15, bold: true)),
@@ -175,6 +177,7 @@ public partial class MainWindow
             new Col<Ev>("Type", 110, e => e.kind == "PPV" ? "Major event" : e.kind == "TV" ? "Television" : "Live event", Color: e => e.kind == "PPV" ? B("Warn") : B("Text")),
             new Col<Ev>("Brand", 100, e => brandName(c, e.brand)),
             new Col<Ev>("Region", 110, e => REGIONS[e.region]),
+            new Col<Ev>("Venue", -1.4, e => e.venueName != "" ? e.venueName : "TBA", Color: e => e.venueName != "" ? B("Text") : B("Muted")),
             new Col<Ev>("Seats", 80, e => e.cap.ToString("N0"), e => e.cap, Right: true),
             new Col<Ev>("Length", 70, e => e.len + " min", e => e.len, Right: true),
             new Col<Ev>("Broadcast", 160, e => LVLS[e.lvl], e => e.lvl),
@@ -184,14 +187,27 @@ public partial class MainWindow
         var name = new TextBox { Text = c.shortName + " Live", Width = 220 };
         var day = Combo(Enumerable.Range(3, 60).Select(d => G.day + d).ToList(), d => fmtDate(d), G.day + 7);
         var region = Combo(RK, r => REGIONS[r], c.home);
-        var venue = Combo(Enumerable.Range(0, VENUES.Length).ToList(), i => $"{VENUES[i].name} ({VENUES[i].cap:N0} seats, rent {money(VENUES[i].rent)})", Math.Min(VENUES.Length - 1, venueIdx(demand(new Ev { co = c.id, region = c.home }, null))));
         var major = new CheckBox { Content = "Major event (bigger gate, needs a bigger card)" };
+        var venue = new ComboBox { MinWidth = 260 };
+        void FillVenues()
+        {
+            if (day.Sel<int>() == 0 || region.Sel<string>() == null) return;
+            var probe = new Ev { id = $"{c.id}-{day.Sel<int>()}-probe", co = c.id, day = day.Sel<int>(), region = region.Sel<string>(), kind = major.IsChecked == true ? "PPV" : "LIVE", major = major.IsChecked == true };
+            double exp = expectedCrowd(probe);
+            venue.Items.Clear();
+            foreach (var v in venueOptions(probe).Take(60)) venue.Items.Add(new ComboBoxItem { Content = $"{v.name} — {v.cap:N0} seats, {(v.owner == c.id ? "owned" : money(venueRent(v)))}, ~{f0(Math.Min(100, exp / v.cap * 100))}% full", Tag = v });
+            if (venue.Items.Count > 0) venue.SelectedIndex = 0;
+        }
+        day.SelectionChanged += (_, _) => FillVenues(); region.SelectionChanged += (_, _) => FillVenues(); major.Checked += (_, _) => FillVenues(); major.Unchecked += (_, _) => FillVenues(); FillVenues();
         var form = V(KV("Name", name), KV("Date", day), KV("Region", region), KV("Venue", venue), major.M(0, 6, 0, 6),
             Btn("Book event", () =>
             {
-                int d = day.Sel<int>(); var v = VENUES[venue.Sel<int>()]; bool mj = major.IsChecked == true;
-                G.custom.Add(new CustomEvent { id = $"{c.id}-{d}-{name.Text}", co = c.id, day = d, name = name.Text, kind = mj ? "PPV" : "LIVE", cap = v.cap, len = mj ? 180 : 120, region = region.Sel<string>(), major = mj });
-                Toast($"{name.Text} booked for {fmtDate(d)}."); Refresh();
+                int d = day.Sel<int>(); var v = venue.Sel<Venue>(); bool mj = major.IsChecked == true;
+                if (v == null) { Toast("No venue is free in that region on that date.", true); return; }
+                var eid = $"{c.id}-{d}-{name.Text}";
+                G.custom.Add(new CustomEvent { id = eid, co = c.id, day = d, name = name.Text, kind = mj ? "PPV" : "LIVE", cap = v.cap, len = mj ? 180 : 120, region = region.Sel<string>(), major = mj, venue = v.id });
+                G.vbook[eid] = v.id;
+                Toast($"{name.Text} booked for {fmtDate(d)} at {v.name}."); Refresh();
             }, "Primary"),
             Muted("Running outside your home region costs extra travel but builds fans there.", 12, true).M(0, 8, 0, 0));
         return Cols(new double[] { -2, -1 }, Panel("Upcoming events (click to plan)", table, pad: false), Scroll(V(Panel("Book a one-off event", form), Panel("Book a tour", TourForm()))));

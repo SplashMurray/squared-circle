@@ -131,7 +131,13 @@ public static class WorldEdit
         var tourneys = new JsonArray(G.tdefs.Values.Where(d => G.cos.ContainsKey(d.co)).Select(d => (JsonNode)new JsonObject { ["co"] = d.co, ["name"] = d.name, ["kind"] = d.kind, ["tag"] = d.tag, ["div"] = d.div, ["month"] = d.month, ["card"] = d.card, ["flag"] = d.flag, ["prestige"] = d.prestige, ["pic"] = d.pic }).ToArray());
         var rels = new JsonArray(G.rel.Where(r => idx.ContainsKey(r.a) && idx.ContainsKey(r.b)).Select(r => (JsonNode)new JsonArray(idx[r.a], idx[r.b], r.s, r.l, r.m ? 1 : 0)).ToArray());
         var staff = new JsonArray(G.staff.Values.Select(s => (JsonNode)new JsonObject { ["n"] = s.name, ["age"] = s.age, ["nat"] = s.nat, ["q"] = s.q, ["co"] = G.cos.ContainsKey(s.co) ? s.co : "FA", ["pic"] = s.pic }).ToArray());
-        var venues = new JsonObject(); foreach (var kv in Sim.Venues) venues[kv.Key] = new JsonArray(kv.Value.Select(v => (JsonNode)new JsonArray(v.name, v.cap)).ToArray());
+        var venues = new JsonObject();
+        foreach (var r in RK)
+        {
+            var vs = G.venues.Values.Where(v => v.region == r && !v.generic && !Sim.underConstruction(v, d0)).OrderByDescending(v => v.imp).ThenByDescending(v => v.cap).ToList();
+            if (vs.Count == 0 && Sim.Venues.TryGetValue(r, out var old)) venues[r] = new JsonArray(old.Select(v => (JsonNode)new JsonArray(v.name, v.cap)).ToArray());
+            else if (vs.Count > 0) venues[r] = new JsonArray(vs.Select(v => (JsonNode)new JsonArray(v.name, v.cap, Math.Round(v.imp), v.owner != null && G.cos.ContainsKey(v.owner) ? v.owner : "")).ToArray());
+        }
         var eoy = new JsonArray(Sim.HistEoy.Select(e => (JsonNode)new JsonObject { ["y"] = e.y, ["wotym"] = e.wotym, ["wotyf"] = e.wotyf }).ToArray());
         foreach (var kv in G.awards.OrderBy(k => k.Key))
             eoy.Add(new JsonObject { ["y"] = int.Parse(kv.Key), ["wotym"] = kv.Value.TryGetValue("wotym", out var a) ? a.n : "", ["wotyf"] = kv.Value.TryGetValue("wotyf", out var b2) ? b2.n : "" });

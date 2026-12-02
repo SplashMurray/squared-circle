@@ -24,7 +24,7 @@ public partial class MainWindow : Window
     public static readonly (string key, string label, string icon)[] NAV =
     {
         ("home", "Home", ""), ("inbox", "Inbox", ""), ("roster", "Roster", ""), ("planner", "Show Planner", ""), ("live", "Tonight", ""),
-        ("schedule", "Schedule", ""), ("results", "Results", ""), ("titles", "Championships", ""), ("stories", "Storylines", ""), ("tourneys", "Tournaments", ""),
+        ("schedule", "Schedule", ""), ("venues", "Venues", ""), ("results", "Results", ""), ("titles", "Championships", ""), ("stories", "Storylines", ""), ("tourneys", "Tournaments", ""),
         ("talent", "Talent Search", ""), ("staff", "Locker Room", ""), ("history", "History", ""), ("world", "World", ""), ("news", "News", ""), ("finances", "Finances", ""), ("company", "Company & Board", ""), ("editor", "World Editor", "")
     };
 
@@ -206,6 +206,7 @@ public partial class MainWindow : Window
         "save" => SaveScreen(),
         "staff" => LockerScreen(a as string),
         "live" => LiveScreen(),
+        "venues" => VenuesScreen(a as string),
         "editor" => EditorScreen(a as string),
         "tourneys" => TourneysScreen(a as string),
         "history" => HistoryScreen(a as string),
@@ -257,6 +258,9 @@ public partial class MainWindow : Window
         Go("staff", "staff"); Snap("19-staff");
         Go("staff", "biz"); Snap("20-business");
         Go("history", "ret"); Snap("21-history");
+        Go("venues", "book"); Snap("31-venues-bookings");
+        Go("venues", "find"); Snap("32-venues-find");
+        Go("venues", "build"); Snap("33-venues-build");
         Go("live"); Snap("23-tonight");
         var ev2 = upcoming(G.player, G.day, 14).FirstOrDefault();
         if (ev2 != null)

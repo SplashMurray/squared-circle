@@ -44,6 +44,13 @@ Console.WriteLine($"World: {World.Source} — {G.cos.Count} companies, {G.w.Coun
 var pc = G.cos[player];
 Console.WriteLine($"Player: {pc.name} ({sizeOf(pc)}), roster {roster(player).Count}, money {money(pc.money)}");
 
+Console.WriteLine($"Venues: {G.venues.Count}, bookings {G.vbook.Count}; exclusives: {string.Join(", ", G.venues.Values.Where(v => v.excl != null).Select(v => $"{v.name} → {v.excl}"))}; owned: {string.Join(", ", G.venues.Values.Where(v => v.owner != null).Select(v => $"{v.name} ({v.owner})"))}");
+foreach (var co in new[] { "WWE", "NJPW", "AEW", "PROGRESS" })
+{
+    if (!G.cos.ContainsKey(co)) continue;
+    var evs = upcoming(co, 0, 240).Where(e => e.kind == "PPV" || e.day < 21).Take(10);
+    Console.WriteLine($"  {co}: " + string.Join(" | ", evs.Select(e => $"{fmtDate(e.day, false)} {e.name}{(e.aTier ? " [A]" : "")} @ {(e.venueName != "" ? $"{e.venueName} ({e.cap:N0})" : "TBA")}")));
+}
 var ratings = new List<double>(); sw.Restart();
 for (int d = 0; d < years * 364; d++)
 {
@@ -71,6 +78,8 @@ if (last != null)
     Console.WriteLine($"Last show: {last.name} {fmtDate(last.day)} — {last.overall} ({grade(last.overall)}), att {last.att}/{last.cap}, profit {money(last.profit)}");
     foreach (var s in last.segs) Console.WriteLine($"  [{s.r,3}] {s.desc}\n        {s.text}");
 }
+Console.WriteLine($"Venue bookings now: {G.vbook.Count}; last WWE results venues: {string.Join(", ", G.results.Values.Where(r => r.co == "WWE").OrderByDescending(r => r.day).Take(5).Select(r => $"{r.name} @ {r.venue} {r.att:N0}/{r.cap:N0}"))}");
+Console.WriteLine($"NJPW recent: {string.Join(", ", G.results.Values.Where(r => r.co == "NJPW").OrderByDescending(r => r.day).Take(4).Select(r => $"{r.name} @ {r.venue} {r.att:N0}/{r.cap:N0}"))}");
 Console.WriteLine("Tournament winners:");
 foreach (var d in G.tdefs.Values.Where(d => d.hist.Count > 0).OrderBy(d => d.co).Take(25)) Console.WriteLine($"  {d.co,-8} {d.name}: {string.Join(", ", d.hist.Select(h => $"{h.y} {h.w}"))}");
 Console.WriteLine($"Retired: {G.ret.Count}, Hall of Fame: {G.hof.Count}, awards years: {string.Join(",", G.awards.Keys)}");

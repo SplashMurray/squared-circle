@@ -130,7 +130,8 @@ for u, f in active.items():
         rp[home] = max(rp[home], 30)
     if majors:
         every = max(4, min(13, round(52 / max(1, len(majors)))))
-        ppv = dict(dow=0 if home != 'MX' else 5, every=every, off=len(cos) % every, lvl=max(homeL, dist), cap=venue(demand(rp[home], 2.2)), len=max(120, max(c['Length'] for c in majors) * 30),
+        a_tier = [c['Name'] for c in majors if c.get('Importance', 0) >= 70]
+        ppv = dict(a=a_tier, dow=0 if home != 'MX' else 5, every=every, off=len(cos) % every, lvl=max(homeL, dist), cap=venue(demand(rp[home], 2.2)), len=max(120, max(c['Length'] for c in majors) * 30),
                    names=[c['Name'] for c in sorted(majors, key=lambda c: c['EventLockMonth'])], byMonth=by_month)
     if not shows:
         n = len(minors) + len(majors)
@@ -316,12 +317,13 @@ for u, w in W.items():
 print('agents', len(staff), 'contracted', sum(1 for x in staff if x['co'] != 'FA'))
 
 # ---------------- venues for tours ----------------
+# every active venue: [name, capacity, importance, owning promotion id or '']
 venues = defaultdict(list)
 for l in R('tblLocation'):
-    if not l['Active'] or not l['Venue'] or l['Region'] not in GROUP or l['Capacity'] < 300: continue
+    if not l['Active'] or not l['Venue'] or l['Region'] not in GROUP or l['Capacity'] < 100: continue
     if l['LocationClosing'] not in (NONE, 0) and l['LocationClosing'] < GAME_DAY: continue
-    venues[GROUP[l['Region']][0]].append([l['Name'], l['Capacity'], l['Importance']])
-venues = {g: [v[:2] for v in sorted(vs, key=lambda v: -v[2])[:80]] for g, vs in venues.items()}
+    venues[GROUP[l['Region']][0]].append([l['Name'], l['Capacity'], l['Importance'], FID.get(l['Owned'], '')])
+venues = {g: sorted(vs, key=lambda v: (-v[2], -v[1])) for g, vs in venues.items()}
 
 # ---------------- history: title lineages, awards, Hall of Fame, legends, schools ----------------
 WN = {w['UID']: w['Name'] for w in W.values()}

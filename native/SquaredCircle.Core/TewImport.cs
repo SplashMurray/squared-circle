@@ -186,6 +186,7 @@ public static class TewImport
             void AddMonth(string m, string n) { if (!byMonth.TryGetValue(m, out var l)) byMonth[m] = l = new(); l.Add(n); }
             foreach (var c in majors.OrderBy(c => N(c, "EventLockMonth")).ThenBy(c => N(c, "NextEventDate"))) AddMonth(Math.Max(1, Math.Min(12, I(c, "EventLockMonth"))).ToString(), S(c, "Name"));
             List<(string name, int month, int len)> mj = majors.Select(c => (S(c, "Name"), I(c, "EventLockMonth"), I(c, "Length"))).ToList();
+            var aTier = majors.Where(c => N(c, "Importance") >= 70).Select(c => (JsonNode)S(c, "Name")).ToArray();
             if (REVIVE.TryGetValue(u, out var rv))
             {
                 mj = rv.majors.Select((n, i) => (n, 3 * i + 2, 6)).ToList();
@@ -197,7 +198,7 @@ public static class TewImport
             {
                 int every = Math.Max(4, Math.Min(13, (int)Math.Round(52.0 / Math.Max(1, mj.Count), MidpointRounding.ToEven)));
                 var bm = new JsonObject(); foreach (var kv in byMonth) bm[kv.Key] = new JsonArray(kv.Value.Select(x => (JsonNode)x).ToArray());
-                ppv = new JsonObject { ["dow"] = home != "MX" ? 0 : 5, ["every"] = every, ["off"] = cos.Count % every, ["lvl"] = Math.Max(homeL, dist), ["cap"] = Venue(Demand(rp[home], 2.2)), ["len"] = Math.Max(120, mj.Max(m => m.len) * 30),
+                ppv = new JsonObject { ["a"] = new JsonArray(aTier.Select(x => (JsonNode)(string)x).ToArray()), ["dow"] = home != "MX" ? 0 : 5, ["every"] = every, ["off"] = cos.Count % every, ["lvl"] = Math.Max(homeL, dist), ["cap"] = Venue(Demand(rp[home], 2.2)), ["len"] = Math.Max(120, mj.Max(m => m.len) * 30),
                     ["names"] = new JsonArray(mj.OrderBy(m => m.month).Select(m => (JsonNode)m.name).ToArray()), ["byMonth"] = bm };
             }
             if (shows.Count == 0)
@@ -396,14 +397,14 @@ public static class TewImport
         }
 
         // ---------------- venues ----------------
-        var venues = new JsonObject(); var vl = RK.ToDictionary(g => g, _ => new List<(string n, int cap, double imp)>());
+        var venues = new JsonObject(); var vl = RK.ToDictionary(g => g, _ => new List<(string n, int cap, double imp, string own)>());
         foreach (var l in R("tblLocation"))
         {
-            if (!B(l, "Active") || !B(l, "Venue") || !GROUP.ContainsKey(I(l, "Region")) || N(l, "Capacity") < 300) continue;
+            if (!B(l, "Active") || !B(l, "Venue") || !GROUP.ContainsKey(I(l, "Region")) || N(l, "Capacity") < 100) continue;
             if (N(l, "LocationClosing") is not (NONE or 0) && N(l, "LocationClosing") < GAME_DAY) continue;
-            vl[GROUP[I(l, "Region")].g].Add((S(l, "Name"), I(l, "Capacity"), N(l, "Importance")));
+            vl[GROUP[I(l, "Region")].g].Add((S(l, "Name"), I(l, "Capacity"), N(l, "Importance"), FID.GetValueOrDefault(I(l, "Owned")) ?? ""));
         }
-        foreach (var g in RK) if (vl[g].Count > 0) venues[g] = new JsonArray(vl[g].OrderByDescending(v => v.imp).Take(80).Select(v => (JsonNode)new JsonArray(v.n, v.cap)).ToArray());
+        foreach (var g in RK) if (vl[g].Count > 0) venues[g] = new JsonArray(vl[g].OrderByDescending(v => v.imp).ThenByDescending(v => v.cap).Select(v => (JsonNode)new JsonArray(v.n, v.cap, v.imp, v.own)).ToArray());
 
         // ---------------- history ----------------
         var WN = W.ToDictionary(kv => kv.Key, kv => S(kv.Value, "Name"));

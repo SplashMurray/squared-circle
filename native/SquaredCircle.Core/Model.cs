@@ -10,6 +10,7 @@ public class Ppv
 {
     public int dow; public int every = 4; public int off; public int lvl; public int cap; public int len = 180;
     public List<string> names = new();
+    public List<string> a = new(); // A-tier events (booked 6+ months ahead)
     public Dictionary<string, List<string>> byMonth = new();
 }
 public class Company
@@ -110,6 +111,7 @@ public class Ev
     public string id = "", co = "", name = "", kind = "LIVE", region = "NA";
     public int day, cap, len, lvl, brand; public bool major;
     public string tour; // multi-city tour id
+    public string venue; public string venueName = ""; public bool aTier;
     public double sc = 1;
     public Dictionary<string, int> stipsUsed = new();
 }
@@ -117,6 +119,7 @@ public class CustomEvent
 {
     public string id = "", co = "", name = "", kind = "LIVE", region = "NA", tour, tourName;
     public int day, cap, len = 120; public bool major, special;
+    public string venue;
 }
 
 /// <summary>One segment of a show card: a match, promo or angle.</summary>
@@ -144,6 +147,7 @@ public class ShowResult
     public Dictionary<string, double> popBefore, popAfter;
     public List<string> sheet = new(), fans = new(); // dirt-sheet review and fan reaction
     public string verdict = "";
+    public string venue = "";
 }
 public class FinRow { public int wk; public double rev, cost, bal, pay; }
 
@@ -182,6 +186,8 @@ public class GameState
     public string worldFile; // null = the built-in database
     public string start; // day 0 as yyyy-MM-dd
     public bool edited; // the world editor has been used in this game
+    public Dictionary<string, Venue> venues = new();
+    public Dictionary<string, string> vbook = new(); // event id → venue id
     public bool editorSession; // started from the start screen just to edit the database
 }
 
@@ -206,3 +212,14 @@ public class TInst
 public class TMatch { public string id = "", round = ""; public List<List<string>> sides = new(); public bool done, final, offair; public int winner = -2; public int block = -1; public double r; }
 public class Standing { public string key = ""; public int p, w, l, d; }
 public class TourInfo { public string id = "", co = "", name = "", region = ""; public int start, n; }
+
+/// <summary>A building shows can be held in. Rented per show unless the promotion owns it.</summary>
+public class Venue
+{
+    public string id = "", name = "", region = "NA";
+    public int cap; public double imp;
+    public string owner;                 // promotion that owns it (no hire fee, weekly upkeep instead)
+    public string excl; public int exclUntil; public double exclFee; // exclusive booking contract
+    public int ready = int.MinValue;     // day construction finishes (venues being built)
+    public bool generic, built;
+}

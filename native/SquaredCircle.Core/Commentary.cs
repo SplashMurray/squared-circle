@@ -49,7 +49,7 @@ public static partial class Sim
         int f = (int)Math.Floor(s); double fr = s - f;
         return new string('★', f) + (fr >= 0.74 ? "¾" : fr >= 0.49 ? "½" : fr >= 0.24 ? "¼" : "");
     }
-    static bool bigDome(Ev ev) => ev.region == "JP" && ((ev.name.Contains("Tokyo Dome", StringComparison.OrdinalIgnoreCase) && !ev.name.Contains("City Hall", StringComparison.OrdinalIgnoreCase)) || ev.name.Contains("Wrestle Kingdom", StringComparison.OrdinalIgnoreCase));
+    static bool bigDome(Ev ev) => ev.venueName == "Tokyo Dome" || (string.IsNullOrEmpty(ev.venueName) && ev.region == "JP" && ev.name.Contains("Wrestle Kingdom", StringComparison.OrdinalIgnoreCase));
     static void rateStars(Segment s, Ev ev, SegOut o)
     {
         if (s.type != "match") return;
@@ -180,8 +180,10 @@ public static partial class Sim
         if (used < ev.len * 0.55) S.Add("The show felt thin — barely enough on the card to fill the time.");
         if (matches.Any(x => x.text.Contains("disqualification") || x.text.Contains("count-out") || x.text.Contains("reversed"))) S.Add("Some grumbling backstage about too many non-finishes.");
         if (res.segs.Any(x => x.titleChange)) S.Add($"Title change{(res.segs.Count(x => x.titleChange) > 1 ? "s" : "")} made news: {string.Join("; ", res.segs.Where(x => x.titleChange).Select(x => x.desc))}.");
-        if (res.fill >= 0.98) S.Add($"A sell-out: {res.att:N0} in the building.");
-        else if (res.fill < 0.45) S.Add($"Only {res.att:N0} fans in a {res.cap:N0}-seat venue. The empty seats were noticeable.");
+        string at = res.venue != "" ? res.venue : "the building";
+        if (res.fill >= 0.98) S.Add($"A sell-out: {res.att:N0} packed into {at}.");
+        else if (res.fill < 0.45) S.Add($"Only {res.att:N0} fans in {(res.venue != "" ? res.venue + ", " : "")}a {res.cap:N0}-seat venue. The empty seats were noticeable.");
+        else S.Add($"{res.att:N0} fans at {at} ({f0(res.fill * 100)}% full).");
         if (res.viewers > 0) S.Add($"Viewership estimated around {res.viewers:0.00} million.");
         var rumour = G.dirt.FirstOrDefault(d => d.co == res.co && G.day - d.day <= 14 && d.kind is "backstage" or "contract");
         if (rumour != null) S.Add("Also: " + rumour.text);

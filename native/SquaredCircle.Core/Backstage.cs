@@ -268,13 +268,19 @@ public static partial class Sim
     }
     public static int bookTour(Company c, string name, string region, int n, int gap, int cap, int start, bool finale)
     {
-        var id = nid("tour"); var vs = tourVenues(region, cap, n); int d = start, made = 0;
+        var id = nid("tour"); int d = start, made = 0; var usedV = new HashSet<string>();
         for (int k = 0; k < n; k++)
         {
             while (eventsOn(c.id, d).Count > 0 && d < start + n * (gap + 3)) d++;
             if (eventsOn(c.id, d).Count > 0) continue;
-            string nm = $"{name} — {vs[k].name}"; if (nm.Length > 60) nm = nm[..60];
-            G.custom.Add(new CustomEvent { id = $"{c.id}-{d}-{System.Text.RegularExpressions.Regex.Replace(nm, "[^A-Za-z0-9 ]", "")}", co = c.id, day = d, name = nm, kind = "LIVE", cap = vs[k].cap, len = 120, region = region, major = k == n - 1 && finale, tour = id, tourName = name });
+            var probe = new Ev { id = $"{c.id}-{d}-probe", co = c.id, day = d, region = region, kind = "LIVE", cap = cap };
+            var opts = G.venues.Values.Where(v => v.region == region && !usedV.Contains(v.id) && v.cap >= cap * 0.5 && v.cap <= cap * 2.5 && venueFree(v, d, c.id)).OrderByDescending(v => v.imp + rnd(0, 30)).Take(6).ToList();
+            var ven = opts.Count > 0 ? pick(opts) : venueOptions(probe).FirstOrDefault();
+            string vname = ven?.name ?? TOUR_FALLBACK[region][k % 10];
+            string nm = $"{name} — {vname}"; if (nm.Length > 60) nm = nm[..60];
+            string eid = $"{c.id}-{d}-{System.Text.RegularExpressions.Regex.Replace(nm, "[^A-Za-z0-9 ]", "")}";
+            G.custom.Add(new CustomEvent { id = eid, co = c.id, day = d, name = nm, kind = "LIVE", cap = ven?.cap ?? cap, len = 120, region = region, major = k == n - 1 && finale, tour = id, tourName = name, venue = ven?.id });
+            if (ven != null) { G.vbook[eid] = ven.id; usedV.Add(ven.id); }
             made++; d += gap;
         }
         G.tours2[id] = new TourInfo { id = id, co = c.id, name = name, region = region, start = start, n = made };
