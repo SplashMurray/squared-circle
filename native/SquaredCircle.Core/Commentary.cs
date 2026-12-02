@@ -49,7 +49,7 @@ public static partial class Sim
         int f = (int)Math.Floor(s); double fr = s - f;
         return new string('★', f) + (fr >= 0.74 ? "¾" : fr >= 0.49 ? "½" : fr >= 0.24 ? "¼" : "");
     }
-    static bool bigDome(Ev ev) => ev.region == "JP" && (ev.name.Contains("Tokyo Dome", StringComparison.OrdinalIgnoreCase) || ev.name.Contains("Wrestle Kingdom", StringComparison.OrdinalIgnoreCase) || (ev.cap >= 40000 && ev.name.Contains("Dome", StringComparison.OrdinalIgnoreCase)));
+    static bool bigDome(Ev ev) => ev.region == "JP" && ((ev.name.Contains("Tokyo Dome", StringComparison.OrdinalIgnoreCase) && !ev.name.Contains("City Hall", StringComparison.OrdinalIgnoreCase)) || ev.name.Contains("Wrestle Kingdom", StringComparison.OrdinalIgnoreCase));
     static void rateStars(Segment s, Ev ev, SegOut o)
     {
         if (s.type != "match") return;
