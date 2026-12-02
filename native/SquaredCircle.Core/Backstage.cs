@@ -212,7 +212,7 @@ public static partial class Sim
     public static double merchUpCost(Company c) => Math.Round(Math.Pow(c.merch + 1, 2) * (1 + 120 * tierOf(c)));
     static double merchWeekly(Company c)
     {
-        double tot = 0, k = MERCHK[maxLvl(c)] * merchMult(c);
+        double tot = 0, k = MERCHK[maxLvl(c)] * merchMult(c) * REGMERCH[c.home];
         foreach (var w in roster(c.id)) { if (w.co != c.id || w.nw) continue; double v = Math.Round(merchUnit(w, c) * k, 3); w.ms = v; w.msY += v; tot += v; }
         return tot;
     }

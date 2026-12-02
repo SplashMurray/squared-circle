@@ -108,7 +108,7 @@ public partial class MainWindow
     {
         var c = G.cos[G.player]; int lvl = m.tvrenew > 0 ? m.tvrenew : m.offer;
         m.noise ??= Math.Round(rnd(-0.4, 0.4), 2);
-        var ask = Combo(new[] { 1.0, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.45, 1.5 }, a => $"{Math.Round(a * 100)}% of the standard fee ({money(FEE[lvl] * MARKET[c.home] / MARKET["NA"] * Math.Pow(c.rp[c.home] / 60, 2) * (c.home == "NA" ? 1 : 0.8) * a)} now)", 1.15);
+        var ask = Combo(new[] { 1.0, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35, 1.4, 1.45, 1.5 }, a => $"{Math.Round(a * 100)}% of the standard fee ({money(baseTvFee(c, lvl) * a)} now)", 1.15);
         var years = Combo(new[] { 1, 2, 3, 4, 5 }, y => y + (y == 1 ? " year" : " years"), 2);
         var clause = new CheckBox { Content = $"Accept a quality clause (keep shows above about {Math.Max(45, OFFER_RATING[lvl] - 3)})" };
         var msg = Muted($"Attempts left: {3 - m.tries}", 12.5, true);

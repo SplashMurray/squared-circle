@@ -63,8 +63,16 @@ public static partial class Sim
     public static int maxLvl(Company c) => Math.Max(Math.Max(c.dist, c.shows.Count > 0 ? c.shows.Max(s => s.lvl) : 0), c.ppv?.lvl ?? 0);
     public static double ceilFor(int lvl, bool home, Company c, string r) => (c.home == "NA" ? CEIL : CEIL_NONUS)[lvl][home ? 0 : 1] * (home || r == null ? 1 : AFF[c.home][r]);
     public static double intlCeil(Company c, string r) => c.intl.TryGetValue(r, out var l) && l > 0 && r != c.home ? (r == "NA" ? CEIL : CEIL_NONUS)[l][0] * 0.75 : 0;
-    public static double intlFee(Company c) => c.intl.Sum(kv => FEE[kv.Value] * MARKET[kv.Key] / MARKET["NA"] * Math.Pow(c.rp[kv.Key] / 60, 2) * 0.5);
-    public static double tvFee(Company c, int lvl) => FEE[lvl] * MARKET[c.home] / MARKET["NA"] * Math.Pow(c.rp[c.home] / 60, 2) * (c.home == "NA" ? 1 : 0.8) * (lvl >= 3 ? dealMult(c) : 1);
+    /// <summary>How a broadcaster values a promotion's popularity. Television money is winner-takes-most: national deals rise steeply with popularity.</summary>
+    public static double popFee(double p, int lvl) => lvl >= 3 ? Math.Max(0.08, Math.Exp((p - 80) / 12)) : Math.Pow(p / 60, 2);
+    public static double regionFee(Company c, string r, int lvl) => FEE[lvl] * TVMKT[r] * popFee(c.rp[r], lvl);
+    public static double intlFeeFor(Company c, string r, int lvl) => regionFee(c, r, lvl) * 0.5;
+    public static double intlFee(Company c) => c.intl.Where(kv => kv.Key != c.home).Sum(kv => intlFeeFor(c, kv.Key, kv.Value));
+    public static double baseTvFee(Company c, int lvl) => regionFee(c, c.home, lvl);
+    public static double tvFee(Company c, int lvl) => baseTvFee(c, lvl) * (lvl >= 3 ? dealMult(c) : 1);
+    public static double prodCost(Company c, int lvl) => PROD[lvl] + 0.15 * baseTvFee(c, lvl);
+    /// <summary>Ticket prices rise with demand for the promotion.</summary>
+    public static double pricePop(double p) => clamp(0.75 + (p - 70) / 40, 0.7, 1.4);
     public static int boardTarget(Company c) => (int)Math.Round(42 + c.pop * 0.28);
 
     // ---------- wrestlers ----------
@@ -101,12 +109,13 @@ public static partial class Sim
     public static double askSalary(Wrestler w, string coId)
     {
         G.cos.TryGetValue(coId, out var c); double b = 30 + Math.Pow(w.pop / 100, 3) * 4000;
-        return Math.Round(b * (0.3 + 0.7 * coTier(coId)) * (w.age > 45 ? 0.85 : 1) * (w.age < 23 ? 0.8 : 1) * willing(w, c));
+        return Math.Round(b * wageF(c) * (0.3 + 0.7 * coTier(coId)) * (w.age > 45 ? 0.85 : 1) * (w.age < 23 ? 0.8 : 1) * willing(w, c));
     }
+    static double wageF(Company c) => c != null && REGWAGE.TryGetValue(c.home, out var f) ? f : 1;
     public static double askPPA(Wrestler w, string coId)
     {
         G.cos.TryGetValue(coId, out var c);
-        return r2((0.03 + Math.Pow(w.pop / 100, 3) * 8) * (0.5 + 0.5 * coTier(coId)) * willing(w, c));
+        return r2((0.03 + Math.Pow(w.pop / 100, 3) * 8) * wageF(c) * (0.5 + 0.5 * coTier(coId)) * willing(w, c));
     }
     public static string payStr(Wrestler w) => w.co == "FA" ? "—" : w.ppa ? money(w.sal) + "/show" : money(w.sal) + "/yr";
     public static double annualCost(Wrestler w) => w.ppa ? w.sal * 26 : w.sal;
@@ -319,9 +328,16 @@ public static partial class Sim
         var c = G.cos[ev.co]; string R = ev.region;
         var ids = (segs ?? new()).SelectMany(segIds).Distinct().ToList();
         var top = ids.Select(i => popIn(W(i), R)).OrderByDescending(x => x).Take(3).ToList();
+        if (segs == null) top = roster(ev.co).Where(w => w.co == ev.co && w.inj <= 0).Select(w => popIn(w, R)).OrderByDescending(x => x).Take(3).ToList(); // planning: assume the top stars appear
         double starF = top.Count > 0 ? clamp(1 + (avg(top) - c.rp[R]) / 90, 0.7, 1.6) : 0.8;
-        double hype = segs != null && segs.Count > 0 ? avg(segs.Select(s => maxHeat(segIds(s)))) : 0;
-        return 60 * Math.Exp(c.rp[R] / 16) * REGATT[R] * (ev.major ? 2.2 : 1) * (ev.aTier ? 1.3 : 1) * starF * (1 + hype / 200);
+        double hype = segs != null && segs.Count > 0 ? avg(segs.Select(s => maxHeat(segIds(s)))) : 30;
+        return baseDemand(c.rp[R]) * REGATT[R] * (ev.major ? MAJX[R] : 1) * (ev.aTier ? 1.3 : 1) * starF * (1 + hype / 200);
+    }
+    /// <summary>Weekly-show crowd for a North American promotion of this popularity: about 1,000 at 53, 3,700 at 82, 11,000 at 95.</summary>
+    public static double baseDemand(double p)
+    {
+        double top = Math.Max(0, p - 82);
+        return 70 * Math.Exp(p / 20.6 + top * top / 370);
     }
 
     /// <summary>A show being run segment by segment (live viewing). Not saved.</summary>
@@ -379,13 +395,13 @@ public static partial class Sim
         res.rev = new Revenue
         {
             tv = ev.kind != "PPV" ? Math.Round((fee + (ev.kind == "TV" ? intlFee(c) : 0)) * 10) / 10 : 0,
-            gate = r1(res.att * priceFor(ev.cap, R, ev.major)),
+            gate = r1(res.att * priceFor(ev.cap, R, ev.major) * pricePop(c.rp[R])),
             ppv = ev.kind == "PPV" && ev.lvl >= 1 ? r1(fee * (ev.lvl >= 3 ? 2.6 : 3) * (0.6 + res.overall / 150)) : 0,
             merch = r1(res.att * 0.004 * (1 + (allIds.Count > 0 ? avg(allIds.Select(i => popIn(W(i), R))) : 0) / 50))
         };
         double ppaCost = allIds.Sum(i => { var w = W(i); return w.co == ev.co ? (w.ppa ? w.sal : 0) : askPPA(w, ev.co); });
         double travel = (R != c.home ? rentFor(ev.cap) * 0.6 + allIds.Count * (0.15 + tierOf(c) * 3) : 0) * (ev.tour != null ? 0.45 : 1);
-        res.costs = new Costs { prod = PROD[ev.lvl] * (ev.kind == "PPV" ? 2 : 1), venue = venueFor(ev.id) is Venue vv ? (vv.owner == ev.co ? 0 : venueRent(vv)) : rentFor(ev.cap) * (ev.major ? 1.2 : 1), talent = ppaCost, travel = travel };
+        res.costs = new Costs { prod = prodCost(c, ev.lvl) * (ev.kind == "PPV" ? 2 : 1), venue = venueFor(ev.id) is Venue vv ? (vv.owner == ev.co ? 0 : venueRent(vv)) : rentFor(ev.cap) * (ev.major ? 1.2 : 1), talent = ppaCost, travel = travel };
         res.cost = r1(res.costs.prod + res.costs.venue + res.costs.talent + res.costs.travel);
         double income = res.rev.tv + res.rev.gate + res.rev.ppv + res.rev.merch;
         sponsorShow(ev, segs, res);
@@ -633,7 +649,7 @@ public static partial class Sim
         {
             double pay = roster(c.id).Sum(w => w.co == c.id && !w.ppa ? w.sal : 0) / 52;
             // staff, offices, marketing: a fixed base plus a share of what the business turns over
-            double overhead = 0.03 + Math.Pow(tierOf(c), 2) * 130 + (0.1 + 0.3 * Math.Min(1, tierOf(c) * 1.5)) * Math.Max(0, c.weekRev); // 10% for a small indie up to 40% for a giant
+            double overhead = 0.03 + Math.Pow(tierOf(c), 2) * 130 + (0.1 + 0.2 * Math.Min(1, tierOf(c) * 1.5)) * Math.Max(0, c.weekRev); // 10% for a small indie up to 30% for a giant
             c.money -= pay + overhead; c.weekCost += pay + overhead; led(c, "payroll", -pay); led(c, "overhead", -overhead);
             if (c.id == G.player) { G.fin.Add(new FinRow { wk = wk, rev = r1(c.weekRev), cost = r1(c.weekCost), bal = r1(c.money), pay = r1(pay) }); if (G.fin.Count > 104) G.fin.RemoveAt(0); }
             c.weekRev = 0; c.weekCost = 0;
@@ -724,7 +740,7 @@ public static partial class Sim
                     if (c.id == G.player)
                     {
                         string key = r + il; if (G.offers.ContainsKey(key)) continue; G.offers[key] = true;
-                        mail("Broadcast partner", $"Offer: {LVL[il]} in {REGIONS[r]}", $"A broadcaster in {REGIONS[r]} wants to air {c.shortName}'s television.\n\nEstimated fee: {money(FEE[il] * MARKET[r] / MARKET["NA"] * Math.Pow(c.rp[r] / 60, 2) * 0.5)} per weekly show at today's popularity there ({f0(c.rp[r])}).\n\nThis is how a promotion breaks into new countries without moving there.", offer: il, region: r);
+                        mail("Broadcast partner", $"Offer: {LVL[il]} in {REGIONS[r]}", $"A broadcaster in {REGIONS[r]} wants to air {c.shortName}'s television.\n\nEstimated fee: {money(intlFeeFor(c, r, il))} per weekly show at today's popularity there ({f0(c.rp[r])}).\n\nThis is how a promotion breaks into new countries without moving there.", offer: il, region: r);
                     }
                     else if (il <= 3 && sizeIdx(c) >= 4 && rand() < 0.02) { c.intl[r] = il; if (c.pop >= 40) news($"{c.shortName} lands a {LVL[il].ToLower()} deal in {REGIONS[r]}.", c.id); }
                 }
@@ -734,7 +750,7 @@ public static partial class Sim
             if (c.id == G.player)
             {
                 if (G.offers.ContainsKey(nl2.ToString())) continue; G.offers[nl2.ToString()] = true;
-                mail("Broadcast partner", $"Offer: {LVL[nl2]}", $"A {LVL[nl2].ToLower()} partner wants to carry {c.shortName}.\n\nEstimated fee: {money(tvFee(c, nl2))} per broadcast (rises and falls with your popularity).\nProduction costs at this level: about {money(PROD[nl2])} per broadcast.\nReach: up to {CEIL[nl2][0]} popularity at home and {CEIL[nl2][1]} abroad from great shows.\n\n{(nl2 >= 3 ? "This needs a weekly television show. If you don’t have one, accepting will create it." : "All your events will stream on the partner platform.")}", offer: nl2);
+                mail("Broadcast partner", $"Offer: {LVL[nl2]}", $"A {LVL[nl2].ToLower()} partner wants to carry {c.shortName}.\n\nEstimated fee: {money(tvFee(c, nl2))} per broadcast (rises and falls with your popularity).\nProduction costs at this level: about {money(prodCost(c, nl2))} per broadcast.\nReach: up to {CEIL[nl2][0]} popularity at home and {CEIL[nl2][1]} abroad from great shows.\n\n{(nl2 >= 3 ? "This needs a weekly television show. If you don’t have one, accepting will create it." : "All your events will stream on the partner platform.")}", offer: nl2);
             }
             else if (rand() < 0.12) acceptOffer(c, nl2);
         }

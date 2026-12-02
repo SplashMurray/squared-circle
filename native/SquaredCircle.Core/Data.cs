@@ -10,7 +10,14 @@ public static class D
     };
     public static readonly Dictionary<string, double> MARKET = new() { ["NA"] = 1, ["UK"] = 0.32, ["EU"] = 0.35, ["JP"] = 0.45, ["MX"] = 0.28, ["OZ"] = 0.12 };
     public static readonly Dictionary<string, double> REGPRICE = new() { ["NA"] = 1, ["UK"] = 0.9, ["EU"] = 0.85, ["JP"] = 1, ["MX"] = 0.45, ["OZ"] = 0.9 };
-    public static readonly Dictionary<string, double> REGATT = new() { ["NA"] = 1, ["UK"] = 0.75, ["EU"] = 0.65, ["JP"] = 0.85, ["MX"] = 0.8, ["OZ"] = 0.6 };
+    public static readonly Dictionary<string, double> REGATT = new() { ["NA"] = 1, ["UK"] = 0.75, ["EU"] = 0.65, ["JP"] = 0.55, ["MX"] = 0.8, ["OZ"] = 0.6 };
+    // What broadcasters pay per viewer, relative to North America. Japanese and Mexican TV money is a small fraction of US rights fees.
+    public static readonly Dictionary<string, double> TVMKT = new() { ["NA"] = 1, ["UK"] = 0.22, ["EU"] = 0.2, ["JP"] = 0.1, ["MX"] = 0.09, ["OZ"] = 0.08 };
+    // Merchandise spending and wrestler wages relative to North America.
+    public static readonly Dictionary<string, double> REGMERCH = new() { ["NA"] = 1, ["UK"] = 0.6, ["EU"] = 0.5, ["JP"] = 0.7, ["MX"] = 0.25, ["OZ"] = 0.5 };
+    public static readonly Dictionary<string, double> REGWAGE = new() { ["NA"] = 1, ["UK"] = 0.55, ["EU"] = 0.5, ["JP"] = 0.6, ["MX"] = 0.35, ["OZ"] = 0.5 };
+    // Big-show crowd multiplier: Japanese promotions run small halls week to week but draw huge crowds for their biggest nights.
+    public static readonly Dictionary<string, double> MAJX = new() { ["NA"] = 2.2, ["UK"] = 2.2, ["EU"] = 2.2, ["JP"] = 3.5, ["MX"] = 2.4, ["OZ"] = 2.2 };
 
     // Venues: name, capacity, rent ($K)
     public static readonly (string name, int cap, double rent)[] VENUES =
@@ -21,8 +28,8 @@ public static class D
     public static readonly double[] VPRICE = { 0.012, 0.015, 0.018, 0.022, 0.03, 0.045, 0.06, 0.075, 0.09, 0.11 };
     public static readonly string[] LVLS = { "None", "Own stream", "Streaming / regional", "National TV", "Major network", "Global streaming" };
     public static readonly string[] LVL = { "No broadcast", "Own streaming channel", "Streaming partner / regional TV", "National cable TV", "Major network", "Global streaming" };
-    public static readonly double[] FEE = { 0, 0.25, 6, 700, 1400, 2200 };
-    public static readonly double[] PROD = { 0.05, 0.2, 1.5, 110, 450, 750 };
+    public static readonly double[] FEE = { 0, 0.25, 6, 700, 1400, 3000 };
+    public static readonly double[] PROD = { 0.05, 0.2, 1.5, 25, 60, 120 }; // fixed part; bigger deals also cost 15% of the fee to produce
     public static readonly double[][] CEIL = { new double[] { 0, 0 }, new double[] { 38, 20 }, new double[] { 52, 30 }, new double[] { 74, 42 }, new double[] { 92, 56 }, new double[] { 100, 86 } };
     public static readonly double[][] CEIL_NONUS = { new double[] { 0, 0 }, new double[] { 42, 18 }, new double[] { 62, 26 }, new double[] { 86, 38 }, new double[] { 96, 56 }, new double[] { 100, 82 } };
     public static readonly double[] THRESH = { 0, 0, 20, 42, 66, 85 };
