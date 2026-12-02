@@ -28,7 +28,7 @@ public static class D
     public static readonly double[] VPRICE = { 0.012, 0.015, 0.018, 0.022, 0.03, 0.045, 0.06, 0.075, 0.09, 0.11 };
     public static readonly string[] LVLS = { "None", "Own stream", "Streaming / regional", "National TV", "Major network", "Global streaming" };
     public static readonly string[] LVL = { "No broadcast", "Own streaming channel", "Streaming partner / regional TV", "National cable TV", "Major network", "Global streaming" };
-    public static readonly double[] FEE = { 0, 0.25, 6, 700, 1400, 3000 };
+    public static readonly double[] FEE = { 0, 0.25, 6, 700, 1250, 3000 };
     public static readonly double[] PROD = { 0.05, 0.2, 1.5, 25, 60, 120 }; // fixed part; bigger deals also cost 15% of the fee to produce
     public static readonly double[][] CEIL = { new double[] { 0, 0 }, new double[] { 38, 20 }, new double[] { 52, 30 }, new double[] { 74, 42 }, new double[] { 92, 56 }, new double[] { 100, 86 } };
     public static readonly double[][] CEIL_NONUS = { new double[] { 0, 0 }, new double[] { 42, 18 }, new double[] { 62, 26 }, new double[] { 86, 38 }, new double[] { 96, 56 }, new double[] { 100, 82 } };
