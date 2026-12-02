@@ -64,7 +64,7 @@ public static partial class Sim
     public static double ceilFor(int lvl, bool home, Company c, string r) => (c.home == "NA" ? CEIL : CEIL_NONUS)[lvl][home ? 0 : 1] * (home || r == null ? 1 : AFF[c.home][r]);
     public static double intlCeil(Company c, string r) => c.intl.TryGetValue(r, out var l) && l > 0 && r != c.home ? (r == "NA" ? CEIL : CEIL_NONUS)[l][0] * 0.75 : 0;
     /// <summary>How a broadcaster values a promotion's popularity. Television money is winner-takes-most: national deals rise steeply with popularity.</summary>
-    public static double popFee(double p, int lvl) => lvl >= 3 ? Math.Max(0.08, Math.Exp((p - 80) / 12)) : Math.Pow(p / 60, 2);
+    public static double popFee(double p, int lvl) => lvl >= 3 ? Math.Max(0.08, Math.Exp((p - 76) / 12)) : Math.Pow(p / 60, 2);
     public static double regionFee(Company c, string r, int lvl) => FEE[lvl] * TVMKT[r] * popFee(c.rp[r], lvl);
     public static double intlFeeFor(Company c, string r, int lvl) => regionFee(c, r, lvl) * 0.5;
     public static double intlFee(Company c) => c.intl.Where(kv => kv.Key != c.home).Sum(kv => intlFeeFor(c, kv.Key, kv.Value));
@@ -334,11 +334,11 @@ public static partial class Sim
         double bigShow = ev.major ? MAJX[R] * (1 + Math.Max(0, c.rp[R] - 85) / 15) : 1; // the biggest promotions turn their major shows into stadium events
         return baseDemand(c.rp[R]) * REGATT[R] * bigShow * (ev.aTier ? 1.3 : 1) * starF * (1 + hype / 200);
     }
-    /// <summary>Weekly-show crowd for a North American promotion of this popularity: about 1,000 at 53, 3,800 at 82, 12,000 at 93.</summary>
+    /// <summary>Weekly-show crowd for a North American promotion of this popularity: about 1,000 at 53, 3,200 at 79, 11,000 at 91.</summary>
     public static double baseDemand(double p)
     {
-        double top = Math.Max(0, p - 80);
-        return 70 * Math.Exp(p / 20.6 + top * top / 282);
+        double top = Math.Max(0, p - 78);
+        return 70 * Math.Exp(p / 20.6 + top * top / 250);
     }
 
     /// <summary>A show being run segment by segment (live viewing). Not saved.</summary>
@@ -654,7 +654,7 @@ public static partial class Sim
             c.money -= pay + overhead; c.weekCost += pay + overhead; led(c, "payroll", -pay); led(c, "overhead", -overhead);
             if (c.id == G.player) { G.fin.Add(new FinRow { wk = wk, rev = r1(c.weekRev), cost = r1(c.weekCost), bal = r1(c.money), pay = r1(pay) }); if (G.fin.Count > 104) G.fin.RemoveAt(0); }
             c.weekRev = 0; c.weekCost = 0;
-            foreach (var r in RK) c.rp[r] = clamp(c.rp[r] * (0.999 - 0.0012 * Math.Max(0, c.rp[r] - 65) / 30), 0.5, 100); // staying on top takes work
+            foreach (var r in RK) c.rp[r] = clamp(c.rp[r] * (0.999 - 0.0008 * Math.Max(0, c.rp[r] - 65) / 30), 0.5, 100); // staying on top takes work
             if (c.id != G.player && c.money < -50 - tierOf(c) * 20000) { c.money = 20 + tierOf(c) * 10000; if (c.pop > 25) news($"{c.shortName} has secured new investment to stay afloat.", c.id); }
             syncCo(c);
         }

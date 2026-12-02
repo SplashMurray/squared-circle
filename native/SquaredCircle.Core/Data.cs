@@ -12,7 +12,7 @@ public static class D
     public static readonly Dictionary<string, double> REGPRICE = new() { ["NA"] = 1, ["UK"] = 0.9, ["EU"] = 0.85, ["JP"] = 1, ["MX"] = 0.45, ["OZ"] = 0.9 };
     public static readonly Dictionary<string, double> REGATT = new() { ["NA"] = 1, ["UK"] = 0.75, ["EU"] = 0.65, ["JP"] = 0.55, ["MX"] = 0.8, ["OZ"] = 0.6 };
     // What broadcasters pay per viewer, relative to North America. Japanese and Mexican TV money is a small fraction of US rights fees.
-    public static readonly Dictionary<string, double> TVMKT = new() { ["NA"] = 1, ["UK"] = 0.22, ["EU"] = 0.2, ["JP"] = 0.1, ["MX"] = 0.09, ["OZ"] = 0.08 };
+    public static readonly Dictionary<string, double> TVMKT = new() { ["NA"] = 1, ["UK"] = 0.22, ["EU"] = 0.2, ["JP"] = 0.075, ["MX"] = 0.065, ["OZ"] = 0.07 };
     // Merchandise spending and wrestler wages relative to North America.
     public static readonly Dictionary<string, double> REGMERCH = new() { ["NA"] = 1, ["UK"] = 0.6, ["EU"] = 0.5, ["JP"] = 0.7, ["MX"] = 0.25, ["OZ"] = 0.5 };
     public static readonly Dictionary<string, double> REGWAGE = new() { ["NA"] = 1, ["UK"] = 0.55, ["EU"] = 0.5, ["JP"] = 0.6, ["MX"] = 0.35, ["OZ"] = 0.5 };
