@@ -94,7 +94,7 @@ public static class D
     public static readonly Dictionary<string, (string label, double mod)> FINISH = new()
     {
         ["clean"] = ("Clean finish", 0), ["sub"] = ("Submission", 1), ["cheat"] = ("Cheating heel win", -1), ["dq"] = ("Disqualification", -7),
-        ["co"] = ("Count-out", -8), ["int"] = ("Interference", -3), ["nc"] = ("No contest", -10)
+        ["co"] = ("Count-out", -8), ["int"] = ("Interference", -3), ["dusty"] = ("Dusty finish (decision reversed)", -4), ["nc"] = ("No contest", -10)
     };
     public static readonly Dictionary<string, string> ANGLES = new() { ["attack"] = "Attack", ["betrayal"] = "Betrayal (turn)", ["challenge"] = "Challenge for the next big show", ["contract"] = "Contract signing" };
 

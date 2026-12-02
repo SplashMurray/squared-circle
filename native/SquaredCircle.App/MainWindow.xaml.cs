@@ -23,7 +23,7 @@ public partial class MainWindow : Window
 
     public static readonly (string key, string label, string icon)[] NAV =
     {
-        ("home", "Home", ""), ("inbox", "Inbox", ""), ("roster", "Roster", ""), ("planner", "Show Planner", ""),
+        ("home", "Home", ""), ("inbox", "Inbox", ""), ("roster", "Roster", ""), ("planner", "Show Planner", ""), ("live", "Tonight", ""),
         ("schedule", "Schedule", ""), ("results", "Results", ""), ("titles", "Championships", ""), ("stories", "Storylines", ""), ("tourneys", "Tournaments", ""),
         ("talent", "Talent Search", ""), ("staff", "Locker Room", ""), ("history", "History", ""), ("world", "World", ""), ("news", "News", ""), ("finances", "Finances", ""), ("company", "Company & Board", "")
     };
@@ -169,6 +169,7 @@ public partial class MainWindow : Window
     public void Continue()
     {
         if (G == null || G.over) return;
+        if (live != null && !live.done) { Go("live"); Toast("Finish the show first (or sim the rest of it)."); return; }
         var pend = playerPending();
         if (pend.Count > 0) { Go("planner", pend[0].id); Toast("You have an event to run today."); return; }
         int unread = G.inbox.Count(m => !m.read);
@@ -204,6 +205,7 @@ public partial class MainWindow : Window
         "company" => CompanyScreen(),
         "save" => SaveScreen(),
         "staff" => LockerScreen(a as string),
+        "live" => LiveScreen(),
         "tourneys" => TourneysScreen(a as string),
         "history" => HistoryScreen(a as string),
         _ => HomeScreen()
@@ -254,6 +256,16 @@ public partial class MainWindow : Window
         Go("staff", "staff"); Snap("19-staff");
         Go("staff", "biz"); Snap("20-business");
         Go("history", "ret"); Snap("21-history");
+        Go("live"); Snap("23-tonight");
+        var ev2 = upcoming(G.player, G.day, 14).FirstOrDefault();
+        if (ev2 != null)
+        {
+            live = beginShow(ev2, buildCard(ev2)); runNext(live); runNext(live); runNext(live);
+            Go("live"); Snap("24-live");
+            var res2 = finishShow(live); live = null;
+            Go("results", res2.id); Snap("25-results-commentary");
+        }
+        resTab = "all"; Go("results"); Snap("26-results-other");
         Go("save"); Snap("22-save");
     }
     public static void DoEvents()

@@ -131,7 +131,7 @@ public class Segment
     public TRef tref; // tournament match
 }
 public class TRef { public string tid = "", mid = ""; public bool final; }
-public class SegOut { public string desc = "", text = "", type = ""; public double r; public bool main, titleChange; }
+public class SegOut { public string desc = "", text = "", type = ""; public double r; public bool main, titleChange; public List<string> pbp = new(); public string crowd = ""; public List<string> ids = new(); }
 public class Revenue { public double tv, gate, ppv, merch; }
 public class Costs { public double prod, venue, talent, travel; }
 public class ShowResult
@@ -142,6 +142,8 @@ public class ShowResult
     public Dictionary<string, double> movers = new();
     public Revenue rev = new(); public Costs costs = new();
     public Dictionary<string, double> popBefore, popAfter;
+    public List<string> sheet = new(), fans = new(); // dirt-sheet review and fan reaction
+    public string verdict = "";
 }
 public class FinRow { public int wk; public double rev, cost, bal, pay; }
 

@@ -48,7 +48,7 @@ public partial class MainWindow
         var top = H(
             Btn("Auto-book card", () => { G.cards[ev.id] = buildCard(ev); Refresh(); }, tip: "Let your creative team fill the card"),
             Btn("Clear", () => { G.cards.Remove(ev.id); Refresh(); }),
-            today ? Btn("Run show ▶", () => RunPlayerShow(ev), "ContinueBtn") : Muted($"This event is in {ev.day - G.day} day(s). You can plan the card now.", 12.5).M(10, 6, 0, 0));
+            today ? H(Btn("Run live ▶", () => RunPlayerShow(ev, true), "ContinueBtn", "Watch the show segment by segment").M(0, 0, 6, 0), Btn("Sim whole show ⏭", () => RunPlayerShow(ev, false), tip: "Simulate the whole show at once")) : (UIElement)Muted($"This event is in {ev.day - G.day} day(s). You can plan the card now.", 12.5).M(10, 6, 0, 0));
         var summary = Cols(new double[] { -1, -1, -1, -1 },
             V(Muted("RUNNING TIME", 11), T($"{used} / {ev.len} min", 15, used > ev.len + 10 || used < ev.len * 0.55 ? B("Warn") : B("Text"), bold: true)),
             V(Muted("SEGMENTS", 11), T(card.Count.ToString(), 15, bold: true)),
@@ -154,10 +154,11 @@ public partial class MainWindow
             Muted("Angles between two wrestlers start or heat up a feud. A challenge or contract signing sets the blow-off for your next major event.", 12, true).M(0, 8, 0, 0)));
     }
 
-    void RunPlayerShow(Ev ev)
+    void RunPlayerShow(Ev ev, bool liveMode)
     {
         if (!G.cards.TryGetValue(ev.id, out var card) || card.Count < 2) { Toast("Book at least two segments first (or use Auto-book).", true); return; }
         foreach (var s in card) foreach (var id in segIds(s)) { var w = W(id); if (w == null || w.inj > 0) { Toast($"{wn(id)} can't appear (injured or gone). Remove them first.", true); return; } }
+        if (liveMode) { live = beginShow(ev, card); G.cards.Remove(ev.id); Go("live"); return; }
         var res = runShow(ev, card); G.cards.Remove(ev.id);
         Go("results", res.id);
     }
@@ -196,48 +197,4 @@ public partial class MainWindow
         return Cols(new double[] { -2, -1 }, Panel("Upcoming events (click to plan)", table, pad: false), Scroll(V(Panel("Book a one-off event", form), Panel("Book a tour", TourForm()))));
     }
 
-    // ---------- results ----------
-    FrameworkElement ResultsScreen(string id)
-    {
-        var mine = G.results.Values.Where(r => r.co == G.player).OrderByDescending(r => r.day).ToList();
-        var res = (id != null && G.results.TryGetValue(id, out var x) ? x : null) ?? mine.FirstOrDefault();
-        Header("Results", res != null ? $"{res.name} · {fmtDate(res.day)}" : null);
-        var list = Table(mine, r => Go("results", r.id, false),
-            new Col<ShowResult>("Date", 90, r => fmtDate(r.day, false), r => r.day, _ => B("Muted")),
-            new Col<ShowResult>("Show", -1, r => r.name, Bold: true),
-            new Col<ShowResult>("Grade", 50, r => grade(r.overall), r => r.overall, r => Scale(r.overall), Bold: true));
-        if (res == null) return Cols(new double[] { 300, -1 }, Panel("Your shows", list, pad: false), Panel("Result", Muted("No shows yet.")));
-        foreach (var r in (List<TRow>)list.ItemsSource) if (r.Tag == res) list.SelectedItem = r;
-
-        var resLogo = Pic(Pics.EventLogo(G.cos[res.co], res.name), 70, 200);
-        var head = Cols(new double[] { 0, 0, -1, 0 }, resLogo?.M(0, 0, 16, 0),
-            V(T(grade(res.overall), 44, Scale(res.overall), bold: true), Muted("Rating " + f0(res.overall), 12)).M(0, 0, 20, 0),
-            V(Head(res.name, 22), Muted($"{G.cos[res.co].name} · {fmtDate(res.day)} · {REGIONS[res.region]}", 12.5),
-              Muted($"{res.att:N0} fans ({f0(res.fill * 100)}% full){(res.viewers > 0 ? $" · {res.viewers:0.00}M viewers" : "")}", 12.5)),
-            V(Muted("PROFIT", 11), T(money(res.profit), 22, res.profit >= 0 ? B("Good") : B("Bad"), bold: true)));
-        var segs = new StackPanel();
-        for (int i = 0; i < res.segs.Count; i++)
-        {
-            var s = res.segs[i];
-            segs.Children.Add(new Border
-            {
-                Background = i % 2 == 0 ? B("Row") : B("RowAlt"), Padding = new Thickness(12, 8, 12, 8),
-                Child = Cols(new double[] { -1, 120, 40 },
-                    V(T(s.desc, 13.5, bold: true), T(s.text, 13, B("Muted"), wrap: true)),
-                    Bar(s.r, 100, Scale(s.r), 7).M(10, 0, 10, 0),
-                    T(f0(s.r), 15, Scale(s.r), bold: true))
-            });
-        }
-        var money2 = V(KV("Gate", money(res.rev.gate)), KV("Television", money(res.rev.tv)), KV("Pay-per-view", money(res.rev.ppv)), KV("Merchandise", money(res.rev.merch)),
-            new Border { Height = 1, Background = B("Line"), Margin = new Thickness(0, 6, 0, 6) },
-            KV("Production", money(-res.costs.prod)), KV("Venue", money(-res.costs.venue)), KV("Talent", money(-res.costs.talent)), KV("Travel", money(-res.costs.travel)));
-        var movers = V();
-        foreach (var kv in res.movers.OrderByDescending(k => k.Value).Take(6).Concat(res.movers.OrderBy(k => k.Value).Take(4).Where(k => k.Value < 0)).Distinct())
-            movers.Children.Add(Cols(new double[] { -1, 50 }, LinkBtn(T(wn(kv.Key), 13), () => Go("profile", kv.Key)), T((kv.Value > 0 ? "+" : "") + f1(kv.Value), 13, Signed(kv.Value), bold: true)).M(0, 2, 0, 2));
-        var popCh = V();
-        if (res.popBefore != null) foreach (var r in RK) { double d = res.popAfter[r] - res.popBefore[r]; if (Math.Abs(d) >= 0.01) popCh.Children.Add(KV(REGIONS[r], (d > 0 ? "+" : "") + d.ToString("0.00"), Signed(d))); }
-        var right = Scroll(V(Panel("Money", money2), Panel("Popularity movers", movers), Panel("Company popularity", popCh.Children.Count > 0 ? popCh : Muted("No change."))));
-        var main = Rows(new double[] { 0, -1 }, new Border { Background = B("Panel"), Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 0, 10, 10), Child = head }, Panel("Segments", Scroll(segs), pad: false));
-        return Cols(new double[] { 280, -2, -1 }, Panel("Your shows", list, pad: false), main, right);
-    }
 }

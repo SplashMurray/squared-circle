@@ -300,7 +300,7 @@ public static partial class Sim
         }
         string win = names(s.sides[s.winner]), los = string.Join(" and ", s.sides.Where((_, i) => i != s.winner).Select(names));
         string stipHow = s.stip switch { "ladder" => "by climbing the ladder", "cage" => "by escaping the cage", "lms" => "as the opponent failed to answer the ten count", "iquit" => "by forcing an \"I quit\"", "tables" => "by putting the opponent through a table", "sub" => "by submission", "iron" => "on falls", _ => null };
-        string how = stipHow != null && s.finish == "clean" ? stipHow : s.finish switch { "sub" => "by submission", "cheat" => "by pinfall with a handful of tights", "dq" => "by disqualification", "co" => "by count-out", "int" => "after outside interference", "nc" => "", _ => "by pinfall" };
+        string how = stipHow != null && s.finish == "clean" ? stipHow : s.finish switch { "dusty" => "after the referee reversed the original decision", "sub" => "by submission", "cheat" => "by pinfall with a handful of tights", "dq" => "by disqualification", "co" => "by count-out", "int" => "after outside interference", "nc" => "", _ => "by pinfall" };
         string crowd = r >= 85 ? " An instant classic." : r >= 72 ? " The crowd was hot throughout." : r < 45 ? " The audience never got into it." : "";
         return $"{win} defeated {los} {how} in {s.time} minutes.{crowd}";
     }
@@ -315,25 +315,46 @@ public static partial class Sim
         return 60 * Math.Exp(c.rp[R] / 14.5) * REGATT[R] * (ev.major ? 2.2 : 1) * starF * (1 + hype / 200);
     }
 
-    public static ShowResult runShow(Ev ev, List<Segment> segs)
+    /// <summary>A show being run segment by segment (live viewing). Not saved.</summary>
+    public class LiveShow { public Ev ev; public List<Segment> segs; public ShowResult res; public Dictionary<string, double> before; public int next; public bool done; public double fill; }
+    public static LiveShow beginShow(Ev ev, List<Segment> segs)
     {
-        var c = G.cos[ev.co]; string R = ev.region;
-        var res = new ShowResult { id = ev.id, co = ev.co, name = ev.name, kind = ev.kind, day = ev.day, region = R, lvl = ev.lvl, cap = ev.cap };
+        var res = new ShowResult { id = ev.id, co = ev.co, name = ev.name, kind = ev.kind, day = ev.day, region = ev.region, lvl = ev.lvl, cap = ev.cap };
         var before = new Dictionary<string, double>(); foreach (var s in segs) foreach (var i in segIds(s)) before[i] = W(i).pop;
         res.att = (int)Math.Round(Math.Min(ev.cap, demand(ev, segs) * rnd(0.85, 1.12)));
         ev.sc = clamp(Math.Log10(Math.Max(res.att, 30)) / 4.6, 0.25, 1) * (ev.lvl >= 3 ? 1.15 : 1);
-        double fill = (double)res.att / ev.cap;
         ev.stipsUsed = new();
-        for (int idx = 0; idx < segs.Count; idx++)
-        {
-            var s = segs[idx];
-            if (s.type == "match") { normSeg(s); if (isNoDQ(s) && s.finish is "dq" or "co") s.finish = "clean"; }
-            double r = rateSegment(s, ev);
-            if (s.type == "match" && s.stip != "none") ev.stipsUsed[s.stip] = (ev.stipsUsed.TryGetValue(s.stip, out var n) ? n : 0) + 1;
-            var o = new SegOut { desc = describe(s), text = narrate(s, r), r = r, type = s.type, main = idx == segs.Count - 1 };
-            applySegment(s, r, ev, o, idx == segs.Count - 1);
-            res.segs.Add(o);
-        }
+        res.popBefore = new(G.cos[ev.co].rp);
+        return new LiveShow { ev = ev, segs = segs, res = res, before = before, fill = (double)res.att / ev.cap };
+    }
+    public static SegOut runNext(LiveShow L)
+    {
+        if (L.next >= L.segs.Count) return null;
+        var ev = L.ev; int idx = L.next++; var s = L.segs[idx];
+        if (s.type == "match") { normSeg(s); if (isNoDQ(s) && s.finish is "dq" or "co") s.finish = "clean"; }
+        var ids = segIds(s); var injBefore = ids.Where(i => W(i)?.inj > 0).ToHashSet();
+        var holders = !string.IsNullOrEmpty(s.title) && G.titles.TryGetValue(s.title, out var T0) ? new List<string>(T0.holder) : null;
+        double r = rateSegment(s, ev);
+        if (s.type == "match" && s.stip != "none") ev.stipsUsed[s.stip] = (ev.stipsUsed.TryGetValue(s.stip, out var n) ? n : 0) + 1;
+        var o = new SegOut { desc = describe(s), text = narrate(s, r), r = r, type = s.type, main = idx == L.segs.Count - 1 };
+        applySegment(s, r, ev, o, idx == L.segs.Count - 1);
+        var injured = ids.Where(i => W(i)?.inj > 0 && !injBefore.Contains(i)).ToList();
+        commentate(s, r, ev, o, holders, injured, idx, L.segs.Count, L.fill);
+        L.res.segs.Add(o);
+        return o;
+    }
+    public static ShowResult runShow(Ev ev, List<Segment> segs)
+    {
+        var L = beginShow(ev, segs);
+        while (L.next < segs.Count) runNext(L);
+        return finishShow(L);
+    }
+    public static ShowResult finishShow(LiveShow L)
+    {
+        while (L.next < L.segs.Count) runNext(L);
+        L.done = true;
+        var ev = L.ev; var segs = L.segs; var res = L.res; var before = L.before; double fill = L.fill;
+        var c = G.cos[ev.co]; string R = ev.region;
         double wsum = 0, rs = 0;
         for (int i = 0; i < res.segs.Count; i++) { var o = res.segs[i]; double wt = o.main ? 2.2 : i == res.segs.Count - 2 ? 1.3 : o.type == "match" ? 1 : 0.8; wsum += wt; rs += o.r * wt; }
         double ov = wsum > 0 ? rs / wsum : 20;
@@ -360,10 +381,10 @@ public static partial class Sim
         sponsorShow(ev, segs, res);
         res.profit = r1(income - res.cost); c.money += res.profit; c.weekRev += income; c.weekCost += res.cost;
         c.ratings.Add(res.overall); if (c.ratings.Count > 12) c.ratings.RemoveAt(0);
-        res.popBefore = new(c.rp);
         exposure(c, ev, res);
         res.popAfter = new(c.rp);
         foreach (var i in allIds) { var w = W(i); if (w == null) continue; double dd = w.pop - before[i]; if (Math.Abs(dd) >= 0.05) res.movers[i] = r1(dd); }
+        reviewShow(res, ev, segs);
         G.results[ev.id] = res;
         if (ev.co != G.player)
         {
@@ -423,7 +444,7 @@ public static partial class Sim
             {
                 var ws = s.sides[s.winner];
                 bool retained = T.holder.Count > 0 && T.holder.All(h => ws.Contains(h));
-                if (!retained && s.finish is not ("dq" or "co" or "nc"))
+                if (!retained && s.finish is not ("dq" or "co" or "nc" or "dusty"))
                 {
                     var newH = T.tag ? ws.Take(Math.Max(2, T.size)).ToList() : new List<string> { ws[0] };
                     var lastR = T.reigns.LastOrDefault(); if (lastR != null && lastR.to == null) lastR.to = G.day;
@@ -510,7 +531,9 @@ public static partial class Sim
                 if (ch == null) continue; take(new[] { h0, ch });
                 var sides = S(h0, ch);
                 string stip = ppv && rand() < 0.2 ? pick(new[] { "ladder", "street", "cage", "lms", "iquit" }) : (f != null && isPayoffEvent(f, ev) ? f.stip : "none");
-                segs.Add(new Segment { type = "match", mt = "singles", stip = stip ?? "none", sides = sides, title = T.id, time = T.tier == 1 ? rint(16, ppv ? 28 : 20) : rint(10, 16), winner = decide(sides, T) });
+                var tsg = new Segment { type = "match", mt = "singles", stip = stip ?? "none", sides = sides, title = T.id, time = T.tier == 1 ? rint(16, ppv ? 28 : 20) : rint(10, 16), winner = decide(sides, T) };
+                if (tsg.winner == 0 && !ppv && (tsg.stip ?? "none") == "none" && rand() < 0.08) tsg.finish = "dusty";
+                segs.Add(tsg);
             }
         }
         foreach (var T in titlesOf(co).Where(T => T.holder.Count == 0 && !T.tag))
