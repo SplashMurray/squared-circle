@@ -172,7 +172,7 @@ public static partial class Sim
         if (best != null) S.Add($"Best of the night: {best.desc} ({(best.stars >= 0 ? starStr(best.stars) : f0(best.r))}){(best.r >= 88 ? " — a match of the year contender" : "")}.");
         if (worst != null && res.segs.Count >= 3 && worst.r < ov - 15) S.Add($"Low point: {worst.desc} ({(worst.stars >= 0 ? starStr(worst.stars) : f0(worst.r))}).");
         var rated = res.segs.Where(x => x.stars >= 0).ToList();
-        if (rated.Count > 0) S.Add("Star ratings — " + string.Join(" · ", rated.Select(x => $"{x.desc}: {starLine(x)}")));
+        if (rated.Count > 0) { S.Add("Star ratings:"); foreach (var x in rated) S.Add($"   {x.desc} — {starLine(x)}"); }
         var main = res.segs.LastOrDefault();
         if (main != null && main.r < ov - 8) S.Add("The main event didn't live up to its spot on the card.");
         else if (main != null && main.r >= 80) S.Add("The main event delivered.");
