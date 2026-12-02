@@ -112,7 +112,7 @@ public partial class MainWindow
             ("Tonight", false, () => Go("live")));
         var list = Table(list0, r => Go("results", r.id, false),
             new Col<ShowResult>("", 40, _ => "", Img: r => Pics.Logo(G.cos[r.co], 64)),
-            new Col<ShowResult>("Date", 80, r => fmtDate(r.day, false), r => r.day, _ => B("Muted")),
+            new Col<ShowResult>("Date", 92, r => fmtDate(r.day, false), r => r.day, _ => B("Muted")),
             new Col<ShowResult>("Show", -1, r => r.name, Bold: true),
             new Col<ShowResult>("Grade", 50, r => grade(r.overall), r => r.overall, r => Scale(r.overall), Bold: true));
         if (res == null) return Cols(new double[] { 320, -1 }, Panel(resTab == "all" ? "Other promotions' shows" : "Your shows", list, pad: false), Panel("Result", Muted("No shows yet.")));
@@ -131,7 +131,7 @@ public partial class MainWindow
             var detail = V(s.pbp.Select(l => (UIElement)T("• " + l, 12.5, B("Muted"), wrap: true).M(0, 1, 0, 1)).ToArray());
             detail.Visibility = Visibility.Collapsed;
             var toggle = s.pbp.Count > 0 ? Btn("Commentary", () => detail.Visibility = detail.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible) : null;
-            if (toggle != null) { toggle.FontSize = 11.5; toggle.Padding = new Thickness(8, 2, 8, 3); }
+            if (toggle != null) { toggle.FontSize = 11.5; toggle.Padding = new Thickness(8, 2, 8, 3); toggle.VerticalAlignment = VerticalAlignment.Top; }
             segs.Children.Add(new Border
             {
                 Background = i % 2 == 0 ? B("Row") : B("RowAlt"), Padding = new Thickness(12, 8, 12, 8),

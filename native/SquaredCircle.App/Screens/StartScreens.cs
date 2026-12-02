@@ -104,6 +104,8 @@ public partial class MainWindow
             next.Children.Add(LinkBtn(row, () => Go("planner", e.id)).M(0, 5, 0, 5));
         }
         if (next.Children.Count == 0) next.Children.Add(Muted("Nothing scheduled. Book an event from the Schedule screen.", 13, true));
+        int others = TonightsShows().Count(e => e.co != G.player);
+        if (others > 0) next.Children.Add(H(Muted($"{others} other show{(others == 1 ? "" : "s")} tonight", 12.5).M(0, 5, 10, 0), Btn("See tonight's shows", () => Go("live"))).M(0, 8, 0, 0));
 
         var inbox = V();
         foreach (var m in G.inbox.Take(7))

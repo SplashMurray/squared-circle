@@ -90,7 +90,9 @@ public static partial class Sim
             double hot = maxHeat(segIds(s));
             if (T != null) L.Add($"The {T.name} on the line{(holdersBefore != null && holdersBefore.Count > 0 ? $", with {names(holdersBefore)} defending" : "")}.");
             if (hot >= 60) L.Add($"No waiting: {an} and {bn} went at it before the bell.");
-            else if ((a?.pop ?? 0) >= 75 || (b?.pop ?? 0) >= 75) L.Add("Big-match feel, with duelling chants from the start.");
+            else if ((a?.pop ?? 0) >= 75 && (b?.pop ?? 0) >= 75) L.Add(pick(new[] { "Big-match feel, with duelling chants from the start.", $"A huge ovation for {an} and a loud response for {bn} too.", "The crowd was split down the middle before the bell." }));
+            else if (a != null && b != null && Math.Abs(a.pop - b.pop) >= 25) L.Add($"The crowd was firmly behind {(a.pop > b.pop ? an : bn)}.");
+            else if (rand() < 0.4) L.Add(pick(new[] { "A feeling-out start, both looking for an opening.", $"{an} came out fast and took control early.", $"{bn} jumped {an} during the entrance." }));
             // the work
             int nSpots = r >= 80 ? 3 : r >= 60 ? 2 : 1;
             var used = new HashSet<string>();
