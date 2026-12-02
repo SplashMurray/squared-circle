@@ -264,7 +264,12 @@ public static partial class Sim
     {
         G.awStart = G.day + 200;
         foreach (var c in G.cos.Values) c.pop0 = c.pop;
-        foreach (var w in G.w.Values) { w.ys ??= new YStat { p0 = w.pop }; if (w.peak <= 0) w.peak = w.pop; }
+        foreach (var w in G.w.Values)
+        {
+            w.ys ??= new YStat { p0 = w.pop }; if (w.peak <= 0) w.peak = w.pop;
+            // veterans already past their retirement age wind down over the next few years, not all at once
+            if (!w.nw && w.age >= retAgeOf(w)) w.ra = w.age + rint(1, 6);
+        }
         touch();
     }
 }

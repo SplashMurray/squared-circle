@@ -64,7 +64,7 @@ public static partial class Sim
     public static double ceilFor(int lvl, bool home, Company c, string r) => (c.home == "NA" ? CEIL : CEIL_NONUS)[lvl][home ? 0 : 1] * (home || r == null ? 1 : AFF[c.home][r]);
     public static double intlCeil(Company c, string r) => c.intl.TryGetValue(r, out var l) && l > 0 && r != c.home ? (r == "NA" ? CEIL : CEIL_NONUS)[l][0] * 0.75 : 0;
     public static double intlFee(Company c) => c.intl.Sum(kv => FEE[kv.Value] * MARKET[kv.Key] / MARKET["NA"] * Math.Pow(c.rp[kv.Key] / 60, 2) * 0.5);
-    public static double tvFee(Company c, int lvl) => FEE[lvl] * MARKET[c.home] / MARKET["NA"] * Math.Pow(c.rp[c.home] / 60, 2) * (c.home == "NA" ? 1 : 1.6) * (lvl >= 3 ? dealMult(c) : 1);
+    public static double tvFee(Company c, int lvl) => FEE[lvl] * MARKET[c.home] / MARKET["NA"] * Math.Pow(c.rp[c.home] / 60, 2) * (c.home == "NA" ? 1 : 0.8) * (lvl >= 3 ? dealMult(c) : 1);
     public static int boardTarget(Company c) => (int)Math.Round(42 + c.pop * 0.28);
 
     // ---------- wrestlers ----------
@@ -321,7 +321,7 @@ public static partial class Sim
         var top = ids.Select(i => popIn(W(i), R)).OrderByDescending(x => x).Take(3).ToList();
         double starF = top.Count > 0 ? clamp(1 + (avg(top) - c.rp[R]) / 90, 0.7, 1.6) : 0.8;
         double hype = segs != null && segs.Count > 0 ? avg(segs.Select(s => maxHeat(segIds(s)))) : 0;
-        return 60 * Math.Exp(c.rp[R] / 14.5) * REGATT[R] * (ev.major ? 2.2 : 1) * starF * (1 + hype / 200);
+        return 60 * Math.Exp(c.rp[R] / 16) * REGATT[R] * (ev.major ? 2.2 : 1) * (ev.aTier ? 1.3 : 1) * starF * (1 + hype / 200);
     }
 
     /// <summary>A show being run segment by segment (live viewing). Not saved.</summary>
@@ -632,11 +632,12 @@ public static partial class Sim
         foreach (var c in G.cos.Values)
         {
             double pay = roster(c.id).Sum(w => w.co == c.id && !w.ppa ? w.sal : 0) / 52;
-            double overhead = 0.03 + Math.Pow(tierOf(c), 2) * 130;
+            // staff, offices, marketing: a fixed base plus a share of what the business turns over
+            double overhead = 0.03 + Math.Pow(tierOf(c), 2) * 130 + 0.4 * Math.Max(0, c.weekRev);
             c.money -= pay + overhead; c.weekCost += pay + overhead; led(c, "payroll", -pay); led(c, "overhead", -overhead);
             if (c.id == G.player) { G.fin.Add(new FinRow { wk = wk, rev = r1(c.weekRev), cost = r1(c.weekCost), bal = r1(c.money), pay = r1(pay) }); if (G.fin.Count > 104) G.fin.RemoveAt(0); }
             c.weekRev = 0; c.weekCost = 0;
-            foreach (var r in RK) c.rp[r] = clamp(c.rp[r] * 0.9993, 0.5, 100);
+            foreach (var r in RK) c.rp[r] = clamp(c.rp[r] * 0.999, 0.5, 100);
             if (c.id != G.player && c.money < -50 - tierOf(c) * 20000) { c.money = 20 + tierOf(c) * 10000; if (c.pop > 25) news($"{c.shortName} has secured new investment to stay afloat.", c.id); }
             syncCo(c);
         }
