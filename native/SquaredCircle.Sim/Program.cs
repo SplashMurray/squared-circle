@@ -77,6 +77,16 @@ Console.WriteLine($"Retired: {G.ret.Count}, Hall of Fame: {G.hof.Count}, awards 
 Console.WriteLine("Recent news:");
 foreach (var n in G.news.Take(8)) Console.WriteLine($"  {fmtDate(n.day)}  {n.text}");
 
+// world editor: save as a database, load it and play a couple of months
+{
+    var dbFile = Path.Combine(Path.GetTempPath(), "exported-world.json");
+    File.WriteAllText(dbFile, WorldEdit.Export("Round trip test"));
+    var keep = G; var c0 = G.cos.Count; var w0 = G.w.Count;
+    World.Use(dbFile); World.NewGame("WWE", "Sim");
+    for (int d = 0; d < 60; d++) { foreach (var ev in playerPending()) { var card = buildCard(ev); if (card.Count >= 2) runShow(ev, card); } advanceDay(); }
+    Console.WriteLine($"Exported database round trip: {c0} → {G.cos.Count} promotions, {w0} → {G.w.Count} wrestlers after 60 days, starts {fmtDate(0)}, WWE avg {f1(avg(G.cos["WWE"].ratings))}, champions: {string.Join("; ", titlesOf("WWE").Take(3).Select(t => t.name + " = " + (t.holder.Count > 0 ? names(t.holder) : "vacant")))}");
+    World.Use(null); U.SetStart(keep.start); Sim.G = keep; touch(); World.LoadReference();
+}
 // save/load round trip
 var path = Path.Combine(Path.GetTempPath(), "sc-test.scsave");
 SaveGame.Save(G, path); long size = new FileInfo(path).Length; var g2 = SaveGame.Load(path);

@@ -58,6 +58,7 @@ public class EditForm
 public partial class MainWindow
 {
     string edTab = "w", edSel, edFilter = "";
+    static readonly Dictionary<string, string> RSHORT = new() { ["NA"] = "N. America", ["UK"] = "UK & Ireland", ["EU"] = "Europe", ["JP"] = "Japan", ["MX"] = "Mexico", ["OZ"] = "Aus & NZ" };
 
     FrameworkElement EditorScreen(string tab)
     {
@@ -120,7 +121,7 @@ public partial class MainWindow
             f.Check("Part-time (occasional)", w.occ, v => w.occ = v);
             f.Text("Picture file", w.pic, v => w.pic = v);
             f.Grid("Attributes (1–20)", INRING.Concat(ENT).Concat(PHYS), k => w.a[k], 1, 20, (k, v) => w.a[k] = (int)Math.Round(v));
-            f.Grid("Popularity by region (0–100)", RK.Select(r => (r, REGIONS[r].Split(' ')[0])), r => w.rp[r], 1, 100, (r, v) => w.rp[r] = v);
+            f.Grid("Popularity by region (0–100)", RK.Select(r => (r, RSHORT[r])), r => w.rp[r], 1, 100, (r, v) => w.rp[r] = v);
             f.Number("Potential (overall, 1–20)", w.pot, 1, 20, v => w.pot = (int)v);
             f.Number("Retirement age", retAgeOf(w), 25, 80, v => w.ra = (int)v);
             f.Add(Muted("CONTRACT", 11.5).M(0, 10, 0, 4));
@@ -169,7 +170,7 @@ public partial class MainWindow
             f.Check("Per-appearance contracts (indie style)", c.ppa, v => c.ppa = v);
             f.Number("Roster target", c.target, 4, 200, v => c.target = (int)v);
             f.Pick("Broadcast level (streaming/live)", Enumerable.Range(0, 3).ToList(), l => LVLS[l], Math.Min(2, c.dist), v => c.dist = v);
-            f.Grid("Popularity by region (0–100)", RK.Select(r => (r, REGIONS[r].Split(' ')[0])), r => c.rp[r], 0.5, 100, (r, v) => c.rp[r] = v);
+            f.Grid("Popularity by region (0–100)", RK.Select(r => (r, RSHORT[r])), r => c.rp[r], 0.5, 100, (r, v) => c.rp[r] = v);
             // shows
             f.Add(Muted("REGULAR SHOWS", 11.5).M(0, 12, 0, 4));
             foreach (var s0 in c.shows.ToList())
