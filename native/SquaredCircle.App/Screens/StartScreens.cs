@@ -24,7 +24,8 @@ public partial class MainWindow
                 H(Pics.Get("l", c.logo, 240) is { } lg ? new Border { Height = 56, Width = 100, Background = Brushes.White, CornerRadius = new CornerRadius(4), Padding = new Thickness(3), Child = new Image { Source = lg } } : Crest(c.shortName, c.color, 56), V(Head(c.name, 20), Muted($"{REGIONS[c.home]} · {c.@base}", 13)).M(12, 4, 0, 0)),
                 V(KV("Size", SIZES[c.size]), KV("Popularity (best region)", f0(c.pop)), KV("Broadcast", LVLS[Math.Min(5, c.dist)]), KV("Bank balance", money(c.money)), KV("Contracts", c.ppa ? "Pay-per-appearance" : "Written (salaried)")).M(0, 14, 0, 0),
                 Muted(c.size >= 5 ? "A global giant. The board expects great shows week after week." : c.size >= 3 ? "An established promotion with room to grow." : "A small company. Every fan counts.", 12.5, true).M(0, 12, 0, 0),
-                Btn("Start as Head Booker", () => { World.NewGame(c.id, name.Text); back.Clear(); Go("home"); }, "Primary").M(0, 18, 0, 0)
+                Btn("Start as Head Booker", () => { World.NewGame(c.id, name.Text); back.Clear(); Go("home"); }, "Primary").M(0, 18, 0, 0),
+                Btn("Edit this database", () => { World.NewGame(c.id, name.Text); G.editorSession = true; back.Clear(); Go("editor", "w"); }, tip: "Open the world editor on this database, then save it as a new database").M(0, 8, 0, 0)
             );
         }
         var table = Table(cos, c => ShowDetail(c),

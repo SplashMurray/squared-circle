@@ -25,7 +25,7 @@ public partial class MainWindow : Window
     {
         ("home", "Home", ""), ("inbox", "Inbox", ""), ("roster", "Roster", ""), ("planner", "Show Planner", ""), ("live", "Tonight", ""),
         ("schedule", "Schedule", ""), ("results", "Results", ""), ("titles", "Championships", ""), ("stories", "Storylines", ""), ("tourneys", "Tournaments", ""),
-        ("talent", "Talent Search", ""), ("staff", "Locker Room", ""), ("history", "History", ""), ("world", "World", ""), ("news", "News", ""), ("finances", "Finances", ""), ("company", "Company & Board", "")
+        ("talent", "Talent Search", ""), ("staff", "Locker Room", ""), ("history", "History", ""), ("world", "World", ""), ("news", "News", ""), ("finances", "Finances", ""), ("company", "Company & Board", ""), ("editor", "World Editor", "")
     };
 
     public MainWindow()
@@ -206,6 +206,7 @@ public partial class MainWindow : Window
         "save" => SaveScreen(),
         "staff" => LockerScreen(a as string),
         "live" => LiveScreen(),
+        "editor" => EditorScreen(a as string),
         "tourneys" => TourneysScreen(a as string),
         "history" => HistoryScreen(a as string),
         _ => HomeScreen()
@@ -266,6 +267,11 @@ public partial class MainWindow : Window
             Go("results", res2.id); Snap("25-results-commentary");
         }
         resTab = "all"; Go("results"); Snap("26-results-other");
+        Go("editor", "w:" + star.id); Snap("27-editor-wrestler");
+        Go("editor", "c:WWE"); Snap("28-editor-promotion");
+        Go("editor", "t"); Snap("29-editor-titles");
+        Go("editor", "db"); Snap("30-editor-database");
+        App.Log("export: " + WorldEdit.Export("Shot test").Length + " chars");
         Go("save"); Snap("22-save");
     }
     public static void DoEvents()

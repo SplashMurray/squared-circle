@@ -181,6 +181,8 @@ public class GameState
     public string worldName = "";
     public string worldFile; // null = the built-in database
     public string start; // day 0 as yyyy-MM-dd
+    public bool edited; // the world editor has been used in this game
+    public bool editorSession; // started from the start screen just to edit the database
 }
 
 /// <summary>A tournament definition (annual or one-off).</summary>
