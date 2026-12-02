@@ -73,6 +73,13 @@ public static partial class Sim
     public static List<Venue> venueOptions(Ev ev, bool forAi = true)
     {
         var c = G.cos[ev.co]; double target = Math.Max(100, expectedCrowd(ev) * (ev.kind == "PPV" ? 1.05 : 0.95));
+        // promotions tour: the same rented building isn't used week after week
+        var recent = new Dictionary<string, int>(); string pre = ev.co + "-";
+        foreach (var kv in G.vbook)
+        {
+            if (kv.Key == ev.id || !kv.Key.StartsWith(pre)) continue;
+            var p = kv.Key.Split('-'); if (p.Length >= 2 && int.TryParse(p[1], out var dd) && Math.Abs(dd - ev.day) <= 42) recent[kv.Value] = recent.GetValueOrDefault(kv.Value) + 1;
+        }
         double score(Venue v)
         {
             double fit = -Math.Abs(Math.Log(v.cap / target)) * 3;
@@ -80,6 +87,7 @@ public static partial class Sim
             double s = fit + v.imp / (ev.kind == "PPV" ? 35 : 120);
             if (!v.generic && (ev.name.Contains(v.name, StringComparison.OrdinalIgnoreCase) || (v.name == "Tokyo Dome" && ev.name.Contains("Wrestle Kingdom", StringComparison.OrdinalIgnoreCase)))) s += 8; // traditional home
             if (v.owner == c.id) s += 3;
+            else if (recent.TryGetValue(v.id, out var n)) s -= n * (ev.kind == "PPV" ? 3 : 1.4);
             if (v.excl == c.id) s += 1.5;
             if (v.owner != c.id && venueRent(v) > Math.Max(c.money, 1) * 0.08) s -= 4; // can't really afford it
             return s;
