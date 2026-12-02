@@ -633,7 +633,7 @@ public static partial class Sim
         {
             double pay = roster(c.id).Sum(w => w.co == c.id && !w.ppa ? w.sal : 0) / 52;
             // staff, offices, marketing: a fixed base plus a share of what the business turns over
-            double overhead = 0.03 + Math.Pow(tierOf(c), 2) * 130 + 0.4 * Math.Max(0, c.weekRev);
+            double overhead = 0.03 + Math.Pow(tierOf(c), 2) * 130 + (0.1 + 0.3 * Math.Min(1, tierOf(c) * 1.5)) * Math.Max(0, c.weekRev); // 10% for a small indie up to 40% for a giant
             c.money -= pay + overhead; c.weekCost += pay + overhead; led(c, "payroll", -pay); led(c, "overhead", -overhead);
             if (c.id == G.player) { G.fin.Add(new FinRow { wk = wk, rev = r1(c.weekRev), cost = r1(c.weekCost), bal = r1(c.money), pay = r1(pay) }); if (G.fin.Count > 104) G.fin.RemoveAt(0); }
             c.weekRev = 0; c.weekCost = 0;
@@ -679,9 +679,9 @@ public static partial class Sim
             if (c.id == G.player) continue;
             int target = (int)Math.Round(Math.Max(c.target, SIZE_ROSTER[sizeIdx(c)]) * (isSplit(c) ? 1.4 : 1));
             int need = target - roster(c.id).Count, n = 0;
-            while (need-- > 0 && n++ < 3 && (c.money > 0 || roster(c.id).Count < 8))
+            while (need-- > 0 && n++ < 3 && (c.money > -20 - tierOf(c) * 2000 || roster(c.id).Count < 8))
             {
-                var fa = G.w.Values.Where(w => w.co == "FA" && (c.ppa ? askPPA(w, c.id) * 30 : askSalary(w, c.id)) < Math.Max(c.money * 0.5, 15) && (c.pop < 45 ? w.home == c.home : true) && (c.id != "NXT" || (w.age <= 32 && w.pop < 66)) && willing(w, c) < 1.6)
+                var fa = G.w.Values.Where(w => w.co == "FA" && (c.ppa ? askPPA(w, c.id) * 30 : askSalary(w, c.id)) < Math.Max(c.money * 0.5, 15 + tierOf(c) * 500) && (c.pop < 45 ? w.home == c.home : true) && (c.id != "NXT" || (w.age <= 32 && w.pop < 66)) && willing(w, c) < 1.6)
                     .Select(w => (w, k: popIn(w, c.home) + overall(w) * 3 + rnd(-10, 10))).OrderByDescending(x => x.k).Select(x => x.w).FirstOrDefault();
                 if (fa == null) break;
                 bool ppa = c.ppa; sign(fa, c.id, ppa ? askPPA(fa, c.id) : askSalary(fa, c.id), rint(52, 156), ppa);
