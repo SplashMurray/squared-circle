@@ -54,6 +54,8 @@ public partial class MainWindow
             V(Muted("SEGMENTS", 11), T(card.Count.ToString(), 15, bold: true)),
             V(Muted("EXPECTED CROWD", 11), T($"{Math.Min(ev.cap, demand(ev, card)):N0} / {ev.cap:N0}", 15, bold: true)),
             V(Muted("BROADCAST", 11), T(LVLS[ev.lvl], 15, bold: true)));
+        var evLogo = Pic(Pics.EventLogo(c, ev.name), 60, 220);
+        if (evLogo != null) top.Children.Insert(0, evLogo.M(0, 0, 14, 0));
         var cardPanel = Panel(ev.name + " — card", Rows(new double[] { 0, 0, -1 }, top.M(12, 10, 12, 10), summary.M(12, 0, 12, 10), Scroll(list)), pad: false);
 
         var add = Scroll(V(TourneyDuePanel(ev, card), AddMatchForm(ev, card), AddTalkForm(ev, card)));
@@ -207,7 +209,8 @@ public partial class MainWindow
         if (res == null) return Cols(new double[] { 300, -1 }, Panel("Your shows", list, pad: false), Panel("Result", Muted("No shows yet.")));
         foreach (var r in (List<TRow>)list.ItemsSource) if (r.Tag == res) list.SelectedItem = r;
 
-        var head = Cols(new double[] { 0, -1, 0 },
+        var resLogo = Pic(Pics.EventLogo(G.cos[res.co], res.name), 70, 200);
+        var head = Cols(new double[] { 0, 0, -1, 0 }, resLogo?.M(0, 0, 16, 0),
             V(T(grade(res.overall), 44, Scale(res.overall), bold: true), Muted("Rating " + f0(res.overall), 12)).M(0, 0, 20, 0),
             V(Head(res.name, 22), Muted($"{G.cos[res.co].name} · {fmtDate(res.day)} · {REGIONS[res.region]}", 12.5),
               Muted($"{res.att:N0} fans ({f0(res.fill * 100)}% full){(res.viewers > 0 ? $" · {res.viewers:0.00}M viewers" : "")}", 12.5)),

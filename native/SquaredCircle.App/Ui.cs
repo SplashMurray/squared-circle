@@ -8,7 +8,7 @@ using System.Windows.Media;
 
 namespace SquaredCircle.App;
 
-public record Col<T>(string Head, double Width, Func<T, string> Text, Func<T, IComparable> Sort = null, Func<T, Brush> Color = null, bool Right = false, bool Bold = false);
+public record Col<T>(string Head, double Width, Func<T, string> Text, Func<T, IComparable> Sort = null, Func<T, Brush> Color = null, bool Right = false, bool Bold = false, Func<T, ImageSource> Img = null);
 
 public class TRow
 {
@@ -139,6 +139,24 @@ public static class Ui
         };
     }
 
+    /// <summary>Round photo from the picture pack, or initials.</summary>
+    public static FrameworkElement Face(Wrestler w, double size = 40)
+    {
+        var img = Pics.Face(w, (int)Math.Max(48, size * 1.5));
+        if (img != null) return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size / 2), Background = new ImageBrush(img) { Stretch = Stretch.UniformToFill }, BorderBrush = B("Line"), BorderThickness = new Thickness(1) };
+        string ini = w == null ? "?" : string.Concat(w.name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(x => x[0]));
+        return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(size / 2), Background = Hex("#2E333D"), Child = new TextBlock { Text = ini, FontSize = size * 0.36, FontWeight = FontWeights.SemiBold, Foreground = B("Muted"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
+    }
+    /// <summary>Company logo from the picture pack, or a coloured crest.</summary>
+    public static FrameworkElement CoCrest(Company c, double size = 40, double wide = 1.8)
+    {
+        var img = Pics.Logo(c, (int)(size * wide * 2));
+        if (img != null) return new Border { Height = size, Width = size * wide, CornerRadius = new CornerRadius(4), Background = Brushes.White, Padding = new Thickness(2), Child = new Image { Source = img, Stretch = Stretch.Uniform } };
+        return Crest(c?.shortName, c?.color, size);
+    }
+    /// <summary>A picture (belt, event logo, banner) or nothing.</summary>
+    public static FrameworkElement Pic(ImageSource img, double maxH, double maxW = 600) => img == null ? null : new Image { Source = img, MaxHeight = maxH, MaxWidth = maxW, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left };
+
     /// <summary>Sortable, virtualised table. Click a row to open it.</summary>
     public static DataGrid Table<T>(IEnumerable<T> items, Action<T> open, params Col<T>[] cols)
     {
@@ -147,6 +165,16 @@ public static class Ui
         for (int i = 0; i < cols.Length; i++)
         {
             var c = cols[i];
+            if (c.Img != null)
+            {
+                var img = c.Img; var fi = new FrameworkElementFactory(typeof(Image));
+                fi.SetBinding(Image.SourceProperty, new Binding("Tag") { Converter = new FuncConverter(o => img((T)o)) });
+                fi.SetValue(FrameworkElement.WidthProperty, 22.0); fi.SetValue(FrameworkElement.HeightProperty, 22.0);
+                fi.SetValue(Image.StretchProperty, Stretch.UniformToFill);
+                fi.SetValue(RenderOptions.BitmapScalingModeProperty, BitmapScalingMode.HighQuality);
+                dg.Columns.Add(new DataGridTemplateColumn { Header = c.Head, CellTemplate = new DataTemplate { VisualTree = fi }, Width = new DataGridLength(c.Width > 0 ? c.Width : 34), CanUserSort = false, SortMemberPath = "s" + i });
+                continue;
+            }
             var f = new FrameworkElementFactory(typeof(TextBlock));
             f.SetBinding(TextBlock.TextProperty, new Binding($"C[{i}]"));
             f.SetBinding(TextBlock.ForegroundProperty, new Binding($"F[{i}]"));

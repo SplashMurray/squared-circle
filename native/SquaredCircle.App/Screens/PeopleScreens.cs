@@ -77,7 +77,7 @@ public partial class MainWindow
             if (m.wid != null && WAny(m.wid) != null) actions.Children.Add(Btn("View " + wn(m.wid), () => Go("profile", m.wid)));
             if (m.go != null) actions.Children.Add(Btn(m.go switch { "schedule" => "Open schedule", "roster" => "Open roster", "company" => "Company & Board", "fin" => "Finances", "home" => "Home", "staff" => "Locker Room", "history" => "History", "talent" => "Talent Search", _ => "Open" },
                 () => Go(m.go == "fin" ? "finances" : m.go)));
-            body = V(Head(m.subj, 20), Muted($"From {m.from} · {fmtDate(m.day)}", 12.5).M(0, 2, 0, 14), T(m.body, 14, wrap: true), actions.M(0, 18, 0, 0));
+            body = V(H(m.wid != null && WAny(m.wid) is Wrestler mw ? Face(mw, 52).M(0, 0, 12, 0) : null, V(Head(m.subj, 20), Muted($"From {m.from} · {fmtDate(m.day)}", 12.5))).M(0, 0, 0, 14), T(m.body, 14, wrap: true), actions.M(0, 18, 0, 0));
         }
         return Cols(new double[] { -1, -1.2 }, Panel("Messages", list, pad: false), Panel("Message", Scroll(body)));
     }
@@ -111,6 +111,7 @@ public partial class MainWindow
     {
         var cols = new List<Col<Wrestler>>
         {
+            new("", 32, _ => "", Img: w => Pics.Face(w, 44)),
             new("Name", -2, w => w.name + (w.co != G.player && G.player != null && w.alt.Contains(G.player) ? "  (non-exclusive)" : ""), Bold: true),
             new("Push", 52, w => pushOf(w, G.player), w => -Array.IndexOf(PUSHK, pushOf(w, G.player))),
             new("G", 30, w => w.g),
@@ -219,7 +220,7 @@ public partial class MainWindow
         {
             Background = co != null ? Mix(co.color, 0.25) : Hex("#2A2E37"), CornerRadius = new CornerRadius(3), Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 0, 10, 10),
             Child = Cols(new double[] { -1, 0 },
-                V(T(w.name, 26, bold: true), Muted($"{(co != null ? co.name : "Free agent")} · {PUSH[pushOf(w, w.co)].label} · {(ALIGN.TryGetValue(w.align, out var aa) ? aa : "")} · Age {w.age}", 13)),
+                H(Face(w, 96).M(0, 0, 16, 0), V(T(w.name, 26, bold: true), Muted($"{(co != null ? co.name : "Free agent")} · {PUSH[pushOf(w, w.co)].label} · {(ALIGN.TryGetValue(w.align, out var aa) ? aa : "")} · Age {w.age}", 13), co != null ? CoCrest(co, 30).M(0, 10, 0, 0) : null)),
                 H(V(Muted("POPULARITY", 11), T(f0(w.pop), 26, Scale(w.pop), bold: true)).M(0, 0, 24, 0), V(Muted("ABILITY", 11), T(Stars(stars(w)), 22, B("Warn")))))
         };
         var left = V(Panel("Attributes", attrs), Panel("Recent matches", new Border { Height = 300, Child = hist }, pad: false));
@@ -276,6 +277,7 @@ public partial class MainWindow
             var r = region.Sel<string>(); var g = gender.Sel<string>();
             var rows = ws.Where(w => (r == "ALL" || w.home == r) && (g == "ALL" || w.g == g)).ToList();
             host.Child = Table(rows, w => Go("profile", w.id),
+                new Col<Wrestler>("", 32, _ => "", Img: w => Pics.Face(w, 44)),
                 new Col<Wrestler>("Name", -2, w => w.name, Bold: true),
                 new Col<Wrestler>("Company", 90, w => w.co == "FA" ? "—" : G.cos[w.co].shortName),
                 new Col<Wrestler>("G", 30, w => w.g), new Col<Wrestler>("Age", 44, w => w.age.ToString(), w => w.age, Right: true),

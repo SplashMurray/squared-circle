@@ -21,13 +21,14 @@ public partial class MainWindow
         {
             startPick = c.id;
             detail.Child = V(
-                H(Crest(c.shortName, c.color, 56), V(Head(c.name, 20), Muted($"{REGIONS[c.home]} · {c.@base}", 13)).M(12, 4, 0, 0)),
+                H(Pics.Get("l", c.logo, 240) is { } lg ? new Border { Height = 56, Width = 100, Background = Brushes.White, CornerRadius = new CornerRadius(4), Padding = new Thickness(3), Child = new Image { Source = lg } } : Crest(c.shortName, c.color, 56), V(Head(c.name, 20), Muted($"{REGIONS[c.home]} · {c.@base}", 13)).M(12, 4, 0, 0)),
                 V(KV("Size", SIZES[c.size]), KV("Popularity (best region)", f0(c.pop)), KV("Broadcast", LVLS[Math.Min(5, c.dist)]), KV("Bank balance", money(c.money)), KV("Contracts", c.ppa ? "Pay-per-appearance" : "Written (salaried)")).M(0, 14, 0, 0),
                 Muted(c.size >= 5 ? "A global giant. The board expects great shows week after week." : c.size >= 3 ? "An established promotion with room to grow." : "A small company. Every fan counts.", 12.5, true).M(0, 12, 0, 0),
                 Btn("Start as Head Booker", () => { World.NewGame(c.id, name.Text); back.Clear(); Go("home"); }, "Primary").M(0, 18, 0, 0)
             );
         }
         var table = Table(cos, c => ShowDetail(c),
+            new Col<CompanyInfo>("", 40, _ => "", Img: c => Pics.Get("l", c.logo, 64)),
             new Col<CompanyInfo>("Company", -2.4, c => c.name, Bold: true),
             new Col<CompanyInfo>("Short", 80, c => c.shortName),
             new Col<CompanyInfo>("Region", 120, c => REGIONS[c.home]),
@@ -58,7 +59,7 @@ public partial class MainWindow
             V(T("THE SQUARED CIRCLE", 30, bold: true), Muted($"World: {World.Source}. {World.Credit}", 12.5, true).M(0, 4, 0, 14),
               H(Muted("Your name", 13).M(0, 4, 10, 0), name).M(0, 0, 0, 14)),
             Panel("Choose a promotion", table, pad: false));
-        var right = Scroll(V(Panel("Selected", detail), Panel("Or create your own promotion", custom), Panel("Load game", load is DataGrid dg ? new Border { Height = 220, Child = dg } : load, pad: load is not DataGrid)));
+        var right = Scroll(V(Panel("Selected", detail), PackPanel(), Panel("Or create your own promotion", custom), Panel("Load game", load is DataGrid dg ? new Border { Height = 220, Child = dg } : load, pad: load is not DataGrid)));
         var g = Cols(new double[] { -1.7, -1 }, left, right);
         return new Border { Padding = new Thickness(28, 22, 18, 8), Background = B("Bg"), Child = g };
     }
@@ -82,7 +83,7 @@ public partial class MainWindow
         }, "Primary").M(8, 0, 0, 0)));
         var list = Table(saves, s => { if (MessageBox.Show(this, $"Load '{s.name}'? Unsaved progress will be lost.", "Load game", MessageBoxButton.OKCancel) == MessageBoxResult.OK) LoadSave(s.path); },
             new Col<SaveGame.Slot>("Save", -1, s => s.name, Bold: true), new Col<SaveGame.Slot>("Saved", 170, s => s.when.ToString("d MMM yyyy HH:mm"), s => s.when));
-        return Rows(new double[] { 0, -1 }, Panel("Save", save), Panel("Load (click a save)", list, pad: false));
+        return Rows(new double[] { 0, 0, -1 }, Panel("Save", save), PackPanel(), Panel("Load (click a save)", list, pad: false));
     }
 
     // ---------- home ----------

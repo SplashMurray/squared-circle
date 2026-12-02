@@ -7,7 +7,7 @@ using static SquaredCircle.D;
 
 namespace SquaredCircle;
 
-public class CompanyInfo { public string id = "", name = "", shortName = "", home = "", @base = "", color = ""; public double money; public double pop; public int size; public bool ppa; public int dist; }
+public class CompanyInfo { public string id = "", name = "", shortName = "", home = "", @base = "", color = "", logo = ""; public double money; public double pop; public int size; public bool ppa; public int dist; }
 
 public static class World
 {
@@ -63,7 +63,7 @@ public static class World
         foreach (var c0 in Root.GetProperty("cos").EnumerateArray())
         {
             var c = ParseCompany(c0); c.pop = RK.Max(r => c.rp[r]);
-            l.Add(new CompanyInfo { id = c.id, name = c.name, shortName = c.shortName, home = c.home, @base = c.@base, color = c.color, money = c.money, pop = c.pop, ppa = c.ppa, dist = Math.Max(c.dist, c.shows.Count > 0 ? c.shows.Max(s => s.lvl) : 0) });
+            l.Add(new CompanyInfo { logo = c.logo, id = c.id, name = c.name, shortName = c.shortName, home = c.home, @base = c.@base, color = c.color, money = c.money, pop = c.pop, ppa = c.ppa, dist = Math.Max(c.dist, c.shows.Count > 0 ? c.shows.Max(s => s.lvl) : 0) });
         }
         // size needs a game state for sizeIdx; compute it with a throwaway company
         foreach (var ci in l) { var cc = new Company(); foreach (var c0 in Root.GetProperty("cos").EnumerateArray()) if (Str(c0, "id") == ci.id) cc = ParseCompany(c0); ci.size = Sim.sizeIdx(cc); }

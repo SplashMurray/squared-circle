@@ -129,7 +129,7 @@ public partial class MainWindow : Window
         nav.Children.Clear();
         foreach (var (k, l, i) in NAV) nav.Children.Add(NavBtn(k, l, i, k == "inbox" ? G.inbox.Count(m => !m.read) : k == "planner" ? playerPending().Count : 0));
         foot.Children.Clear(); foot.Children.Add(NavBtn("save", "Save / Load", "")); foot.Children.Add(NavBtn("start", "Main menu", ""));
-        crest.Child = Crest(c.shortName, c.color, 40);
+        crest.Child = CoCrest(c, 40);
         dateText.Text = fmtDate(G.day);
         dayText.Text = playerPending().Count > 0 ? "Event today" : NextEventText();
         moneyText.Text = money(c.money); moneyText.Foreground = c.money < 0 ? B("Bad") : B("Good");
@@ -225,8 +225,12 @@ public partial class MainWindow : Window
             App.Log("shot " + name);
         }
         U.Seed(7);
+        // a generated stand-in pack (no real photos in CI) exercises the import and display code
+        World.NewGame("WWE", "Test Booker");
+        var tp = Pics.MakeTestPack(Path.GetTempPath(), G.w.Values.Where(w => w.co == "WWE" || w.co == "AEW"), G.cos.Values, G.titles.Values.Where(t => t.co == "WWE"));
+        App.Log("test pack: " + Pics.ImportFolder(tp, null) + " imported");
         Go("start"); Snap("01-start");
-        World.NewGame("WWE", "Test Booker"); back.Clear();
+        U.Seed(7); World.NewGame("WWE", "Test Booker"); back.Clear();
         Go("home"); Snap("02-home-day0");
         // play three weeks, auto-booking our own shows
         for (int d = 0; d < 45; d++) { foreach (var ev in playerPending()) { var card = buildCard(ev); G.cards[ev.id] = card; runShow(ev, card); G.cards.Remove(ev.id); } advanceDay(); }

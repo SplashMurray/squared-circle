@@ -18,7 +18,9 @@ public partial class MainWindow
         var T0 = (id != null && G.titles.TryGetValue(id, out var x) ? x : null) ?? ts.FirstOrDefault();
         Header("Championships", $"{ts.Count} titles");
         var list = Table(ts, t => Go("titles", t.id, false),
+            new Col<Title>("", 52, _ => "", Img: t => Pics.Belt(t, 80)),
             new Col<Title>("Title", -2, t => t.name, Bold: true),
+            new Col<Title>("", 32, _ => "", Img: t => t.holder.Count > 0 ? Pics.Face(W(t.holder[0]), 44) : null),
             new Col<Title>("Champion", -2, t => t.holder.Count > 0 ? names(t.holder) : "Vacant", Color: t => t.holder.Count > 0 ? B("Text") : B("Muted")),
             new Col<Title>("Div", 50, t => t.div == "F" ? "Women" : "Men"),
             new Col<Title>("Days", 60, t => t.holder.Count > 0 ? (G.day - t.since).ToString() : "—", t => t.holder.Count > 0 ? G.day - t.since : -1, Right: true),
@@ -36,7 +38,7 @@ public partial class MainWindow
             new Col<(string n, int from, int? to, int def, bool hist)>("Lost", 110, r => r.to.HasValue ? fmtDate(r.to.Value, false) : "Current", r => r.to ?? int.MaxValue),
             new Col<(string n, int from, int? to, int def, bool hist)>("Days", 60, r => ((r.to ?? G.day) - r.from).ToString(), r => (r.to ?? G.day) - r.from, Right: true),
             new Col<(string n, int from, int? to, int def, bool hist)>("Defences", 70, r => r.def.ToString(), r => r.def, Right: true));
-        var info = V(Head(T0.name, 20), Muted($"{(T0.tag ? "Tag team" : "Singles")} · {(T0.div == "F" ? "Women's" : "Men's")} division · Tier {T0.tier}", 12.5),
+        var info = V(Pic(Pics.Belt(T0, 400), 110, 360)?.M(0, 0, 0, 8), Head(T0.name, 20), Muted($"{(T0.tag ? "Tag team" : "Singles")} · {(T0.div == "F" ? "Women's" : "Men's")} division · Tier {T0.tier}", 12.5),
             KV("Champion", T0.holder.Count > 0 ? names(T0.holder) : "Vacant").M(0, 10, 0, 0), KV("Prestige", f0(T0.prestige), Scale(T0.prestige)),
             KV("#1 contender", T0.contender != null ? wn(T0.contender) : "—"),
             T0.holder.Count > 0 ? Btn("Vacate title", () => { if (MessageBox.Show(this, $"Vacate the {T0.name}?", "Vacate", MessageBoxButton.OKCancel) == MessageBoxResult.OK) { vacate(T0); Refresh(); } }).M(0, 10, 0, 0) : null);
@@ -81,7 +83,7 @@ public partial class MainWindow
         {
             var ws = G.w.Values.OrderByDescending(w => w.pop).Take(500).ToList();
             return Panel("Most popular wrestlers", Table(ws, w => Go("profile", w.id),
-                new Col<Wrestler>("Name", -2, w => w.name, Bold: true), new Col<Wrestler>("Company", 100, w => w.co == "FA" ? "Free agent" : G.cos[w.co].shortName),
+                new Col<Wrestler>("", 32, _ => "", Img: w => Pics.Face(w, 44)), new Col<Wrestler>("Name", -2, w => w.name, Bold: true), new Col<Wrestler>("Company", 100, w => w.co == "FA" ? "Free agent" : G.cos[w.co].shortName),
                 new Col<Wrestler>("G", 30, w => w.g), new Col<Wrestler>("Age", 44, w => w.age.ToString(), w => w.age, Right: true),
                 new Col<Wrestler>("From", 110, w => REGIONS[w.home]),
                 new Col<Wrestler>("Pop", 50, w => f0(w.pop), w => w.pop, w => Scale(w.pop), true, true),
@@ -101,7 +103,7 @@ public partial class MainWindow
         }
         var cos = G.cos.Values.OrderByDescending(power).ToList();
         return Panel("Promotions (click for details)", Table(cos, c => Go("co", c.id),
-            new Col<Company>("", 10, c => "■", Color: c => Hex(c.color)),
+            new Col<Company>("", 10, c => "■", Color: c => Hex(c.color)), new Col<Company>("", 40, _ => "", Img: c => Pics.Logo(c, 64)),
             new Col<Company>("Promotion", -2, c => c.name, Bold: true), new Col<Company>("Short", 80, c => c.shortName),
             new Col<Company>("Home", 110, c => REGIONS[c.home]), new Col<Company>("Size", 100, c => sizeOf(c), c => sizeIdx(c)),
             new Col<Company>("Power", 60, c => f1(power(c)), c => power(c), c => Scale(power(c)), true, true),
@@ -128,11 +130,12 @@ public partial class MainWindow
         var ros = WrestlerTable(roster(c.id).OrderByDescending(w => w.pop).ToList(), c.home);
         var results = G.results.Values.Where(r => r.co == c.id).OrderByDescending(r => r.day).ToList();
         var recent = V(results.Take(6).Select(r => (UIElement)LinkBtn(Cols(new double[] { -1, 40 }, V(T(r.name, 13, bold: true), Muted(fmtDate(r.day), 11.5)), T(grade(r.overall), 15, Scale(r.overall), bold: true)), () => Go("results", r.id)).M(0, 3, 0, 3)).ToArray());
-        var band = new Border
+        FrameworkElement band = new Border
         {
             Background = Mix(c.color, 0.3), Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 0, 10, 10), CornerRadius = new CornerRadius(3),
-            Child = H(Crest(c.shortName, c.color, 54), V(T(c.name, 24, bold: true), Muted($"{sizeOf(c)} · based in {c.@base}", 13)).M(14, 2, 0, 0))
+            Child = H(CoCrest(c, 54), V(T(c.name, 24, bold: true), Muted($"{sizeOf(c)} · based in {c.@base}", 13)).M(14, 2, 0, 0))
         };
+        if (Pics.Banner(c) is { } bn) band = new Border { Margin = new Thickness(0, 0, 10, 10), CornerRadius = new CornerRadius(3), ClipToBounds = true, MaxHeight = 140, Child = new Image { Source = bn, Stretch = Stretch.UniformToFill, VerticalAlignment = VerticalAlignment.Center } };
         var side = Scroll(V(Panel("Overview", info), Panel("Popularity", pop), Panel("Shows", shows), Panel("Champions", champs), Panel("Recent shows", recent.Children.Count > 0 ? recent : Muted("None yet."))));
         return Rows(new double[] { 0, -1 }, band, Cols(new double[] { -2, -1 }, Panel("Roster", ros, pad: false), side));
     }
