@@ -84,6 +84,7 @@ public static partial class Sim
         {
             double fit = -Math.Abs(Math.Log(v.cap / target)) * 3;
             if (v.cap > target * 1.6) fit -= 2; // empty seats hurt the atmosphere
+            if (ev.kind != "PPV" && v.cap > 25000) fit -= 3; // stadiums are for the biggest nights
             double s = fit + v.imp / (ev.kind == "PPV" ? 35 : 120);
             if (!v.generic && (ev.name.Contains(v.name, StringComparison.OrdinalIgnoreCase) || (v.name == "Tokyo Dome" && ev.name.Contains("Wrestle Kingdom", StringComparison.OrdinalIgnoreCase)))) s += 8; // traditional home
             if (v.owner == c.id) s += 3;
