@@ -43,7 +43,7 @@ public partial class MainWindow
             Muted("Importing copies only the pictures the current database uses. Your pack stays where it is.", 11.5, true).M(0, 2, 0, 0)));
     }
 
-    UIElement DatabaseRow()
+    FrameworkElement DatabaseRow()
     {
         var dbs = World.Databases();
         var cur = dbs.FirstOrDefault(d => d.file == World.File) ?? dbs[0];

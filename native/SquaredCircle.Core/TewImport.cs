@@ -464,7 +464,7 @@ public static class TewImport
             ["legends"] = new JsonArray(legends.OrderByDescending(l => l.pk).Take(450).Select(l => (JsonNode)l.o).ToArray()), ["schools"] = schools
         };
         string summary = $"{title}: {cos.Count} promotions, {wout.Count} wrestlers, {titles.Count} titles, {tourneys.Count} tournaments, {teams.Count} tag teams, {stables.Count} stables";
-        return (world.ToJsonString(new JsonSerializerOptions { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }), summary);
+        return (world.ToJsonString(new JsonSerializerOptions(JsonSerializerOptions.Default) { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }), summary);
     }
 
     /// <summary>Imports a database (.mdb, a .zip holding one, or a world .json) into the worlds folder. Returns the saved file and a summary.</summary>
