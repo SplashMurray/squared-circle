@@ -40,6 +40,26 @@ public static partial class Sim
     static string Fill(string t, string a, string b) => t.Replace("{a}", a).Replace("{b}", b);
     static string StyleOf(Wrestler w) => w != null && SPOTS.ContainsKey(w.style) ? w.style : "A";
 
+    // ---------- dirt-sheet star ratings (a view of the 0–100 rating in quarter stars) ----------
+    public static double starsOf(double r) => Math.Round(clamp(r, 0, 100) / 20 * 4) / 4;
+    public static string starStr(double s)
+    {
+        if (s < 0) return "";
+        if (s < 0.25) return "DUD";
+        int f = (int)Math.Floor(s); double fr = s - f;
+        return new string('★', f) + (fr >= 0.74 ? "¾" : fr >= 0.49 ? "½" : fr >= 0.24 ? "¼" : "");
+    }
+    static bool bigDome(Ev ev) => ev.region == "JP" && (ev.cap >= 40000 || ev.name.Contains("Tokyo Dome", StringComparison.OrdinalIgnoreCase) || ev.name.Contains("Wrestle Kingdom", StringComparison.OrdinalIgnoreCase));
+    static void rateStars(Segment s, Ev ev, SegOut o)
+    {
+        if (s.type != "match") return;
+        o.starsBase = o.stars = starsOf(o.r);
+        if (o.starsBase >= 5 && bigDome(ev)) { o.stars = 6; o.starNote = "Tokyo Dome: +1 ★"; }
+        else if (o.starsBase == 4.75 && !bigDome(ev) && rand() < 0.35) { o.starsBase = 5; o.starNote = "No Tokyo Dome: −¼ ★"; }
+    }
+    /// <summary>"★★★★¾", or with a note: "★★★★★ + Tokyo Dome: +1 ★ = ★★★★★★".</summary>
+    public static string starLine(SegOut o) => o.stars < 0 ? "" : o.starNote == null ? starStr(o.stars) : $"{starStr(o.starsBase)} {(o.starNote.StartsWith("No") ? "−" : "+")} {o.starNote} = {starStr(o.stars)}";
+
     public static string crowdWord(double r) => r >= 85 ? "Electric" : r >= 72 ? "Hot" : r >= 58 ? "Warm" : r >= 45 ? "Mild" : r >= 32 ? "Quiet" : "Dead";
 
     /// <summary>Adds the key moments of a segment (o.pbp) and the crowd reaction (o.crowd). Runs after the segment has been applied.</summary>
@@ -149,8 +169,10 @@ public static partial class Sim
         var best = res.segs.OrderByDescending(x => x.r).FirstOrDefault(); var worst = res.segs.OrderBy(x => x.r).FirstOrDefault();
         string sheetName = pick(new[] { "The Observer", "PWInsider", "Fightful Select", "The Torch", "Cageside", "Voices of Wrestling" });
         S.Add($"{sheetName}: “{res.verdict}.” {evLabel(c, res.name)} scored {f0(ov)} ({grade(ov)}).");
-        if (best != null) S.Add($"Best of the night: {best.desc} ({f0(best.r)}){(best.r >= 88 ? " — a match of the year contender" : "")}.");
-        if (worst != null && res.segs.Count >= 3 && worst.r < ov - 15) S.Add($"Low point: {worst.desc} ({f0(worst.r)}).");
+        if (best != null) S.Add($"Best of the night: {best.desc} ({(best.stars >= 0 ? starStr(best.stars) : f0(best.r))}){(best.r >= 88 ? " — a match of the year contender" : "")}.");
+        if (worst != null && res.segs.Count >= 3 && worst.r < ov - 15) S.Add($"Low point: {worst.desc} ({(worst.stars >= 0 ? starStr(worst.stars) : f0(worst.r))}).");
+        var rated = res.segs.Where(x => x.stars >= 0).ToList();
+        if (rated.Count > 0) S.Add("Star ratings — " + string.Join(" · ", rated.Select(x => $"{x.desc}: {starLine(x)}")));
         var main = res.segs.LastOrDefault();
         if (main != null && main.r < ov - 8) S.Add("The main event didn't live up to its spot on the card.");
         else if (main != null && main.r >= 80) S.Add("The main event delivered.");

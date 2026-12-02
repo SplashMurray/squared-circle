@@ -146,7 +146,7 @@ public partial class MainWindow
                 new Col<Wrestler>("Hall of Fame", 100, w => isHof(w.name) ? "Yes" : "", Color: _ => B("Warn"))), pad: false);
         if (tab == "moty")
             return Panel("Best matches", Table(G.moty.ToList(), null,
-                new Col<Moty>("Year", 60, m => m.y.ToString(), m => m.y), new Col<Moty>("Rating", 60, m => f0(m.r), m => m.r, m => Scale(m.r), true, true),
+                new Col<Moty>("Year", 60, m => m.y.ToString(), m => m.y), new Col<Moty>("Stars", 90, m => starStr(starsOf(m.r)), m => m.r, _ => B("Warn")), new Col<Moty>("Rating", 60, m => f0(m.r), m => m.r, m => Scale(m.r), true, true),
                 new Col<Moty>("Match", -2, m => string.Join(" vs ", m.ids.Select(names)), Bold: true), new Col<Moty>("Event", -1, m => m.ev),
                 new Col<Moty>("Company", 90, m => G.cos.TryGetValue(m.co, out var c) ? c.shortName : "")), pad: false);
         if (tab == "dirt")

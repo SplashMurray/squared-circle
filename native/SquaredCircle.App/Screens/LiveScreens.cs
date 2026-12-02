@@ -68,11 +68,11 @@ public partial class MainWindow
             {
                 Background = next ? Mix(c.color, 0.25) : i % 2 == 0 ? B("Row") : B("RowAlt"), Padding = new Thickness(10, 7, 10, 7),
                 BorderBrush = next ? Hex(c.color) : Brushes.Transparent, BorderThickness = new Thickness(3, 0, 0, 0),
-                Child = Cols(new double[] { 26, -1, 60, 44 },
+                Child = Cols(new double[] { 26, -1, 60, 64 },
                     T((i + 1).ToString(), 12.5, B("Muted")),
                     T(done ? o.desc : describe(s), 13, done ? B("Text") : B("Muted"), bold: next),
                     done ? T(o.crowd, 12, Scale(o.r)) : Muted(s.time + " min", 12),
-                    done ? T(f0(o.r), 14, Scale(o.r), bold: true) : null)
+                    done ? T(o.stars >= 0 ? starStr(o.stars) : f0(o.r), o.stars >= 0 ? 12 : 14, o.stars >= 0 ? B("Warn") : Scale(o.r), bold: o.stars < 0) : null)
             });
         }
         // commentary feed (latest first)
@@ -85,8 +85,8 @@ public partial class MainWindow
             feed.Children.Add(new Border
             {
                 Background = i == live.res.segs.Count - 1 ? B("PanelHead") : B("Row"), Padding = new Thickness(14, 10, 14, 12), Margin = new Thickness(0, 0, 0, 8), CornerRadius = new CornerRadius(3),
-                Child = V(Cols(new double[] { 0, -1, 0 }, faces.M(0, 0, 10, 0), V(T(o.desc, 14.5, bold: true), Muted($"Segment {i + 1} · crowd: {o.crowd}", 12)), V(T(grade(o.r), 20, Scale(o.r), bold: true), Muted(f0(o.r), 11.5))),
-                    lines.M(0, 8, 0, 4), T(o.text, 13, B("Muted"), wrap: true))
+                Child = V(Cols(new double[] { 0, -1, 0 }, faces.M(0, 0, 10, 0), V(T(o.desc, 14.5, bold: true), Muted($"Segment {i + 1} · crowd: {o.crowd}", 12)), V(T(grade(o.r), 20, Scale(o.r), bold: true), o.stars >= 0 ? T(starStr(o.stars), 13, B("Warn")) : Muted(f0(o.r), 11.5))),
+                    lines.M(0, 8, 0, 4), T(o.text, 13, B("Muted"), wrap: true), o.stars >= 0 ? T(starLine(o), 13.5, B("Warn"), bold: true).M(0, 6, 0, 0) : null)
             });
         }
         if (live.res.segs.Count == 0) feed.Children.Add(Muted($"The lights go down at {evLabel(c, ev.name)}. Press Next segment to start the show.", 13.5, true).M(4));
@@ -129,6 +129,7 @@ public partial class MainWindow
         {
             var s = res.segs[i];
             var detail = V(s.pbp.Select(l => (UIElement)T("• " + l, 12.5, B("Muted"), wrap: true).M(0, 1, 0, 1)).ToArray());
+            if (s.stars >= 0) detail.Children.Insert(0, T("Rating: " + starLine(s), 13, B("Warn"), bold: true).M(0, 0, 0, 4));
             detail.Visibility = Visibility.Collapsed;
             var toggle = s.pbp.Count > 0 ? Btn("Commentary", () => detail.Visibility = detail.Visibility == Visibility.Visible ? Visibility.Collapsed : Visibility.Visible) : null;
             if (toggle != null) { toggle.FontSize = 11.5; toggle.Padding = new Thickness(8, 2, 8, 3); toggle.VerticalAlignment = VerticalAlignment.Top; }
@@ -139,7 +140,7 @@ public partial class MainWindow
                     V(T(s.desc, 13.5, bold: true), T(s.text, 13, B("Muted"), wrap: true)),
                     toggle?.M(8, 0, 8, 0),
                     T(s.crowd, 12, Scale(s.r)).M(4, 0, 0, 0),
-                    Bar(s.r, 100, Scale(s.r), 7).M(10, 0, 10, 0),
+                    s.stars >= 0 ? T(starStr(s.stars), 15, B("Warn")).M(10, 0, 10, 0) : Bar(s.r, 100, Scale(s.r), 7).M(10, 0, 10, 0),
                     T(f0(s.r), 15, Scale(s.r), bold: true)), detail.M(0, 6, 0, 0))
             });
         }

@@ -340,6 +340,7 @@ public static partial class Sim
         applySegment(s, r, ev, o, idx == L.segs.Count - 1);
         var injured = ids.Where(i => W(i)?.inj > 0 && !injBefore.Contains(i)).ToList();
         commentate(s, r, ev, o, holders, injured, idx, L.segs.Count, L.fill);
+        rateStars(s, ev, o);
         L.res.segs.Add(o);
         return o;
     }
