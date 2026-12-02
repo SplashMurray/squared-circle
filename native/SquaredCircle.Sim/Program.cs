@@ -5,6 +5,28 @@ using SquaredCircle;
 using static SquaredCircle.Sim;
 using static SquaredCircle.U;
 
+if (args.Length > 1 && args[0] == "import")
+{
+    // convert a TEW database with the C# importer and compare it with the built-in world
+    var sw0 = Stopwatch.StartNew();
+    var (json, summary) = TewImport.Convert(TewImport.ReadDatabase(args[1]));
+    Console.WriteLine($"Imported in {sw0.ElapsedMilliseconds} ms: {summary}");
+    var tmp = Path.Combine(Path.GetTempPath(), "imported-world.json"); File.WriteAllText(tmp, json);
+    using (var a = System.Text.Json.JsonDocument.Parse(json))
+    {
+        var b = World.Root;
+        foreach (var k in new[] { "cos", "w", "titles", "teams", "stables", "tourneys", "rels", "staff", "eoy", "hall", "legends", "schools" })
+            Console.WriteLine($"  {k,-9} imported {a.RootElement.GetProperty(k).GetArrayLength(),5}   built-in {b.GetProperty(k).GetArrayLength(),5}");
+        var w0 = a.RootElement.GetProperty("w")[0]; var w1 = b.GetProperty("w")[0];
+        Console.WriteLine($"  first wrestler: {w0.GetProperty("n")} / {w1.GetProperty("n")}; {w0.GetProperty("a")} / {w1.GetProperty("a")}");
+        var c0 = a.RootElement.GetProperty("cos")[0]; var c1 = b.GetProperty("cos")[0];
+        Console.WriteLine($"  first company: {c0.GetProperty("id")} {c0.GetProperty("rp")} / {c1.GetProperty("id")} {c1.GetProperty("rp")}");
+    }
+    World.Use(tmp); U.Seed(1); World.NewGame("WWE", "Sim");
+    for (int d = 0; d < 182; d++) { foreach (var ev in playerPending()) { var card = buildCard(ev); if (card.Count >= 2) runShow(ev, card); } advanceDay(); }
+    Console.WriteLine($"Half a year on the imported world: {fmtDate(G.day)}, WWE avg rating {f1(avg(G.cos["WWE"].ratings))}, {G.w.Count} wrestlers");
+    return;
+}
 int years = args.Length > 0 ? int.Parse(args[0]) : 2;
 string player = args.Length > 1 ? args[1] : "WWE";
 U.Seed(args.Length > 2 ? int.Parse(args[2]) : 1);

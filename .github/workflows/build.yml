@@ -26,6 +26,9 @@ jobs:
       - name: Headless simulation (2 years)
         run: |
           if dotnet run --project native/SquaredCircle.Sim -c Release -- 2 WWE 1 > ci-out/sim.txt 2>&1; then echo "sim ok" >> ci-out/status.txt; else echo "sim FAILED" >> ci-out/status.txt; fi
+      - name: Import the RWC database with the C# converter
+        run: |
+          if dotnet run --project native/SquaredCircle.Sim -c Release -- import data/RWC-August-2026.zip > ci-out/import.txt 2>&1; then echo "import ok" >> ci-out/status.txt; else echo "import FAILED" >> ci-out/status.txt; fi
       - name: Publish single-file exe
         run: |
           if dotnet publish native/SquaredCircle.App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish > ci-out/app-build.txt 2>&1; then echo "app ok" >> ci-out/status.txt; else echo "app FAILED" >> ci-out/status.txt; fi

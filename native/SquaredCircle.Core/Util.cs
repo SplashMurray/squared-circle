@@ -31,7 +31,9 @@ public static class U
         return () => { s = unchecked(s * 1664525 + 1013904223); return s / 4294967296.0; };
     }
 
-    public static readonly DateTime START_DATE = new DateTime(2026, 12, 7, 0, 0, 0, DateTimeKind.Utc); // Monday 7 Dec 2026
+    public static readonly DateTime DEFAULT_START = new DateTime(2026, 12, 7, 0, 0, 0, DateTimeKind.Utc); // Monday 7 Dec 2026
+    public static DateTime START_DATE = DEFAULT_START; // day 0 of the game (always a Monday); imported databases can start elsewhere
+    public static void SetStart(string iso) { START_DATE = DateTime.TryParse(iso, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out var d) && d.DayOfWeek == DayOfWeek.Monday ? DateTime.SpecifyKind(d.Date, DateTimeKind.Utc) : DEFAULT_START; }
     public static DateTime dateOf(int d) => START_DATE.AddDays(d);
     public static int dow(int d) => (1 + d) % 7; // 0 = Sunday
     public static readonly string[] DOWS = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };

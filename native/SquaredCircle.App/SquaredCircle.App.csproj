@@ -16,4 +16,7 @@
   <ItemGroup>
     <ProjectReference Include="../SquaredCircle.Core/SquaredCircle.Core.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="DefaultPics.zip" LogicalName="pics.zip" />
+  </ItemGroup>
 </Project>

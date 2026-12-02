@@ -177,6 +177,8 @@ public class GameState
     public List<Dirt> dirt = new();
     public int awStart; public bool deaths = true;
     public string worldName = "";
+    public string worldFile; // null = the built-in database
+    public string start; // day 0 as yyyy-MM-dd
 }
 
 /// <summary>A tournament definition (annual or one-off).</summary>

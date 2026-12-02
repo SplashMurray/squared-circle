@@ -19,7 +19,11 @@ The older web-based versions (Electron for Windows, Capacitor for Android) are s
 - Grow the business: per-wrestler merchandise, negotiated TV deals (fee, length, quality clauses), sponsors with conditions, multi-city tours of real venues, and Raw/SmackDown-style brand splits.
 - Live in a world that keeps moving: wrestlers retire (with farewell runs and career-ending injuries), legends come back, a new class graduates from wrestling schools every June, and the world's history is kept — end-of-year awards, an annual Hall of Fame class, full title lineages back to the 1960s, records, and a dirt sheet with weekly ratings and rumours.
 
-Still being moved across to the native app: picture packs. Everything else above is in.
+The app comes with the Real World Chronicles database (August 2026) and the SAMPP picture pack (May 2026) built in. You can also import your own:
+- **Databases**: on the start screen choose **Import TEW database…** and pick a TEW IX `TEW9.mdb`, a .zip containing one, or a Squared Circle world `.json`. Imported databases appear in the Database list.
+- **Picture packs**: in the Picture pack panel (start screen or Save / Load) choose a pack folder or .zip. Only the pictures the current database uses are copied, and they take priority over the built-in ones.
+
+To rebuild the built-in pictures from a newer SAMPP release: `python3 scripts/build_pack.py path/to/SAMPP.zip native/SquaredCircle.App/DefaultPics.zip`.
 
 ## Getting the app (no tools needed on your PC)
 Every push to `main` builds the app on GitHub:

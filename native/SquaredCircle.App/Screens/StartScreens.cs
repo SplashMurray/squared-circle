@@ -36,7 +36,7 @@ public partial class MainWindow
             new Col<CompanyInfo>("Pop", 60, c => f0(c.pop), c => c.pop, c => Scale(c.pop), true),
             new Col<CompanyInfo>("TV", 150, c => LVLS[Math.Min(5, c.dist)], c => c.dist),
             new Col<CompanyInfo>("Bank", 90, c => money(c.money), c => c.money, Right: true));
-        ShowDetail(cos.FirstOrDefault(c => c.id == startPick) ?? cos[0]);
+        ShowDetail(cos.FirstOrDefault(c => c.id == startPick) ?? cos.FirstOrDefault(c => c.id == "WWE") ?? cos[0]);
 
         // custom company
         var cn = new TextBox { Text = "Thunder Pro Wrestling", Width = 240 }; var cs = new TextBox { Text = "TPW", Width = 80 };
@@ -57,6 +57,7 @@ public partial class MainWindow
 
         var left = Rows(new double[] { 0, -1 },
             V(T("THE SQUARED CIRCLE", 30, bold: true), Muted($"World: {World.Source}. {World.Credit}", 12.5, true).M(0, 4, 0, 14),
+              DatabaseRow().M(0, 0, 0, 10),
               H(Muted("Your name", 13).M(0, 4, 10, 0), name).M(0, 0, 0, 14)),
             Panel("Choose a promotion", table, pad: false));
         var right = Scroll(V(Panel("Selected", detail), PackPanel(), Panel("Or create your own promotion", custom), Panel("Load game", load is DataGrid dg ? new Border { Height = 220, Child = dg } : load, pad: load is not DataGrid)));

@@ -1,5 +1,6 @@
-// Picture packs (e.g. SAMPP). The pack stays on the player's PC: we copy only the images this world uses
-// into %APPDATA%\SquaredCircle\pics and load them from there. Nothing from a pack is shipped with the game.
+// Pictures. The game ships with a built-in pack (trimmed from SAMPP, embedded as pics.zip) for the default world.
+// Players can import their own TEW picture pack too: only the images the current world uses are copied into
+// %APPDATA%\SquaredCircle\pics, and those take priority over the built-in ones.
 using System.Globalization;
 using System.IO.Compression;
 using System.Text.Json;
@@ -18,6 +19,19 @@ public static class Pics
     public static string Dir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SquaredCircle", "pics");
     static Dictionary<string, string> index; // "p:name.gif" → file path
     static readonly Dictionary<string, ImageSource> cache = new();
+    static ZipArchive bundled; static Dictionary<string, ZipArchiveEntry> bidx;
+    static void LoadBundled()
+    {
+        if (bidx != null) return; bidx = new();
+        try
+        {
+            var s = typeof(Pics).Assembly.GetManifestResourceStream("pics.zip"); if (s == null) return;
+            bundled = new ZipArchive(s, ZipArchiveMode.Read);
+            foreach (var e in bundled.Entries) { var parts = e.FullName.Split('/'); if (parts.Length == 2 && parts[1] != "") bidx[parts[0] + ":" + parts[1].ToLowerInvariant()] = e; }
+        }
+        catch (Exception ex) { App.Log("built-in pictures: " + ex.Message); }
+    }
+    public static int BundledCount { get { LoadBundled(); return bidx.Count; } }
 
     public static void Reload()
     {
@@ -30,21 +44,25 @@ public static class Pics
         }
     }
     public static int Count { get { if (index == null) Reload(); return index.Count; } }
-    public static bool Has(string kind, string name) { if (index == null) Reload(); return !string.IsNullOrEmpty(name) && index.ContainsKey(kind + ":" + name.ToLowerInvariant()); }
+    public static bool Has(string kind, string name) { if (index == null) Reload(); LoadBundled(); if (string.IsNullOrEmpty(name)) return false; var k = kind + ":" + name.ToLowerInvariant(); return index.ContainsKey(k) || bidx.ContainsKey(k); }
 
     public static ImageSource Get(string kind, string name, int decodeWidth = 0)
     {
         if (string.IsNullOrEmpty(name)) return null;
         if (index == null) Reload();
         string key = kind + ":" + name.ToLowerInvariant();
-        if (!index.TryGetValue(key, out var path)) return null;
+        LoadBundled();
+        bool user = index.TryGetValue(key, out var path);
+        if (!user && !bidx.ContainsKey(key)) return null;
         string ck = key + "@" + decodeWidth;
         if (cache.TryGetValue(ck, out var img)) return img;
         try
         {
             var b = new BitmapImage();
             b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.CreateOptions = BitmapCreateOptions.IgnoreColorProfile;
-            b.UriSource = new Uri(path); if (decodeWidth > 0) b.DecodePixelWidth = decodeWidth;
+            if (user) b.UriSource = new Uri(path);
+            else { var ms = new MemoryStream(); using (var es = bidx[key].Open()) es.CopyTo(ms); ms.Position = 0; b.StreamSource = ms; }
+            if (decodeWidth > 0) b.DecodePixelWidth = decodeWidth;
             b.EndInit(); b.Freeze(); img = b;
         }
         catch { img = null; }

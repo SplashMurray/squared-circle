@@ -225,10 +225,7 @@ public partial class MainWindow : Window
             App.Log("shot " + name);
         }
         U.Seed(7);
-        // a generated stand-in pack (no real photos in CI) exercises the import and display code
-        World.NewGame("WWE", "Test Booker");
-        var tp = Pics.MakeTestPack(Path.GetTempPath(), G.w.Values.Where(w => w.co == "WWE" || w.co == "AEW"), G.cos.Values, G.titles.Values.Where(t => t.co == "WWE"));
-        App.Log("test pack: " + Pics.ImportFolder(tp, null) + " imported");
+        App.Log("built-in pictures: " + Pics.BundledCount);
         Go("start"); Snap("01-start");
         U.Seed(7); World.NewGame("WWE", "Test Booker"); back.Clear();
         Go("home"); Snap("02-home-day0");

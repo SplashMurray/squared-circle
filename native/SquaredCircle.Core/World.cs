@@ -12,12 +12,35 @@ public class CompanyInfo { public string id = "", name = "", shortName = "", hom
 public static class World
 {
     static JsonDocument doc;
+    /// <summary>The database in use: null = built in (RWC), otherwise a world .json imported by the player.</summary>
+    public static string File { get; private set; }
     public static JsonElement Root { get { Load(); return doc.RootElement; } }
     public static void Load()
     {
         if (doc != null) return;
+        if (File != null && System.IO.File.Exists(File)) { using var f = System.IO.File.OpenRead(File); doc = JsonDocument.Parse(f); return; }
+        File = null;
         using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("world.json") ?? throw new InvalidOperationException("world.json is missing from the build");
         doc = JsonDocument.Parse(s);
+    }
+    /// <summary>Switch database (null = built in).</summary>
+    public static void Use(string file) { if (file == File && doc != null) return; doc?.Dispose(); doc = null; File = file; Load(); }
+    public static string WorldsDir { get { var d = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SquaredCircle", "worlds"); Directory.CreateDirectory(d); return d; } }
+    public record DbInfo(string file, string name, int cos, int wrestlers);
+    /// <summary>The built-in database plus any the player has imported.</summary>
+    public static List<DbInfo> Databases()
+    {
+        var l = new List<DbInfo> { new(null, "Real World Chronicles, August 2026 (built in)", 0, 0) };
+        foreach (var f in Directory.GetFiles(WorldsDir, "*.json").OrderBy(x => x))
+        {
+            try
+            {
+                using var s = System.IO.File.OpenRead(f); using var d = JsonDocument.Parse(s);
+                l.Add(new(f, d.RootElement.TryGetProperty("source", out var v) ? v.GetString() : Path.GetFileNameWithoutExtension(f), d.RootElement.GetProperty("cos").GetArrayLength(), d.RootElement.GetProperty("w").GetArrayLength()));
+            }
+            catch { }
+        }
+        return l;
     }
     public static string Source => Root.TryGetProperty("source", out var v) ? v.GetString() : "";
     public static string Credit => Root.TryGetProperty("credit", out var v) ? v.GetString() : "";
@@ -83,7 +106,8 @@ public static class World
 
     public static GameState NewGame(string player, string booker, CustomCo custom = null)
     {
-        var G = Sim.G = new GameState { world = Source, worldName = Source, player = player, booker = string.IsNullOrWhiteSpace(booker) ? "You" : booker };
+        U.SetStart(Str(Root, "start"));
+        var G = Sim.G = new GameState { world = Source, worldName = Source, worldFile = File, start = U.START_DATE.ToString("yyyy-MM-dd"), player = player, booker = string.IsNullOrWhiteSpace(booker) ? "You" : booker };
         Sim.touch();
         foreach (var c0 in Root.GetProperty("cos").EnumerateArray()) Sim.setupCompany(ParseCompany(c0));
         var ids = new List<string>();
@@ -212,6 +236,8 @@ public static class SaveGame
     {
         using var f = File.OpenRead(path); using var z = new GZipStream(f, CompressionMode.Decompress);
         var g = JsonSerializer.Deserialize<GameState>(z, Opt);
+        World.Use(g.worldFile != null && File.Exists(g.worldFile) ? g.worldFile : null);
+        U.SetStart(g.start);
         World.LoadReference();
         Sim.G = g; Sim.touch(); return g;
     }
