@@ -130,7 +130,7 @@ public static partial class Sim
         foreach (var k in G.vbook.Keys.ToList()) { var p = k.Split('-'); if (p.Length >= 2 && int.TryParse(p[1], out var d) && d < G.day - 1) G.vbook.Remove(k); }
         foreach (var v in G.venues.Values)
         {
-            if (v.owner != null && G.cos.TryGetValue(v.owner, out var oc) && !underConstruction(v, G.day)) { double u = venueUpkeep(v); oc.money -= u; oc.weekCost += u; }
+            if (v.owner != null && G.cos.TryGetValue(v.owner, out var oc) && !underConstruction(v, G.day)) { double u = venueUpkeep(v); oc.money -= u; oc.weekCost += u; led(oc, "venue upkeep", -u); }
             if (v.ready > G.day - 7 && v.ready <= G.day && v.owner != null && G.cos.TryGetValue(v.owner, out var bc))
             {
                 news($"{bc.shortName} has opened its new venue, {v.name} ({v.cap:N0} seats).", bc.id);
@@ -139,7 +139,7 @@ public static partial class Sim
             if (v.excl != null)
             {
                 if (v.exclUntil <= G.day) { if (v.excl == G.player) mail("Venue manager", $"Exclusive deal with {v.name} has ended", $"Your exclusive contract with {v.name} has expired. Other promotions can book it again — you can bid for a new deal from the Venues screen.", go: "venues"); v.excl = null; v.exclFee = 0; }
-                else if (G.cos.TryGetValue(v.excl, out var ec)) { double f = v.exclFee / 52; ec.money -= f; ec.weekCost += f; }
+                else if (G.cos.TryGetValue(v.excl, out var ec)) { double f = v.exclFee / 52; ec.money -= f; ec.weekCost += f; led(ec, "exclusive deals", -f); }
             }
         }
         if (wk % 52 == 10) aiExclusives(0.3);

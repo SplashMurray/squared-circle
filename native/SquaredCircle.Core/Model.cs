@@ -25,6 +25,7 @@ public class Company
     // backstage & business (filled in as later systems are ported)
     public int trainer, creative, merch = 2; public double agentB, merchWk;
     public Dojo dojo; public string leader; public TvDeal deal; public double pop0 = -1;
+    public Dictionary<string, double> led = new(); // running ledger by category ($K, + income, − costs)
 }
 public class Dojo { public string name = "", logo = "", g = "X"; public int q, fac, last; public List<DojoClass> hist = new(); }
 public class DojoClass { public int y; public List<string> ids = new(), names = new(); }

@@ -437,10 +437,12 @@ public static partial class Sim
         foreach (var c in G.cos.Values)
         {
             double rev = merchWeekly(c), cost = 0;
-            c.merchWk = r2(rev);
+            c.merchWk = r2(rev); led(c, "merch (retail)", rev);
             foreach (var s in staffOf(c.id)) cost += s.sal / 52;
+            led(c, "road agents", -cost);
+            led(c, "trainer & creative", -(lvlCost(c, c.trainer) + lvlCost(c, c.creative))); led(c, "dojo", -dojoUpkeep(c));
             cost += lvlCost(c, c.trainer) + lvlCost(c, c.creative) + dojoUpkeep(c);
-            if (c.id == G.player) { rev += sponsorWeekly(c); dealWeekly(c); }
+            if (c.id == G.player) { double sp = sponsorWeekly(c); led(c, "sponsors", sp); rev += sp; dealWeekly(c); }
             c.money += rev - cost; c.weekRev += rev; c.weekCost += cost;
             c.agentB = agentBonus(c.id);
             if (c.id != G.player && wk % 4 == 3) aiStaff(c);

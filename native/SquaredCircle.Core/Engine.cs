@@ -9,6 +9,7 @@ public static partial class Sim
     public static GameState G;
 
     public static string nid(string p) => p + (G.nid++);
+    public static void led(Company c, string k, double v) { if (v != 0) c.led[k] = c.led.GetValueOrDefault(k) + v; }
 
     // ---------- roster cache ----------
     static int rv; static GameState rcG; static int rcV = -1; static Dictionary<string, List<Wrestler>> rcM;
@@ -389,6 +390,8 @@ public static partial class Sim
         double income = res.rev.tv + res.rev.gate + res.rev.ppv + res.rev.merch;
         sponsorShow(ev, segs, res);
         res.profit = r1(income - res.cost); c.money += res.profit; c.weekRev += income; c.weekCost += res.cost;
+        led(c, "tv", res.rev.tv); led(c, "gate", res.rev.gate); led(c, "ppv", res.rev.ppv); led(c, "merch (shows)", res.rev.merch);
+        led(c, "production", -res.costs.prod); led(c, "venue hire", -res.costs.venue); led(c, "talent (per show)", -res.costs.talent); led(c, "travel", -res.costs.travel);
         c.ratings.Add(res.overall); if (c.ratings.Count > 12) c.ratings.RemoveAt(0);
         exposure(c, ev, res);
         res.popAfter = new(c.rp);
@@ -630,7 +633,7 @@ public static partial class Sim
         {
             double pay = roster(c.id).Sum(w => w.co == c.id && !w.ppa ? w.sal : 0) / 52;
             double overhead = 0.03 + Math.Pow(tierOf(c), 2) * 130;
-            c.money -= pay + overhead; c.weekCost += pay + overhead;
+            c.money -= pay + overhead; c.weekCost += pay + overhead; led(c, "payroll", -pay); led(c, "overhead", -overhead);
             if (c.id == G.player) { G.fin.Add(new FinRow { wk = wk, rev = r1(c.weekRev), cost = r1(c.weekCost), bal = r1(c.money), pay = r1(pay) }); if (G.fin.Count > 104) G.fin.RemoveAt(0); }
             c.weekRev = 0; c.weekCost = 0;
             foreach (var r in RK) c.rp[r] = clamp(c.rp[r] * 0.9993, 0.5, 100);

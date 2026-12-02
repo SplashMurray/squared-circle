@@ -34,6 +34,47 @@ if (args.Length > 1 && args[0] == "import")
     Console.WriteLine($"Half a year on the imported world: {fmtDate(G.day)}, WWE avg rating {f1(avg(G.cos["WWE"].ratings))}, {G.w.Count} wrestlers");
     return;
 }
+if (args.Length > 0 && args[0] == "balance")
+{
+    int yrs = args.Length > 1 ? int.Parse(args[1]) : 3; int seed = args.Length > 2 ? int.Parse(args[2]) : 1;
+    U.Seed(seed); World.NewGame(args.Length > 3 ? args[3] : "WWE", "Sim");
+    string pl = G.player; var watch = new[] { "WWE", "AEW", "NJPW", "CMLL", "TNA", "ROH", "STARDOM", "NOAH", "AAA", "NXT", "REVPRO", "PROGRESS", "GCW", "WXW" }.Where(G.cos.ContainsKey).ToList();
+    var stat = new Dictionary<string, (int n, double r, double att, double cap, int nP, double attP, double capP)>();
+    var led0 = G.cos.ToDictionary(kv => kv.Key, kv => new Dictionary<string, double>(kv.Value.led));
+    int ret0 = G.ret.Count, titleCh = 0; var seen = new HashSet<string>();
+    var wwet = titlesOf("WWE").OrderBy(t => t.tier).ThenByDescending(t => t.prestige).FirstOrDefault(); int reigns0 = wwet?.reigns.Count ?? 0;
+    for (int d = 1; d <= yrs * 364; d++)
+    {
+        foreach (var ev in playerPending()) { var card = buildCard(ev); if (card.Count >= 2) runShow(ev, card); }
+        foreach (var w in roster(pl)) if (w.co == pl && w.wk == 3 && w.pop >= 15) { w.wk = rint(52, 156); w.sal = w.ppa ? askPPA(w, pl) : askSalary(w, pl); }
+        advanceDay();
+        foreach (var r in G.results.Values) if (r.day >= G.day - 2 && seen.Add(r.id))
+            {
+                var x = stat.GetValueOrDefault(r.co);
+                if (r.kind == "PPV") stat[r.co] = (x.n + 1, x.r + r.overall, x.att, x.cap, x.nP + 1, x.attP + r.att, x.capP + r.cap);
+                else stat[r.co] = (x.n + 1, x.r + r.overall, x.att + r.att, x.cap + r.cap, x.nP, x.attP, x.capP);
+            }
+        if (G.day % 364 == 0)
+        {
+            int y = G.day / 364;
+            Console.WriteLine($"===== YEAR {y} (seed {seed}) =====");
+            Console.WriteLine($"{"co",-9}{"size",-14}{"power",6}{"home",6}{"rating",7}{"TV att",9}{"fill",6}{"PPV att",9}{"fill",6}{"income $M",10}{"costs $M",9}{"profit",8}{"bank $M",9}  biggest income / costs");
+            foreach (var co in watch)
+            {
+                var c = G.cos[co]; var x = stat.GetValueOrDefault(co); int nT = x.n - x.nP;
+                var delta = c.led.ToDictionary(kv => kv.Key, kv => kv.Value - led0[co].GetValueOrDefault(kv.Key));
+                double inc = delta.Values.Where(v => v > 0).Sum() / 1000, cost = -delta.Values.Where(v => v < 0).Sum() / 1000;
+                string top = string.Join(", ", delta.Where(kv => kv.Value > 0).OrderByDescending(kv => kv.Value).Take(3).Select(kv => $"{kv.Key} {kv.Value / 1000:0.#}")) + " | " + string.Join(", ", delta.Where(kv => kv.Value < 0).OrderBy(kv => kv.Value).Take(3).Select(kv => $"{kv.Key} {-kv.Value / 1000:0.#}"));
+                Console.WriteLine($"{co,-9}{sizeOf(c),-14}{power(c),6:0.0}{c.rp[c.home],6:0}{(x.n > 0 ? x.r / x.n : 0),7:0.0}{(nT > 0 ? x.att / nT : 0),9:N0}{(x.cap > 0 ? x.att / x.cap * 100 : 0),5:0}%{(x.nP > 0 ? x.attP / x.nP : 0),9:N0}{(x.capP > 0 ? x.attP / x.capP * 100 : 0),5:0}%{inc,10:0.0}{cost,9:0.0}{inc - cost,8:0.0}{c.money / 1000,9:0.0}  {top}");
+            }
+            var act = G.w.Values.Where(w => !w.nw).ToList();
+            Console.WriteLine($"people: active {G.w.Count}, contracted {act.Count(w => w.co != "FA")}, FA {act.Count(w => w.co == "FA")}, retired this year {G.ret.Count - ret0}, pop80+ {act.Count(w => w.pop >= 80)}, pop60+ {act.Count(w => w.pop >= 60)}, overall14+ {act.Count(w => overall(w) >= 14)}, avg age contracted {avg(act.Where(w => w.co != "FA").Select(w => (double)w.age)):0.0}");
+            if (wwet != null) Console.WriteLine($"WWE top title reigns this year: {wwet.reigns.Count - reigns0}; sizes: {string.Join(", ", Enumerable.Range(0, 7).Select(i => $"{SIZES[i]} {G.cos.Values.Count(c => sizeIdx(c) == i)}"))}");
+            stat.Clear(); led0 = G.cos.ToDictionary(kv => kv.Key, kv => new Dictionary<string, double>(kv.Value.led)); ret0 = G.ret.Count; reigns0 = wwet?.reigns.Count ?? 0;
+        }
+    }
+    return;
+}
 int years = args.Length > 0 ? int.Parse(args[0]) : 2;
 string player = args.Length > 1 ? args[1] : "WWE";
 U.Seed(args.Length > 2 ? int.Parse(args[2]) : 1);
