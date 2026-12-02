@@ -8,6 +8,12 @@ using static SquaredCircle.U;
 if (args.Length > 1 && args[0] == "import")
 {
     // convert a TEW database with the C# importer and compare it with the built-in world
+    var jdb = new Jet4(TewImport.ReadDatabase(args[1])); var jt = jdb.Tables();
+    foreach (var tn in new[] { "tblFed", "tblFedOver", "tblWorkerOver" })
+    {
+        var rows = jdb.Rows(jt[tn]).ToList();
+        Console.WriteLine($"  {tn} page {jt[tn]}: {rows.Count} rows; first: {string.Join(", ", rows.FirstOrDefault()?.Take(4).Select(kv => kv.Key + "=" + kv.Value) ?? new string[0])}");
+    }
     var sw0 = Stopwatch.StartNew();
     var (json, summary) = TewImport.Convert(TewImport.ReadDatabase(args[1]));
     Console.WriteLine($"Imported in {sw0.ElapsedMilliseconds} ms: {summary}");
@@ -19,6 +25,7 @@ if (args.Length > 1 && args[0] == "import")
             Console.WriteLine($"  {k,-9} imported {a.RootElement.GetProperty(k).GetArrayLength(),5}   built-in {b.GetProperty(k).GetArrayLength(),5}");
         var w0 = a.RootElement.GetProperty("w")[0]; var w1 = b.GetProperty("w")[0];
         Console.WriteLine($"  first wrestler: {w0.GetProperty("n")} / {w1.GetProperty("n")}; {w0.GetProperty("a")} / {w1.GetProperty("a")}");
+        Console.WriteLine($"  first wrestler rp: {w0.GetProperty("rp")} / {w1.GetProperty("rp")}");
         var c0 = a.RootElement.GetProperty("cos")[0]; var c1 = b.GetProperty("cos")[0];
         Console.WriteLine($"  first company: {c0.GetProperty("id")} {c0.GetProperty("rp")} / {c1.GetProperty("id")} {c1.GetProperty("rp")}");
     }
