@@ -331,13 +331,14 @@ public static partial class Sim
         if (segs == null) top = roster(ev.co).Where(w => w.co == ev.co && w.inj <= 0).Select(w => popIn(w, R)).OrderByDescending(x => x).Take(3).ToList(); // planning: assume the top stars appear
         double starF = top.Count > 0 ? clamp(1 + (avg(top) - c.rp[R]) / 90, 0.7, 1.6) : 0.8;
         double hype = segs != null && segs.Count > 0 ? avg(segs.Select(s => maxHeat(segIds(s)))) : 30;
-        return baseDemand(c.rp[R]) * REGATT[R] * (ev.major ? MAJX[R] : 1) * (ev.aTier ? 1.3 : 1) * starF * (1 + hype / 200);
+        double bigShow = ev.major ? MAJX[R] * (1 + Math.Max(0, c.rp[R] - 85) / 15) : 1; // the biggest promotions turn their major shows into stadium events
+        return baseDemand(c.rp[R]) * REGATT[R] * bigShow * (ev.aTier ? 1.3 : 1) * starF * (1 + hype / 200);
     }
-    /// <summary>Weekly-show crowd for a North American promotion of this popularity: about 1,000 at 53, 3,700 at 82, 11,000 at 95.</summary>
+    /// <summary>Weekly-show crowd for a North American promotion of this popularity: about 1,000 at 53, 3,800 at 82, 12,000 at 93.</summary>
     public static double baseDemand(double p)
     {
-        double top = Math.Max(0, p - 82);
-        return 70 * Math.Exp(p / 20.6 + top * top / 370);
+        double top = Math.Max(0, p - 80);
+        return 70 * Math.Exp(p / 20.6 + top * top / 282);
     }
 
     /// <summary>A show being run segment by segment (live viewing). Not saved.</summary>
@@ -653,7 +654,7 @@ public static partial class Sim
             c.money -= pay + overhead; c.weekCost += pay + overhead; led(c, "payroll", -pay); led(c, "overhead", -overhead);
             if (c.id == G.player) { G.fin.Add(new FinRow { wk = wk, rev = r1(c.weekRev), cost = r1(c.weekCost), bal = r1(c.money), pay = r1(pay) }); if (G.fin.Count > 104) G.fin.RemoveAt(0); }
             c.weekRev = 0; c.weekCost = 0;
-            foreach (var r in RK) c.rp[r] = clamp(c.rp[r] * 0.999, 0.5, 100);
+            foreach (var r in RK) c.rp[r] = clamp(c.rp[r] * (0.999 - 0.0012 * Math.Max(0, c.rp[r] - 65) / 30), 0.5, 100); // staying on top takes work
             if (c.id != G.player && c.money < -50 - tierOf(c) * 20000) { c.money = 20 + tierOf(c) * 10000; if (c.pop > 25) news($"{c.shortName} has secured new investment to stay afloat.", c.id); }
             syncCo(c);
         }
