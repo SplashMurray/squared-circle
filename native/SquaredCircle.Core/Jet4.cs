@@ -90,8 +90,11 @@ public class Jet4
     Dictionary<string, object> Crack(byte[] r, List<Col> cols)
     {
         int L = r.Length; int ncols = BitConverter.ToUInt16(r, 0); int bms = (ncols + 7) / 8;
-        int nm = L - bms; int nvar = BitConverter.ToUInt16(r, L - bms - 2);
-        var voffs = new int[nvar + 1]; for (int j = 0; j <= nvar; j++) voffs[j] = BitConverter.ToUInt16(r, L - bms - 4 - j * 2);
+        int nm = L - bms;
+        // the variable-length offset table is only meaningful when the table has variable-length columns
+        int nvar = cols.Any(c => (c.flags & 1) == 0) ? BitConverter.ToUInt16(r, L - bms - 2) : 0;
+        if (L - bms - 4 - nvar * 2 < 0) nvar = 0;
+        var voffs = new int[nvar + 1]; for (int j = 0; j <= nvar && nvar > 0; j++) voffs[j] = BitConverter.ToUInt16(r, L - bms - 4 - j * 2);
         var outD = new Dictionary<string, object>();
         foreach (var c in cols)
         {
