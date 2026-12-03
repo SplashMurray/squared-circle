@@ -35,7 +35,7 @@ public partial class MainWindow
             new Col<Title>("Title", -2, t => t.name, Bold: true, Color: t => t.retired ? B("Muted") : B("Text")),
             new Col<Title>("", 32, _ => "", Img: t => t.holder.Count > 0 ? Pics.Face(W(t.holder[0]), 44) : null),
             new Col<Title>("Champion", -2, t => t.retired ? "Retired" : t.holder.Count > 0 ? names(t.holder) : "Vacant", Color: t => t.holder.Count > 0 ? B("Text") : B("Muted")),
-            new Col<Title>("Type", 70, t => (t.div == "F" ? "Women" : "Men") + (t.tag ? (t.size >= 3 ? " trios" : " tag") : "")),
+            new Col<Title>("Type", 100, t => (t.div == "F" ? "Women" : "Men") + (t.tag ? (t.size >= 3 ? " trios" : " tag") : "")),
             new Col<Title>("Days", 60, t => t.holder.Count > 0 ? (G.day - t.since).ToString() : "—", t => t.holder.Count > 0 ? G.day - t.since : -1, Right: true),
             new Col<Title>("Prestige", 70, t => f0(t.prestige), t => t.prestige, t => Scale(t.prestige), true));
         foreach (var r in (List<TRow>)list.ItemsSource) if (r.Tag == T0) list.SelectedItem = r;
