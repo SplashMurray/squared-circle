@@ -15,7 +15,7 @@ public static class D
     public static readonly Dictionary<string, double> TVMKT = new() { ["NA"] = 1, ["UK"] = 0.22, ["EU"] = 0.2, ["JP"] = 0.075, ["MX"] = 0.065, ["OZ"] = 0.07 };
     // Merchandise spending and wrestler wages relative to North America.
     public static readonly Dictionary<string, double> REGMERCH = new() { ["NA"] = 1, ["UK"] = 0.6, ["EU"] = 0.5, ["JP"] = 0.7, ["MX"] = 0.25, ["OZ"] = 0.5 };
-    public static readonly Dictionary<string, double> REGWAGE = new() { ["NA"] = 1, ["UK"] = 0.55, ["EU"] = 0.5, ["JP"] = 0.6, ["MX"] = 0.35, ["OZ"] = 0.5 };
+    public static readonly Dictionary<string, double> REGWAGE = new() { ["NA"] = 1, ["UK"] = 0.55, ["EU"] = 0.5, ["JP"] = 0.8, ["MX"] = 0.35, ["OZ"] = 0.5 };
     // Big-show crowd multiplier: Japanese promotions run small halls week to week but draw huge crowds for their biggest nights.
     public static readonly Dictionary<string, double> MAJX = new() { ["NA"] = 2.2, ["UK"] = 2.2, ["EU"] = 2.2, ["JP"] = 3.5, ["MX"] = 2.4, ["OZ"] = 2.2 };
 
