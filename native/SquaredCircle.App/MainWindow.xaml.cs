@@ -245,7 +245,7 @@ public partial class MainWindow : Window
         if (next != null) { Go("planner", next.id); Snap("07-planner"); }
         Go("schedule"); Snap("08-schedule");
         Go("results"); Snap("09-results");
-        Go("titles"); Snap("10-titles");
+        Go("titles"); Snap("10-titles"); Go("titles", "new"); Snap("10b-titles-new");
         Go("stories"); Snap("11-storylines");
         Go("talent"); Snap("12-talent");
         Go("world"); Snap("13-world");

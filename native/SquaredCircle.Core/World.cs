@@ -203,7 +203,7 @@ public static class World
         Sim.venuesInit();
         Sim.legacyInit();
         var pc = G.cos[player];
-        if (G.owner) Sim.mail("Your accountant", $"{pc.name} is open for business", $"Congratulations — you now own and book {pc.name}, based in {pc.@base}.\n\nYou start with {money(pc.money)}, no roster, no TV and almost no fans. Here's how promotions grow:\n\n1. Sign wrestlers from Talent Search. Local prospects are cheap; established names cost far more to a tiny company. Many indie wrestlers will work for you on a non-exclusive, per-appearance basis while keeping their other bookings.\n2. Book events from the Schedule screen. Start small: a pub back room or social club. Empty seats hurt the atmosphere.\n3. As you grow, streaming partners and TV networks will come calling.\n4. Tour other regions to build fans there. Global status needs strong popularity across several regions.\n\nIf the balance falls below {money(-25 - pc.money * 0.25)} you're bankrupt.", go: "schedule");
+        if (G.owner) Sim.mail("Your accountant", $"{pc.name} is open for business", $"Congratulations — you now own and book {pc.name}, based in {pc.@base}.\n\nYou start with {money(pc.money)}, no roster, no TV and almost no fans. Here's how promotions grow:\n\n1. Sign wrestlers from Talent Search. Local prospects are cheap; established names cost far more to a tiny company. Many indie wrestlers will work for you on a non-exclusive, per-appearance basis while keeping their other bookings.\n2. Book events from the Schedule screen. Start small: a pub back room or social club. Empty seats hurt the atmosphere.\n3. As you grow, streaming partners and TV networks will come calling.\n4. Tour other regions to build fans there. Global status needs strong popularity across several regions.\n5. You have no championships yet. Create as many as you like, whenever you like, from the Championships screen.\n\nIf the balance falls below {money(-25 - pc.money * 0.25)} you're bankrupt.", go: "schedule");
         else Sim.mail("Board of Directors", $"Welcome to {pc.shortName}", $"Welcome aboard, {G.booker}.\n\nThe board has appointed you Head Booker of {pc.name}. Put on great shows, grow the company's popularity across its regions, and keep the finances healthy.\n\nThe board expects an average show rating of at least {Sim.boardTarget(pc)} and will review confidence every four weeks.\n\nThis world comes from {Source}: rosters, champions, tag teams and stables are as the mod had them at its release.", go: "home");
         var ros = Sim.roster(player); int non = ros.Count(w => w.co != player);
         Sim.mail("Talent Relations", "Roster report", $"Your roster has {ros.Count} wrestlers{(non > 0 ? $", {non} of them on non-exclusive deals who also work elsewhere" : "")}. Anyone under 8 weeks remaining on their deal can walk at expiry.", go: "roster");
@@ -218,10 +218,7 @@ public static class World
         var c = new Company { id = id, name = cu.name, shortName = cu.shortName, color = cu.color, color2 = cu.color2, home = cu.region, @base = string.IsNullOrEmpty(cu.@base) ? REGIONS[cu.region] : cu.@base, money = cu.money, target = 12, ppa = true, own = true };
         foreach (var r in RK) c.rp[r] = r == cu.region ? 4 : 0.5;
         Sim.setupCompany(c);
-        foreach (var (name, div, tag, tier) in new[] { (cu.shortName + " World Championship", "M", false, 1), (cu.shortName + " Women’s Championship", "F", false, 1), (cu.shortName + " Tag Team Championship", "M", true, 2) })
-        {
-            var tid = Sim.nid("c"); G.titles[tid] = new Title { id = tid, co = id, name = name, div = div, tag = tag, size = tag ? 2 : 1, tier = tier, prestige = 20 };
-        }
+        // no titles: the owner creates whatever championships they want from the Championships screen
         G.player = id; G.owner = true; G.startMoney = cu.money;
         return id;
     }

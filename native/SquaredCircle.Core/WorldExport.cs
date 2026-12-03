@@ -117,7 +117,7 @@ public static class WorldEdit
             wj.Add(o);
         }
         var titles = new JsonArray();
-        foreach (var t in G.titles.Values.Where(t => G.cos.ContainsKey(t.co)))
+        foreach (var t in G.titles.Values.Where(t => G.cos.ContainsKey(t.co) && !t.retired))
         {
             var lin = new JsonArray();
             if (t.lin != null) foreach (var l in t.lin) lin.Add(new JsonArray(l.n, l.from - d0, l.to - d0, l.def));

@@ -41,7 +41,31 @@ public static partial class Sim
     public static void news(string text, string co) { G.news.Insert(0, new NewsItem { day = G.day, text = text, co = co }); if (G.news.Count > 250) G.news.RemoveRange(250, G.news.Count - 250); }
     /// <summary>"WWE" + "WWE RAW" reads as "WWE RAW", not "WWE WWE RAW".</summary>
     public static string evLabel(Company c, string name) => name.StartsWith(c.shortName + " ", StringComparison.OrdinalIgnoreCase) || name == c.shortName ? name : c.shortName + " " + name;
-    public static List<Title> titlesOf(string co) => G.titles.Values.Where(t => t.co == co).ToList();
+    public static List<Title> titlesOf(string co) => G.titles.Values.Where(t => t.co == co && !t.retired).ToList();
+    /// <summary>Every title the promotion has ever had, retired ones included.</summary>
+    public static List<Title> allTitlesOf(string co) => G.titles.Values.Where(t => t.co == co).ToList();
+    /// <summary>A promotion introduces a new championship: vacant, or awarded straight to its first holders.</summary>
+    public static Title createTitle(string co, string name, string div, int size, int tier, int brand, List<string> holders)
+    {
+        var c = G.cos[co]; var id = nid("c");
+        var t = new Title { id = id, co = co, name = name, div = div, tag = size > 1, size = size, tier = tier, brand = brand,
+            prestige = Math.Round(clamp(c.pop * 0.35 + (tier == 1 ? 10 : tier == 2 ? 3 : 0), 5, 45)) };
+        G.titles[id] = t;
+        holders = (holders ?? new()).Where(h => !string.IsNullOrEmpty(h)).Distinct().ToList();
+        if (holders.Count > 0) { t.holder = holders; t.since = G.day; t.reigns.Add(new Reign { h = new(holders), n = names(holders), from = G.day }); }
+        news(holders.Count > 0 ? $"{c.shortName} has introduced the {name}, awarded to {names(holders)}." : $"{c.shortName} has introduced the {name}. A first champion will be crowned soon.", co);
+        return t;
+    }
+    /// <summary>Retires a title: it is vacated and taken off upcoming cards, but its history is kept and it can be brought back.</summary>
+    public static void retireTitle(Title t)
+    {
+        if (t.holder.Count > 0) { var lastR = t.reigns.LastOrDefault(); if (lastR != null && lastR.to == null) lastR.to = G.day; t.holder = new(); }
+        t.retired = true; t.contender = null;
+        foreach (var card in G.cards.Values) foreach (var s in card) if (s.title == t.id) s.title = "";
+        foreach (var f in G.feuds) if (f.title == t.id) f.title = null;
+        news($"{G.cos[t.co].shortName} has retired the {t.name}.", t.co);
+    }
+    public static void reinstateTitle(Title t) { t.retired = false; news($"{G.cos[t.co].shortName} has brought back the {t.name}.", t.co); }
     public static List<Title> heldBy(string id) => G.titles.Values.Where(t => t.holder.Contains(id)).ToList();
     public static Team teamOf(string id) => G.teams.Values.FirstOrDefault(t => t.m.Contains(id));
 

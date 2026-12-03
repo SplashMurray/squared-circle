@@ -12,20 +12,32 @@ namespace SquaredCircle.App;
 public partial class MainWindow
 {
     // ---------- championships ----------
+    static string TierName(int k) => k == 1 ? "Top title" : k == 2 ? "Secondary title" : "Minor title";
+    static string TypeName(int k) => k == 1 ? "Singles" : k == 2 ? "Tag team" : "Trios";
     FrameworkElement TitlesScreen(string id)
     {
-        var ts = titlesOf(G.player).OrderBy(t => t.tier).ThenByDescending(t => t.prestige).ToList();
-        var T0 = (id != null && G.titles.TryGetValue(id, out var x) ? x : null) ?? ts.FirstOrDefault();
-        Header("Championships", $"{ts.Count} titles");
+        var c = G.cos[G.player];
+        var ts = allTitlesOf(G.player).OrderBy(t => t.retired).ThenBy(t => t.tier).ThenByDescending(t => t.prestige).ToList();
+        int active = ts.Count(t => !t.retired);
+        bool creating = id == "new" || ts.Count == 0;
+        var T0 = creating ? null : (id != null && G.titles.TryGetValue(id, out var x) && x.co == G.player ? x : null) ?? ts.FirstOrDefault();
+        Header("Championships", active == 1 ? "1 title" : $"{active} titles",
+            ("Your titles", !creating, () => Go("titles", null, false)), ("Create a championship", creating, () => Go("titles", "new", false)));
+        if (creating) return Cols(new double[] { -1, -1 }, Scroll(Panel("Create a championship", NewTitleForm(c))),
+            Panel("How championships work", V(
+                Muted("Your promotion has only the championships you create. Make as many as you like, of any kind.", 13, true),
+                Muted("Top titles headline your shows and draw the biggest reactions. Secondary and minor titles give the midcard something to fight over.", 13, true).M(0, 8, 0, 0),
+                Muted("A new title starts with prestige based on your popularity. It grows with good title matches and long, credible reigns.", 13, true).M(0, 8, 0, 0),
+                Muted("Leave it vacant to crown the first champion in a match: put it on any card from the show planner. Or award it straight to your choice.", 13, true).M(0, 8, 0, 0),
+                Muted("Retired titles keep their history and can be brought back at any time.", 13, true).M(0, 8, 0, 0))));
         var list = Table(ts, t => Go("titles", t.id, false),
             new Col<Title>("", 52, _ => "", Img: t => Pics.Belt(t, 80)),
-            new Col<Title>("Title", -2, t => t.name, Bold: true),
+            new Col<Title>("Title", -2, t => t.name, Bold: true, Color: t => t.retired ? B("Muted") : B("Text")),
             new Col<Title>("", 32, _ => "", Img: t => t.holder.Count > 0 ? Pics.Face(W(t.holder[0]), 44) : null),
-            new Col<Title>("Champion", -2, t => t.holder.Count > 0 ? names(t.holder) : "Vacant", Color: t => t.holder.Count > 0 ? B("Text") : B("Muted")),
-            new Col<Title>("Div", 50, t => t.div == "F" ? "Women" : "Men"),
+            new Col<Title>("Champion", -2, t => t.retired ? "Retired" : t.holder.Count > 0 ? names(t.holder) : "Vacant", Color: t => t.holder.Count > 0 ? B("Text") : B("Muted")),
+            new Col<Title>("Type", 70, t => (t.div == "F" ? "Women" : "Men") + (t.tag ? (t.size >= 3 ? " trios" : " tag") : "")),
             new Col<Title>("Days", 60, t => t.holder.Count > 0 ? (G.day - t.since).ToString() : "—", t => t.holder.Count > 0 ? G.day - t.since : -1, Right: true),
             new Col<Title>("Prestige", 70, t => f0(t.prestige), t => t.prestige, t => Scale(t.prestige), true));
-        if (T0 == null) return Panel("Titles", Muted("No championships."));
         foreach (var r in (List<TRow>)list.ItemsSource) if (r.Tag == T0) list.SelectedItem = r;
         // full lineage: historic rows then reigns since the game began
         var rows = new List<(string n, int from, int? to, int def, bool hist)>();
@@ -38,11 +50,57 @@ public partial class MainWindow
             new Col<(string n, int from, int? to, int def, bool hist)>("Lost", 110, r => r.to.HasValue ? fmtDate(r.to.Value, false) : "Current", r => r.to ?? int.MaxValue),
             new Col<(string n, int from, int? to, int def, bool hist)>("Days", 60, r => ((r.to ?? G.day) - r.from).ToString(), r => (r.to ?? G.day) - r.from, Right: true),
             new Col<(string n, int from, int? to, int def, bool hist)>("Defences", 70, r => r.def.ToString(), r => r.def, Right: true));
-        var info = V(Pic(Pics.Belt(T0, 400), 110, 360)?.M(0, 0, 0, 8), Head(T0.name, 20), Muted($"{(T0.tag ? "Tag team" : "Singles")} · {(T0.div == "F" ? "Women's" : "Men's")} division · Tier {T0.tier}", 12.5),
-            KV("Champion", T0.holder.Count > 0 ? names(T0.holder) : "Vacant").M(0, 10, 0, 0), KV("Prestige", f0(T0.prestige), Scale(T0.prestige)),
-            KV("#1 contender", T0.contender != null ? wn(T0.contender) : "—"),
-            T0.holder.Count > 0 ? Btn("Vacate title", () => { if (MessageBox.Show(this, $"Vacate the {T0.name}?", "Vacate", MessageBoxButton.OKCancel) == MessageBoxResult.OK) { vacate(T0); Refresh(); } }).M(0, 10, 0, 0) : null);
-        return Cols(new double[] { -1.3, -1 }, Panel("Your titles", list, pad: false), Rows(new double[] { 0, -1 }, Panel("Title", info), Panel("Title history", lin, pad: false)));
+        var t1 = T0;
+        var rename = new TextBox { Text = t1.name, Width = 240 };
+        string brandName = t1.brand > 0 && c.brands != null && c.brands.TryGetValue(t1.brand.ToString(), out var bb) ? " · " + bb.n : "";
+        var info = V(Pic(Pics.Belt(t1, 400), 110, 360)?.M(0, 0, 0, 8), Head(t1.name, 20),
+            Muted($"{TypeName(t1.tag ? Math.Max(2, t1.size) : 1)} · {(t1.div == "F" ? "Women's" : "Men's")} division · {TierName(t1.tier)}{brandName}{(t1.retired ? " · Retired" : "")}", 12.5),
+            KV("Champion", t1.retired ? "—" : t1.holder.Count > 0 ? names(t1.holder) : "Vacant").M(0, 10, 0, 0), KV("Prestige", f0(t1.prestige), Scale(t1.prestige)),
+            KV("#1 contender", t1.contender != null ? wn(t1.contender) : "—"),
+            H(rename, Btn("Rename", () => { var n = rename.Text.Trim(); if (n == "" || n == t1.name) return; news($"{c.shortName}'s {t1.name} is now the {n}.", c.id); t1.name = n; Refresh(); })).M(0, 10, 0, 0),
+            H(t1.holder.Count > 0 ? Btn("Vacate title", () => { if (MessageBox.Show(this, $"Vacate the {t1.name}?", "Vacate", MessageBoxButton.OKCancel) == MessageBoxResult.OK) { vacate(t1); Refresh(); } }).M(0, 0, 6, 0) : null,
+              t1.retired ? Btn("Bring back", () => { reinstateTitle(t1); Toast($"The {t1.name} is back."); Refresh(); })
+                         : Btn("Retire title", () => { if (MessageBox.Show(this, $"Retire the {t1.name}? It will be vacated and taken off upcoming cards. Its history is kept and you can bring it back later.", "Retire", MessageBoxButton.OKCancel) == MessageBoxResult.OK) { retireTitle(t1); Refresh(); } })).M(0, 8, 0, 0));
+        return Cols(new double[] { -1.3, -1 }, Panel("Your titles", list, pad: false), Rows(new double[] { 0, -1 }, Scroll(Panel("Title", info)), Panel("Title history", lin, pad: false)));
+    }
+
+    UIElement NewTitleForm(Company c)
+    {
+        var name = new TextBox { Text = "", Width = 280 };
+        var div = Combo(new[] { "M", "F" }, d => d == "M" ? "Men's" : "Women's", "M");
+        var type = Combo(new[] { 1, 2, 3 }, TypeName, 1);
+        var tier = Combo(new[] { 1, 2, 3 }, TierName, 1);
+        var brands = new List<int> { 0 }; if (c.brands != null) brands.AddRange(c.brands.Keys.Select(int.Parse).OrderBy(k => k));
+        var brand = Combo(brands, k => k == 0 ? "Whole roster" : c.brands[k.ToString()].n, 0);
+        var holdersHost = new StackPanel(); var picks = new List<ComboBox>();
+        void BuildHolders()
+        {
+            holdersHost.Children.Clear(); picks.Clear();
+            string d = div.Sel<string>() ?? "M"; int n = type.Sel<int>(); if (n < 1) n = 1;
+            var pool = new List<Wrestler> { null }.Concat(roster(G.player).Where(w => !w.nw && w.g == d).OrderByDescending(w => w.pop)).ToList();
+            for (int i = 0; i < n; i++)
+            {
+                var cb = Combo(pool, w => w == null ? "— vacant —" : $"{w.name}  ({f0(w.pop)})", null); cb.MinWidth = 240;
+                picks.Add(cb); holdersHost.Children.Add(KV(n == 1 ? "First champion" : $"First champion {i + 1}", cb).M(0, 0, 0, 4));
+            }
+        }
+        BuildHolders();
+        div.SelectionChanged += (_, _) => BuildHolders(); type.SelectionChanged += (_, _) => BuildHolders();
+        var msg = Muted("", 12.5, true);
+        return V(KV("Name", name), KV("Division", div), KV("Type", type), KV("Status", tier),
+            c.brands != null && c.brands.Count > 0 ? KV("Brand", brand) : null,
+            Muted("FIRST CHAMPION", 11.5).M(0, 12, 0, 4), holdersHost,
+            Muted("Leave it vacant to crown the first champion in a match.", 12, true).M(0, 2, 0, 0),
+            Btn("Create championship", () =>
+            {
+                var n = name.Text.Trim();
+                if (n == "") { msg.Text = "Give the title a name."; return; }
+                if (allTitlesOf(G.player).Any(t => string.Equals(t.name, n, StringComparison.OrdinalIgnoreCase))) { msg.Text = "You already have a title with that name."; return; }
+                int size = type.Sel<int>(); var hs = picks.Select(p => p.Sel<Wrestler>()?.id).Where(i => i != null).Distinct().ToList();
+                if (hs.Count > 0 && hs.Count < size) { msg.Text = $"Pick all {size} holders, or leave it vacant."; return; }
+                var t = createTitle(G.player, n, div.Sel<string>(), size, tier.Sel<int>(), brand.Sel<int>(), hs);
+                Toast($"The {t.name} is born."); Go("titles", t.id);
+            }, "Primary").M(0, 12, 0, 0), msg.M(0, 6, 0, 0));
     }
 
     // ---------- storylines ----------
@@ -94,7 +152,7 @@ public partial class MainWindow
         }
         if (tab == "champs")
         {
-            var ts = G.titles.Values.Where(t => t.tier == 1 || G.cos[t.co].pop >= 40).OrderByDescending(t => power(G.cos[t.co])).ThenBy(t => t.tier).ToList();
+            var ts = G.titles.Values.Where(t => !t.retired).Where(t => t.tier == 1 || G.cos[t.co].pop >= 40).OrderByDescending(t => power(G.cos[t.co])).ThenBy(t => t.tier).ToList();
             return Panel("Champions", Table(ts, t => Go("co", t.co),
                 new Col<Title>("Company", 90, t => G.cos[t.co].shortName), new Col<Title>("Title", -2, t => t.name, Bold: true),
                 new Col<Title>("Champion", -2, t => t.holder.Count > 0 ? names(t.holder) : "Vacant"),

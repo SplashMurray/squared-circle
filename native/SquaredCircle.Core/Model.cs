@@ -81,7 +81,7 @@ public class Title
     public string id = "", co = "", name = "", div = "M", pic = "";
     public bool tag; public int size = 1; public int tier = 1; public double prestige = 50;
     public List<string> holder = new(); public int since; public List<Reign> reigns = new();
-    public string contender; public int brand;
+    public string contender; public int brand; public bool retired;
     public List<LinRow> lin; // historic lineage before the game started
 }
 public class LinRow { public string n = ""; public int from, to, def; }
