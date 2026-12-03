@@ -720,7 +720,8 @@ public static partial class Sim
             if (c.id == G.player) continue;
             int target = aiTarget(c);
             int need = target - roster(c.id).Count, n = 0, perWeek = need > 10 ? 5 : 3;
-            while (need-- > 0 && n++ < perWeek && (c.money > -20 - tierOf(c) * 2000 || roster(c.id).Count < 8))
+            bool canAfford = c.money > -20 - tierOf(c) * 2000;
+            while (need-- > 0 && n++ < perWeek && (canAfford || roster(c.id).Count < Math.Max(8, target * 0.7)))
             {
                 var fa = G.w.Values.Where(w => w.co == "FA" && (c.ppa ? askPPA(w, c.id) * 30 : askSalary(w, c.id)) < Math.Max(c.money * 0.5, 15 + tierOf(c) * 500) && (c.pop < 45 ? w.home == c.home : true) && (c.id != "NXT" || (w.age <= 32 && w.pop < 66)) && willing(w, c) < 1.6)
                     .Select(w => (w, k: aiValue(w, c) + rnd(-10, 10))).OrderByDescending(x => x.k).Select(x => x.w).FirstOrDefault();
