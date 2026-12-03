@@ -691,7 +691,7 @@ public static partial class Sim
             else
             {
                 foreach (var r in RK) w.rp[r] = clamp(w.rp[r] * 0.998, 1, 100);
-                int L = maxLvl(c); if (L >= 3) foreach (var r in RK) { double T = c.rp[r] * 0.8; // regulars on TV become known to its audience if (w.rp[r] < T) w.rp[r] += 0.025 * (T - w.rp[r]) * (L - 2); }
+                int L = maxLvl(c); if (L >= 3) foreach (var r in RK) { double T = c.rp[r] * 0.8; /* regulars on TV become known to its audience */ if (w.rp[r] < T) w.rp[r] += 0.025 * (T - w.rp[r]) * (L - 2); }
             }
             syncW(w);
             w.wk--;
