@@ -104,13 +104,13 @@ public partial class MainWindow
         div.SelectionChanged += (_, _) => BuildHolders(); type.SelectionChanged += (_, _) => BuildHolders();
         var msg = Muted("", 12.5, true);
         string pic = "";
-        var preview = new Border { Height = 90, Width = 260, Background = B("Row"), CornerRadius = new CornerRadius(3), HorizontalAlignment = HorizontalAlignment.Left };
-        void ShowPic() => preview.Child = Pics.Get("b", pic, 300) is ImageSource im ? new Image { Source = im, Stretch = Stretch.Uniform, Margin = new Thickness(4) } : Muted("No picture", 12).M(10, 34, 0, 0);
+        var preview = new Border { Height = 90, Width = 260, Background = B("Bg"), BorderBrush = B("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(3), HorizontalAlignment = HorizontalAlignment.Left };
+        void ShowPic() => preview.Child = Pics.Get("b", pic, 300) is ImageSource im ? new Image { Source = im, Stretch = Stretch.Uniform, Margin = new Thickness(4) } : new TextBlock { Text = "No picture", FontSize = 12, Foreground = B("Muted"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         ShowPic();
         var picBtn = Btn("Choose picture…", () => { var p = PicturePicker.Pick(this, "b", pic, string.IsNullOrWhiteSpace(name.Text) ? "the new title" : "the " + name.Text.Trim(), pic == "" ? c.shortName : ""); if (p != null) { pic = p; ShowPic(); } });
         return V(KV("Name", name), KV("Division", div), KV("Type", type), KV("Status", tier),
-            Muted("PICTURE", 11.5).M(0, 12, 0, 4), H(preview, picBtn.M(10, 30, 0, 30)),
             c.brands != null && c.brands.Count > 0 ? KV("Brand", brand) : null,
+            Muted("PICTURE", 11.5).M(0, 12, 0, 4), H(preview, V(picBtn).M(10, 0, 0, 0)),
             Muted("FIRST CHAMPION", 11.5).M(0, 12, 0, 4), holdersHost,
             Muted("Leave it vacant to crown the first champion in a match.", 12, true).M(0, 2, 0, 0),
             Btn("Create championship", () =>
