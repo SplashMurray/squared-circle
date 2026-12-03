@@ -82,6 +82,7 @@ public class Title
     public bool tag; public int size = 1; public int tier = 1; public double prestige = 50;
     public List<string> holder = new(); public int since; public List<Reign> reigns = new();
     public string contender; public int brand; public bool retired;
+    public int designs = 1; public int? designDay; public double replicaWk; // belt designs: number launched, when the current one launched, replica sales this week ($K)
     public List<LinRow> lin; // historic lineage before the game started
 }
 public class LinRow { public string n = ""; public int from, to, def; }

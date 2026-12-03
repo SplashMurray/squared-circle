@@ -205,6 +205,47 @@ public static partial class Sim
         foreach (var c in G.cos.Values) if (c.dojo != null && c.dojo.last != yr && mo == dojoMonth(c) && (c.id == G.player || roster(c.id).Count < Math.Max(c.target, 20) * 1.3)) graduate(c);
     }
 
+    // ---------- belt designs ----------
+    /// <summary>When the current design was unveiled. Titles from the database are assumed to have worn theirs for three years.</summary>
+    public static int designSince(Title t) => t.designDay ?? (t.reigns.Count > 0 && t.reigns[0].from > 0 ? t.reigns[0].from : -3 * 365);
+    public record DesignPlan(double sales, double cost, double prestigeLoss, double yearsOld, bool tooSoon);
+    /// <summary>What launching a new belt design would do: replica sales (total, $K), design and tooling cost, and the prestige lost to fans who miss the old one.</summary>
+    public static DesignPlan designPlan(Title t)
+    {
+        var c = G.cos[t.co];
+        double yrs = Math.Max(0, (G.day - designSince(t)) / 365.0);
+        double baseMerch = Math.Max(c.merchWk, 0.05); // a week of the company's retail merch
+        double champ = t.holder.Count > 0 ? avg(t.holder.Select(h => W(h)?.pop ?? 40)) : 40;
+        double tierF = t.tier == 1 ? 1 : t.tier == 2 ? 0.5 : 0.25;
+        double fresh = clamp(yrs / 1.5, 0.25, 1); // fans won't rebuy a belt they bought last year
+        double sales = baseMerch * 4 * Math.Pow(t.prestige / 90, 1.5) * tierF * (0.8 + champ / 250) * (t.tag ? 1.3 : 1) * fresh;
+        double cost = Math.Max(0.5, sales * 0.12);
+        double loss = 2 + Math.Min(4, yrs) * 0.75 + (yrs < 1 ? 2 : 0); // the longer the old design lasted, the more it's missed
+        return new DesignPlan(r1(sales), r1(cost), r1(Math.Min(loss, t.prestige - 1)), yrs, yrs < 1);
+    }
+    /// <summary>Unveils a new belt design: replica sales spike then fade over a few months, and the title loses a little prestige.</summary>
+    public static DesignPlan launchDesign(Title t)
+    {
+        var c = G.cos[t.co]; var p = designPlan(t);
+        c.money -= p.cost; c.weekCost += p.cost; led(c, "belt design", -p.cost);
+        t.replicaWk += p.sales * 0.2; // 20% in week one, fading 20% a week (about five times week one in total)
+        t.prestige = Math.Max(1, t.prestige - p.prestigeLoss);
+        t.designs++; t.designDay = G.day;
+        news($"{c.shortName} has unveiled a new design for the {t.name}.{(p.yearsOld >= 3 ? " Some fans are already missing the old one." : "")}", c.id);
+        return p;
+    }
+    static double replicaWeekly(Company c)
+    {
+        double tot = 0;
+        foreach (var t in allTitlesOf(c.id)) { if (t.replicaWk < 0.005) { t.replicaWk = 0; continue; } tot += t.replicaWk; t.replicaWk *= 0.8; }
+        return r2(tot);
+    }
+    static void aiDesigns(Company c)
+    {
+        if (c.id == G.player || c.pop < 45) return;
+        foreach (var t in titlesOf(c.id)) if (t.tier == 1 && (G.day - designSince(t)) > 4 * 365 && rand() < 0.003) launchDesign(t);
+    }
+
     // ---------- merchandise ----------
     static readonly double[] MERCHK = { 0.05, 0.3, 1.5, 5, 16, 35 };
     public static double merchUnit(Wrestler w, Company c) => Math.Pow(popIn(w, c.home) / 100, 3) * (0.6 + gimR(w) / 125.0 + (w.a["char"] + w.a["look"]) / 50.0);
@@ -438,6 +479,8 @@ public static partial class Sim
         {
             double rev = merchWeekly(c), cost = 0;
             c.merchWk = r2(rev); led(c, "merch (retail)", rev);
+            double reps = replicaWeekly(c); if (reps > 0) { led(c, "merch (replica belts)", reps); rev += reps; }
+            aiDesigns(c);
             foreach (var s in staffOf(c.id)) cost += s.sal / 52;
             led(c, "road agents", -cost);
             led(c, "trainer & creative", -(lvlCost(c, c.trainer) + lvlCost(c, c.creative))); led(c, "dojo", -dojoUpkeep(c));

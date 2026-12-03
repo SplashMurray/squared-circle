@@ -61,6 +61,21 @@ public partial class MainWindow
             H(t1.holder.Count > 0 ? Btn("Vacate title", () => { if (MessageBox.Show(this, $"Vacate the {t1.name}?", "Vacate", MessageBoxButton.OKCancel) == MessageBoxResult.OK) { vacate(t1); Refresh(); } }).M(0, 0, 6, 0) : null,
               t1.retired ? Btn("Bring back", () => { reinstateTitle(t1); Toast($"The {t1.name} is back."); Refresh(); })
                          : Btn("Retire title", () => { if (MessageBox.Show(this, $"Retire the {t1.name}? It will be vacated and taken off upcoming cards. Its history is kept and you can bring it back later.", "Retire", MessageBoxButton.OKCancel) == MessageBoxResult.OK) { retireTitle(t1); Refresh(); } })).M(0, 8, 0, 0));
+        if (!t1.retired)
+        {
+            var dp = designPlan(t1); int since = designSince(t1);
+            string ord = t1.designs switch { 1 => "Original design", 2 => "2nd design", 3 => "3rd design", var k => $"{k}th design" };
+            info.Children.Add(Muted("BELT DESIGN", 11.5).M(0, 14, 0, 4));
+            info.Children.Add(KV("Current design", $"{ord}, {(since > 0 ? "since " + fmtDate(since, false) : "worn for years")}"));
+            if (t1.replicaWk > 0) info.Children.Add(KV("Replica sales this week", money(t1.replicaWk), B("Good")));
+            info.Children.Add(Muted($"A new design would sell about {money(dp.sales)} in replicas over the next few months (design and tooling {money(dp.cost)}), but fans who miss the old belt would cost it about {f0(dp.prestigeLoss)} prestige." +
+                (dp.tooSoon ? " The current design is less than a year old, so fewer fans will buy again and more will grumble." : ""), 12, true).M(0, 2, 0, 0));
+            info.Children.Add(Btn("Launch new belt design", () =>
+            {
+                if (MessageBox.Show(this, $"Unveil a new design for the {t1.name}?\n\nReplica sales: about {money(dp.sales)} over the next few months\nDesign and tooling: {money(dp.cost)}\nPrestige: −{f0(dp.prestigeLoss)}", "New belt design", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+                launchDesign(t1); Toast($"The new {t1.name} is unveiled. Replicas are flying off the shelves."); Refresh();
+            }).M(0, 8, 0, 0));
+        }
         return Cols(new double[] { -1.3, -1 }, Panel("Your titles", list, pad: false), Rows(new double[] { 0, -1 }, Scroll(Panel("Title", info)), Panel("Title history", lin, pad: false)));
     }
 
