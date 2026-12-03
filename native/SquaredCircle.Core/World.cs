@@ -197,6 +197,8 @@ public static class World
         }
         if (custom != null) player = CreateCustomCompany(custom);
         foreach (var r in RK) for (int i = 0; i < 6; i++) Sim.genProspect(r);
+        // AI promotions aim to keep the roster size they start with, not shrink to a generic size
+        foreach (var c in G.cos.Values) if (c.id != player) c.target = Math.Max(c.target, G.w.Values.Count(w => w.co == c.id && !w.nw));
         foreach (var co in G.cos.Keys.ToList()) Sim.aiFeuds(co, Sim.roster(co).Count > 30 ? 4 : 2);
         Sim.bookingInit();
         Sim.backstageInit();

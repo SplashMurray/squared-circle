@@ -69,6 +69,8 @@ if (args.Length > 0 && args[0] == "balance")
             }
             var act = G.w.Values.Where(w => !w.nw).ToList();
             Console.WriteLine($"people: active {G.w.Count}, contracted {act.Count(w => w.co != "FA")}, FA {act.Count(w => w.co == "FA")}, retired this year {G.ret.Count - ret0}, pop80+ {act.Count(w => w.pop >= 80)}, pop60+ {act.Count(w => w.pop >= 60)}, overall14+ {act.Count(w => overall(w) >= 14)}, avg age contracted {avg(act.Where(w => w.co != "FA").Select(w => (double)w.age)):0.0}");
+            Console.WriteLine("rosters: " + string.Join(", ", new[] { "WWE", "AEW", "NJPW", "CMLL", "TNA", "NXT", "ROH", "STARDOM" }.Where(G.cos.ContainsKey).Select(id =>
+            { var rs = G.w.Values.Where(w => w.co == id && !w.nw).ToList(); var cc = G.cos[id]; return $"{id} {rs.Count}/{Math.Round(Math.Max(cc.target, D.SIZE_ROSTER[sizeIdx(cc)]) * (isSplit(cc) ? 1.4 : 1))} age {(rs.Count > 0 ? rs.Average(w => w.age) : 0):0.0} u25 {rs.Count(w => w.age < 25)}"; })));
             if (wwet != null) Console.WriteLine($"WWE top title reigns this year: {wwet.reigns.Count - reigns0}; sizes: {string.Join(", ", Enumerable.Range(0, 7).Select(i => $"{D.SIZES[i]} {G.cos.Values.Count(c => sizeIdx(c) == i)}"))}");
             stat.Clear(); led0 = G.cos.ToDictionary(kv => kv.Key, kv => new Dictionary<string, double>(kv.Value.led)); ret0 = G.ret.Count; reigns0 = wwet?.reigns.Count ?? 0;
         }

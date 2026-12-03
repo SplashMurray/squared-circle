@@ -702,7 +702,7 @@ public static partial class Sim
             }
             if (w.wk <= 0)
             {
-                if (w.co != G.player && rand() < (w.pop > 30 ? 0.75 : 0.45) && w.age < 50) { w.wk = rint(52, 156); w.sal = w.ppa ? askPPA(w, w.co) : askSalary(w, w.co); }
+                if (w.co != G.player && rand() < aiKeepChance(w, G.cos[w.co])) { w.wk = rint(52, 156); w.sal = w.ppa ? askPPA(w, w.co) : askSalary(w, w.co); }
                 else
                 {
                     string old = w.co; leave(w);
@@ -718,12 +718,12 @@ public static partial class Sim
         foreach (var c in G.cos.Values)
         {
             if (c.id == G.player) continue;
-            int target = (int)Math.Round(Math.Max(c.target, SIZE_ROSTER[sizeIdx(c)]) * (isSplit(c) ? 1.4 : 1));
-            int need = target - roster(c.id).Count, n = 0;
-            while (need-- > 0 && n++ < 3 && (c.money > -20 - tierOf(c) * 2000 || roster(c.id).Count < 8))
+            int target = aiTarget(c);
+            int need = target - roster(c.id).Count, n = 0, perWeek = need > 10 ? 5 : 3;
+            while (need-- > 0 && n++ < perWeek && (c.money > -20 - tierOf(c) * 2000 || roster(c.id).Count < 8))
             {
                 var fa = G.w.Values.Where(w => w.co == "FA" && (c.ppa ? askPPA(w, c.id) * 30 : askSalary(w, c.id)) < Math.Max(c.money * 0.5, 15 + tierOf(c) * 500) && (c.pop < 45 ? w.home == c.home : true) && (c.id != "NXT" || (w.age <= 32 && w.pop < 66)) && willing(w, c) < 1.6)
-                    .Select(w => (w, k: popIn(w, c.home) + overall(w) * 3 + rnd(-10, 10))).OrderByDescending(x => x.k).Select(x => x.w).FirstOrDefault();
+                    .Select(w => (w, k: aiValue(w, c) + rnd(-10, 10))).OrderByDescending(x => x.k).Select(x => x.w).FirstOrDefault();
                 if (fa == null) break;
                 bool ppa = c.ppa; sign(fa, c.id, ppa ? askPPA(fa, c.id) : askSalary(fa, c.id), rint(52, 156), ppa);
                 if (c.pop >= 35 || fa.pop >= 45) news($"{c.shortName} has signed {fa.name}.", c.id);
@@ -744,6 +744,28 @@ public static partial class Sim
         bookingWeekly();
         if (wk % 4 == 2) broadcastMarket();
         if (wk % 4 == 0 && wk > 0) boardReview();
+    }
+
+    /// <summary>How an AI promotion values a wrestler: drawing power, ability and youth.</summary>
+    public static double aiValue(Wrestler w, Company c)
+    {
+        double youth = w.age <= 24 ? 10 : w.age <= 28 ? 6 : w.age <= 32 ? 2 : -(w.age - 32) * 1.5;
+        return popIn(w, c.home) + overall(w) * 3 + youth + Math.Max(0, (w.pot - overall(w))) * 2;
+    }
+    static int aiTarget(Company c) => (int)Math.Round(Math.Max(c.target, SIZE_ROSTER[sizeIdx(c)]) * (isSplit(c) ? 1.4 : 1));
+    /// <summary>Chance an AI promotion renews an expiring contract: keep valued wrestlers, let fringe veterans go when the roster is full.</summary>
+    public static double aiKeepChance(Wrestler w, Company c)
+    {
+        if (w.age >= 52) return 0.15;
+        var ros = roster(c.id).Where(x => x.co == c.id).ToList();
+        int target = aiTarget(c);
+        var vals = ros.Select(x => aiValue(x, c)).OrderBy(x => x).ToList();
+        double rank = vals.Count > 1 ? vals.Count(v => v < aiValue(w, c)) / (double)(vals.Count - 1) : 1; // 0 = least valued, 1 = most
+        bool broke = c.money < -20 - tierOf(c) * 2000;
+        double p = ros.Count > target * 1.05 ? 0.25 + 0.7 * rank : ros.Count < target * 0.95 ? 0.9 : 0.55 + 0.4 * rank;
+        if (w.age >= 45) p *= 0.75;
+        if (broke) p *= 0.6;
+        return clamp(p, 0.05, 0.97);
     }
 
     public static void broadcastMarket()

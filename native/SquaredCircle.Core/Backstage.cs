@@ -62,9 +62,10 @@ public static partial class Sim
         if (w.pot < 0) w.pot = rollPot(w);
         int a = w.age;
         double p = a <= 24 ? 0.12 : a <= 28 ? 0.08 : a <= 32 ? 0.03 : 0.01;
-        p *= 0.6 + 0.15 * c.trainer;
-        if (c.dojo != null && a <= 26) p += Math.Max(c.dojo.q, 30 + 15 * c.trainer) / 1000.0;
-        if (relsOf(w.id).Any(r => r.m && r.b == w.id && G.w.TryGetValue(r.a, out var mt) && inRoster(mt, w.co))) p += 0.03;
+        if (c == null) p *= 0.5; // free agents work the indie circuit: slower, but they still improve
+        else p *= 0.6 + 0.15 * c.trainer;
+        if (c?.dojo != null && a <= 26) p += Math.Max(c.dojo.q, 30 + 15 * c.trainer) / 1000.0;
+        if (c != null && relsOf(w.id).Any(r => r.m && r.b == w.id && G.w.TryGetValue(r.a, out var mt) && inRoster(mt, w.co))) p += 0.03;
         if (G.day - w.last <= 14) p *= 1.2;
         if (overall(w) < w.pot && rand() < p)
         {
@@ -72,7 +73,7 @@ public static partial class Sim
             var cand = pref.Concat(pref).Concat(new[] { "psych", "safety", "char", "mic", "stamina" }).Concat(ALLATTR).Where(k => w.a[k] < 20).ToList();
             var k = pick(cand); if (k != null) { w.a[k]++; w.dev++; w.devY++; }
         }
-        if (a >= 35 && rand() < (a - 34) * 0.012 * (c.trainer >= 3 ? 0.7 : 1)) { var k = pick(new[] { "stamina", "athl", "aerial", "power", "look" }); w.a[k] = (int)clamp(w.a[k] - 1, 1, 20); }
+        if (a >= 35 && rand() < (a - 34) * 0.012 * (c != null && c.trainer >= 3 ? 0.7 : 1)) { var k = pick(new[] { "stamina", "athl", "aerial", "power", "look" }); w.a[k] = (int)clamp(w.a[k] - 1, 1, 20); }
     }
 
     // ---------- morale ----------
@@ -508,7 +509,7 @@ public static partial class Sim
     {
         int wk = G.day / 7;
         moraleWeekly(); lockerEvents(); dojoWeekly();
-        foreach (var w in G.w.Values.ToList()) if (w.co != "FA" && G.cos.TryGetValue(w.co, out var c)) develop(w, c);
+        foreach (var w in G.w.Values.ToList()) if (w.co != "FA" && G.cos.TryGetValue(w.co, out var c)) develop(w, c); else if (w.co == "FA" && w.age <= 30) develop(w, null);
         if (wk % 52 == 4) { foreach (var s in G.staff.Values.ToList()) { s.age++; if (s.age > 78 && s.co == "FA") G.staff.Remove(s.id); } foreach (var w in G.w.Values) w.msY = 0; }
     }
 
