@@ -1,0 +1,20 @@
+  tblFed page 2531: 86 rows; first: UID=1, Name=AAW: Professional Wrestling Redefined, Initials=AAW, URL=http://aawpro.com/
+  tblFedOver page 2595: 86 rows; first: FedUID=1, Over1=23, Over2=0, Over3=0
+  tblWorkerOver page 5388: 4300 rows; first: WorkerUID=1, Over1=25, Over2=25, Over3=25
+Imported in 1061 ms: RWC: August 2026: 49 promotions, 3330 wrestlers, 257 titles, 72 tournaments, 320 tag teams, 149 stables
+  cos       imported    49   built-in    49
+  w         imported  3330   built-in  3330
+  titles    imported   257   built-in   257
+  teams     imported   320   built-in   320
+  stables   imported   149   built-in   149
+  tourneys  imported    72   built-in    72
+  rels      imported  1466   built-in  1466
+  staff     imported   276   built-in   276
+  eoy       imported    36   built-in    36
+  hall      imported    39   built-in    39
+  legends   imported   342   built-in   342
+  schools   imported    48   built-in    48
+  first wrestler: Aron Stevens / Aron Stevens; [12,11,7,11,12,16,16,17,16,8,12,14,10,14] / [12,11,7,11,12,16,16,17,16,8,12,14,10,14]
+  first wrestler rp: [38.1,30,30,23.5,27.5,30] / [38.1,30.0,30.0,23.5,27.5,30.0]
+  first company: WWE {"NA":88.7,"UK":84.7,"EU":87.1,"JP":68.2,"MX":77.5,"OZ":84.7} / WWE {"NA":88.7,"UK":84.7,"EU":87.1,"JP":68.2,"MX":77.5,"OZ":84.7}
+Half a year on the imported world: Mon 7 Jun 2027, WWE avg rating 66.8, 3342 wrestlers

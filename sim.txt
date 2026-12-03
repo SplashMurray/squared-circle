@@ -1,0 +1,107 @@
+D:\a\squared-circle\squared-circle\native\SquaredCircle.Sim\Program.cs(44,29): warning CS0219: The variable 'titleCh' is assigned but its value is never used [D:\a\squared-circle\squared-circle\native\SquaredCircle.Sim\SquaredCircle.Sim.csproj]
+World: RWC: August 2026 — 49 companies, 3364 wrestlers, 257 titles. Loaded in 1163 ms
+Player: World Wrestling Entertainment (Global), roster 105, money $600M
+Venues: 2120, bookings 376; exclusives: Crypto.com Arena → AEW, Madison Square Garden → WWE; owned: Daily's Place (AEW), EverBank Stadium (AEW), WWE Performance Center (WWE), Dragon Gate Arena (DRAGONGA), Ichigaya Chocolate Square (CHOCOPRO), Ice Ribbon Dojo (ICERIBBO), Craven Cottage (AEW), Arena México (CMLL), Arena Puebla (CMLL), Arena Coliseo (CMLL), Arena Naucalpan (IWRG), Arena Coliseo Guadalajara (CMLL)
+  WWE: 7 Dec 2026 WWE RAW @ Extraco Events Center (9,000) | 11 Dec 2026 WWE SmackDown @ Nashville Municipal Auditorium (9,700) | 13 Dec 2026 WWE Royal Rumble [A] @ Mosaic Stadium (40,000) | 14 Dec 2026 WWE RAW @ Florence Civic Center (9,736) | 18 Dec 2026 WWE SmackDown @ Cross Insurance Arena (9,500) | 21 Dec 2026 WWE RAW @ Mobile Civic Center Arena (10,112) | 25 Dec 2026 WWE SmackDown @ Rabobank Arena (10,400) | 24 Jan 2027 WWE Royal Rumble [A] @ McMahon Stadium (35,400) | 7 Mar 2027 WWE WrestleMania Saturday [A] @ Mosaic Stadium (40,000) | 18 Apr 2027 WWE WrestleMania Saturday [A] @ McMahon Stadium (35,400)
+  NJPW: 12 Dec 2026 NJPW Live @ Korakuen Hall (2,005) | 19 Dec 2026 NJPW Live @ Tokyo Dome City Hall (1,600) | 26 Dec 2026 NJPW Live @ Nagaragawa Convention Center (1,689) | 14 Feb 2027 NJPW Wrestle Kingdom [A] @ EDION Arena Osaka (8,000) | 25 Apr 2027 NJPW Anniversary Show @ TBA | 4 Jul 2027 NJPW Dominion in Osaka-Jo Hall [A] @ Osaka-jo Hall (16,000)
+  AEW: 9 Dec 2026 AEW Dynamite @ Grady Cole Center (3,000) | 12 Dec 2026 AEW Collision @ Aberdeen Pavilion (2,800) | 16 Dec 2026 AEW Dynamite @ Maple Leaf Gardens (2,539) | 19 Dec 2026 AEW Collision @ Lowell Memorial Auditorium (2,800) | 23 Dec 2026 AEW Dynamite @ Rebel (Entertainment Complex) (2,500) | 26 Dec 2026 AEW Collision @ Esports Stadium Arlington (2,500) | 17 Jan 2027 AEW Revolution @ Daily's Place (5,500) | 28 Mar 2027 AEW Revolution @ Daily's Place (5,500) | 6 Jun 2027 AEW All In [A] @ Extraco Events Center (9,000)
+  PROGRESS: 12 Dec 2026 PROGRESS Live @ 229 The Venue (328) | 7 Mar 2027 PROGRESS Super Strong Style 16 Night 1 @ Starworks Warehouse (500) | 6 Jun 2027 PROGRESS Super Strong Style 16 Night 2 @ TBA
+-- Mon 7 Jun 2027: WWE pop 89.3 (Global), avg rating 67.3, money $897M, board 97, roster 104
+-- Mon 6 Dec 2027: WWE pop 88.6 (Global), avg rating 64.9, money $1158M, board 99, roster 109
+-- Mon 5 Jun 2028: WWE pop 88.1 (Global), avg rating 65.0, money $1400M, board 100, roster 107
+-- Mon 4 Dec 2028: WWE pop 88.1 (Global), avg rating 66.2, money $1658M, board 100, roster 112
+Simulated 2 year(s) in 10861 ms (14.9 ms/day)
+Active wrestlers: 3396, free agents 1587, elite (pop>=80) 29
+Top companies:
+  WWE        Global        power  77.6  NA  88 UK  77 JP  64 MX  67  avg  63.7  roster 112  $1658M
+  AEW        International power  66.4  NA  81 UK  63 JP  51 MX  54  avg  73.0  roster 106  $138M
+  NJPW       National      power  51.1  NA  45 UK  44 JP  82 MX  40  avg  64.7  roster  50  -$5.9M
+  NXT        National      power  48.1  NA  55 UK  53 JP  41 MX  39  avg  57.2  roster  78  $3.1M
+  TNA        Cult          power  42.9  NA  53 UK  45 JP  30 MX  41  avg  55.3  roster  33  -$2.0M
+  CMLL       National      power  40.8  NA  36 UK  31 JP  40 MX  85  avg  67.0  roster 155  $22.4M
+  ROH        Cult          power  38.1  NA  47 UK  37 JP  31 MX  28  avg  60.0  roster  68  -$3.8M
+  Stardom    National      power  35.6  NA  31 UK  28 JP  64 MX  26  avg  65.4  roster  53  $296K
+  AAA        National      power  34.3  NA  41 UK  26 JP  19 MX  66  avg  61.0  roster  60  $244K
+  NOAH       National      power  29.9  NA  27 UK  24 JP  58 MX  19  avg  65.5  roster  60  -$366K
+  GCW        Cult          power  28.6  NA  41 UK  31 JP  18 MX  19  avg  57.8  roster  64  $1.3M
+  NWA        Regional      power  27.7  NA  37 UK  24 JP  18 MX  27  avg  53.3  roster  38  -$1.4M
+Top wrestlers:
+  Kazuchika Okada          AEW      pop  93.4 ovr  16.4 age 41
+  Kenny Omega              AEW      pop  93.1 ovr  15.9 age 45
+  Volador Jr.              CMLL     pop  92.5 ovr  15.0 age 47
+  Roman Reigns             WWE      pop  91.0 ovr  16.9 age 43
+  Yota Tsuji               NJPW     pop  90.8 ovr  14.1 age 35
+  The Rock                 WWE      pop  90.7 ovr  16.6 age 56
+  Rhea Ripley              WWE      pop  89.9 ovr  14.8 age 32
+  Sami Zayn                WWE      pop  88.9 ovr  15.7 age 44
+  CM Punk                  WWE      pop  88.7 ovr  16.8 age 50
+  Cody Rhodes              WWE      pop  88.2 ovr  15.4 age 43
+Champions:
+  Undisputed WWE Championship: CM Punk (1 reigns)
+  WWE World Heavyweight Championship: Roman Reigns (1 reigns)
+  WWE Intercontinental Championship: The Rock (3 reigns)
+  WWE United States Championship: Solo Sikoa (2 reigns)
+  WWE Tag Team Championships: Kevin Owens & Sami Zayn (2 reigns)
+  WWE World Tag Team Championships: Cody Rhodes & Drew McIntyre (2 reigns)
+  WWE Women's Championship: Rhea Ripley (1 reigns)
+  WWE Women's World Championship: Charlotte Flair (2 reigns)
+  WWE Women's Intercontinental Championship: Lyra Valkyria (2 reigns)
+  WWE Women's United States Championship: Charlotte Flair (2 reigns)
+  WWE Women's Tag Team Championships: Nikki Bella & Brie Bella (2 reigns)
+Last show: WWE SmackDown Fri 1 Dec 2028 — 58 (C), att 7581/8800, profit $3.8M
+  [ 64] Bianca Belair promo
+        Bianca Belair delivered a solid promo.
+  [ 55] Rhea Ripley vs. Charlotte Flair
+        Rhea Ripley defeated Charlotte Flair by pinfall in 9 minutes.
+  [ 51] Brie Bella vs. Nikki Bella
+        Nikki Bella defeated Brie Bella by pinfall in 15 minutes.
+  [ 73] Solo Sikoa vs. Sami Zayn
+        Sami Zayn defeated Solo Sikoa by pinfall in 11 minutes. The crowd was hot throughout.
+  [ 54] Kit Wilson vs. Talla Tonga
+        Kit Wilson defeated Talla Tonga by pinfall in 11 minutes.
+  [ 65] Rey Fénix vs. Elton Prince
+        Rey Fénix defeated Elton Prince by pinfall in 11 minutes.
+  [ 68] Cody Rhodes & Drew McIntyre vs. Axiom & Nathan Frazer
+        Cody Rhodes & Drew McIntyre defeated Axiom & Nathan Frazer by pinfall in 8 minutes.
+  [ 73] The Rock vs. Kevin Owens
+        The Rock defeated Kevin Owens by pinfall in 16 minutes. The crowd was hot throughout.
+Venue bookings now: 402; last WWE results venues: WWE SmackDown @ Neal S. Blaisdell Center 7,581/8,800, WWE RAW @ Bojangles' Coliseum 7,770/8,600, WWE Survivor Series: WarGames @ Madison Square Garden 18,500/18,500, WWE SmackDown @ Bojangles Coliseum 8,549/8,600, WWE RAW @ Extraco Events Center 7,089/9,000
+NJPW recent: NJPW Live @ Nagoya Theatre 2,284/2,500, NJPW Power Struggle @ EDION Arena Osaka 8,000/8,000, NJPW Live @ Korakuen Hall 2,005/2,005, NJPW Live @ Fukui Prefecture Industrial Hall 1,924/2,500
+Tournament winners:
+  AAA      Copa Antonio Pena Trophy: 2027 Pagano, 2028 Último Guerrero
+  AAA      Rey de Reyes: 2027 Pagano, 2028 Pagano
+  AEW      AEW Continental Classic: 2026 Máscara Dorada, 2027 Kenny Omega
+  AEW      Owen Hart Foundation Tournament: 2027 Adam Copeland, 2028 Kazuchika Okada
+  AEW      Owen Hart Foundation Women's Tournament: 2027 Toni Storm, 2028 Dr. Britt Baker DMD
+  AEW      AEW Continental Cup: 2027 Adam Copeland, 2028 Kenny Omega
+  AJPW     AJPW Champion Carnival: 2027 Kento Miyahara, 2028 Yuma Anzai
+  AJPW     AJPW Zennichi Junior Tag Festival: 2027 Ryuki Honda & Yuma Anzai, 2028 Jun Saito & Rei Saito
+  AJPW     AJPW Real World Tag League: 2026 Ryuki Honda & Yuma Anzai, 2027 Go Shiozaki & Daisuke Sekimoto
+  AJPW     AJPW Royal Road Tournament: 2027 Yuma Anzai, 2028 Kento Miyahara
+  BJW      BJW Ikkitousen Strong Climb: 2027 Yasufumi Nakanoue, 2028 So Daimonji
+  BZW      Miracle: 2027 Rezar, 2028 Drew Parker
+  CMLL     CMLL International Grand Prix: 2027 Averno, 2028 Volador Jr.
+  CMLL     CMLL International Women's Grand Prix: 2027 Lluvia, 2028 Lluvia
+  CMLL     CMLL Leyenda de Azul: 2027 Volador Jr., 2028 Averno
+  CMLL     CMLL Leyenda de Plata: 2027 Último Guerrero, 2028 Volador Jr.
+  CMLL     CMLL Rey Del Inframundo: 2027 Volador Jr., 2028 Averno
+  CMLL     CMLL Reyes del Aire: 2027 Último Guerrero, 2028 El Hijo del Fantasma
+  CMLL     CMLL Torneo Increible de Parejas: 2027 Último Guerrero & Luciferno, 2028 John Cena & Volador Jr.
+  CMLL     CMLL Universal Championship: 2027 Último Guerrero, 2028 Volador Jr.
+  CMLL     CMLL Universal De Amazonas: 2027 Lluvia, 2028 Lluvia
+  DDT      King of DDT: 2027 Kaisei Takechi, 2028 Yuki Ueno
+  DDT      DDT D-Ou Grand Prix: 2027 Kaisei Takechi, 2028 Shingo Takagi
+  DRAGONGA King of Gate: 2027 Shun Skywalker, 2028 Ultimo Dragon
+  DRAGONGA Rey de Parejas: 2027 BIG BOSS Shimizu & Ben-K, 2028 Shun Skywalker & Ultimo Dragon
+Retired: 560, Hall of Fame: 47, awards years: 2027
+Recent news:
+  Mon 4 Dec 2028  NJPW announced the 2028 NJPW World Tag League: 8 teams, final at NJPW World Tag League Final (31 Dec 2028).
+  Mon 4 Dec 2028  AJPW announced the 2028 AJPW Real World Tag League: 8 teams, final at AJPW Real World Tag League Final (31 Dec 2028).
+  Mon 4 Dec 2028  Backstage: reports of a confrontation between Nikki Bella and AJ Lee at WWE.
+  Mon 4 Dec 2028  GLEAT has signed Ren Fujii.
+  Mon 4 Dec 2028  ZERO1 has signed Daichi Sato.
+  Mon 4 Dec 2028  BJW has signed AKIRA.
+  Mon 4 Dec 2028  BJW has signed Katsuyori Shibata.
+  Mon 4 Dec 2028  BJW has signed Finn Bennett.
+Exported database round trip: 49 → 49 promotions, 3396 → 3319 wrestlers after 60 days, starts Mon 4 Dec 2028, WWE avg 67.7, champions: Undisputed WWE Championship = CM Punk; WWE World Heavyweight Championship = Roman Reigns; WWE Intercontinental Championship = The Rock
+Save round trip: 2236 KB, 3396 wrestlers, day 728 — OK

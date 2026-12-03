@@ -1,0 +1,6 @@
+  Determining projects to restore...
+  Restored D:\a\squared-circle\squared-circle\native\SquaredCircle.Core\SquaredCircle.Core.csproj (in 31.66 sec).
+  Restored D:\a\squared-circle\squared-circle\native\SquaredCircle.App\SquaredCircle.App.csproj (in 31.66 sec).
+  SquaredCircle.Core -> D:\a\squared-circle\squared-circle\native\SquaredCircle.Core\bin\Release\net8.0\SquaredCircle.Core.dll
+  SquaredCircle.App -> D:\a\squared-circle\squared-circle\native\SquaredCircle.App\bin\Release\net8.0-windows\win-x64\SquaredCircle.dll
+  SquaredCircle.App -> D:\a\squared-circle\squared-circle\publish\

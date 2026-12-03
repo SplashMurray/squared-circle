@@ -1,0 +1,152 @@
+===== YEAR 1 (seed 1) =====
+co       size           power  home rating   TV att  fill  PPV att  fill income $M costs $M  profit  bank $M  biggest income / costs
+WWE      Global          80.8    90   69.4    9,801   92%   33,451   97%    1429.4    845.0   584.4   1184.4  tv 753.5, ppv 302.4, merch (retail) 207.3 | overhead 434.7, payroll 238.4, production 146.3
+AEW      International   66.6    77   70.2    3,081   83%    6,671   96%     224.1    234.3   -10.2     89.8  tv 130.1, merch (retail) 42.4, ppv 29.2 | payroll 118.4, overhead 67, production 28.6
+NJPW     International   54.5    80   67.5    1,824   93%    6,959   77%      36.1     50.6   -14.5      0.6  merch (retail) 14.9, gate 9.8, tv 6.3 | payroll 32.8, overhead 9.8, production 5.7
+CMLL     National        38.5    84   68.8    2,846   93%    5,781   87%      34.6     24.9     9.7     14.5  tv 11.5, gate 8.9, merch (retail) 7.7 | production 8.5, payroll 7.9, overhead 5.6
+TNA      National        45.4    57   60.7    1,371   97%    3,790   89%      16.6     20.0    -3.4     -1.9  tv 8.9, gate 2.5, merch (retail) 2.3 | payroll 12.3, overhead 3.8, production 3.1
+ROH      Cult            41.0    51   62.0    1,012   94%    2,500   92%      10.2     23.1   -12.9     -4.7  tv 4.6, merch (retail) 2.4, gate 1.5 | payroll 17.8, production 2.3, overhead 2.2
+STARDOM  National        37.1    64   63.6      946   93%    3,805   88%       7.2     15.0    -7.7      0.4  gate 2.5, merch (retail) 2.5, tv 1 | payroll 10.9, production 2, overhead 1.5
+NOAH     National        30.9    59   66.3      806   92%    2,618   86%       5.7     10.1    -4.5     -1.0  merch (retail) 2.3, gate 1.6, tv 0.8 | payroll 6.5, production 1.8, overhead 0.9
+AAA      National        36.6    69   62.6    1,924   95%    5,534   92%       6.8      9.1    -2.3     -1.8  gate 2.2, tv 1.7, merch (shows) 1.2 | payroll 4.6, production 2, overhead 1.4
+NXT      National        51.0    58   58.0    1,358   96%    4,271   82%      18.8     28.2    -9.3      2.0  tv 11.3, gate 2.6, merch (retail) 2.3 | payroll 18.5, overhead 5.2, production 3.2
+REVPRO   Cult             9.2    43   55.4      471   93%    1,118   95%       0.7      0.4     0.3      0.4  gate 0.4, merch (shows) 0.2, merch (retail) 0.1 | talent (per show) 0.1, overhead 0.1, production 0.1
+PROGRESS Regional         6.2    36   53.2      326   96%      540  100%       0.2      0.1     0.1      0.1  gate 0.1, merch (shows) 0, merch (retail) 0 | talent (per show) 0, overhead 0, venue hire 0
+GCW      Cult            28.3    42   58.0      612   95%    1,354   96%       1.8      1.1     0.6      1.0  gate 1, merch (shows) 0.3, merch (retail) 0.2 | talent (per show) 0.4, overhead 0.3, venue hire 0.2
+WXW      Regional         9.1    28   54.1      195   93%      417   87%       0.2      0.2    -0.0      0.3  gate 0.1, merch (shows) 0.1, merch (retail) 0 | production 0.1, talent (per show) 0.1, road agents 0
+people: active 3344, contracted 1857, FA 1479, retired this year 102, pop80+ 27, pop60+ 226, overall14+ 168, avg age contracted 34.4
+rosters: WWE 142/144 age 37.0 u25 2 pay/ask 1.49, AEW 117/118 age 37.4 u25 2 pay/ask 1.44, NJPW 54/60 age 37.1 u25 5 pay/ask 1.26, CMLL 145/155 age 35.7 u25 11 pay/ask 1.25, TNA 31/46 age 34.1 u25 4 pay/ask 1.38, NXT 81/81 age 29.0 u25 13 pay/ask 1.30, ROH 69/80 age 36.0 u25 2 pay/ask 1.46, STARDOM 49/53 age 28.6 u25 14 pay/ask 1.18
+WWE top title reigns this year: 0; sizes: Backyard 0, Local 6, Regional 17, Cult 15, National 8, International 2, Global 1
+===== YEAR 2 (seed 1) =====
+co       size           power  home rating   TV att  fill  PPV att  fill income $M costs $M  profit  bank $M  biggest income / costs
+WWE      Global          80.0    91   69.8   11,066   89%   39,110   93%    1551.8    893.1   658.7   1843.1  tv 790.5, ppv 354.2, gate 198.7 | overhead 471, payroll 228.6, production 160.2
+AEW      International   65.8    80   69.6    3,786   69%    9,440   94%     295.5    254.4    41.1    130.9  tv 170.2, ppv 48.9, merch (retail) 38.3 | payroll 111.3, overhead 85.9, production 37.3
+NJPW     National        51.0    81   66.5    2,084   96%    8,122   66%      37.0     42.7    -5.7     -5.1  gate 11.8, merch (retail) 11.3, tv 7.7 | payroll 25.1, overhead 9, production 5.8
+CMLL     National        40.4    86   67.7    4,240   76%   12,461   74%      57.3     32.7    24.6     39.1  gate 19.8, tv 17.9, merch (retail) 9.3 | production 10.5, overhead 9.8, payroll 9.4
+TNA      Cult            42.5    53   57.1    1,138   89%    2,963   87%      11.7     12.4    -0.7     -2.6  tv 6.6, gate 1.9, ppv 1.5 | payroll 6.6, production 2.7, overhead 2.6
+ROH      Cult            38.6    49   61.2      989   91%    2,267   94%       9.4     18.4    -9.0      0.2  tv 4.2, merch (retail) 2.2, gate 1.4 | payroll 13, production 2.3, overhead 1.9
+STARDOM  National        34.5    64   65.1    1,006   93%    4,074   88%       7.7     14.0    -6.3     -0.6  gate 2.9, merch (retail) 2.4, tv 1 | payroll 9.8, production 2.1, overhead 1.4
+NOAH     National        31.6    58   63.7      828   91%    3,021   79%       7.1      9.2    -2.1      1.1  tv 2.1, merch (retail) 2, gate 2 | payroll 5.2, production 1.9, overhead 1.1
+AAA      National        33.1    66   60.9    1,776   94%    5,012   92%       5.2      6.7    -1.6      1.4  gate 1.8, tv 1.3, merch (shows) 1.1 | payroll 3, production 1.9, overhead 1
+NXT      National        47.4    55   58.0    1,289   92%    4,461   87%      15.2     22.4    -7.2     -5.2  tv 8.6, gate 2.5, merch (retail) 2 | payroll 14.6, overhead 3.8, production 2.8
+REVPRO   Cult            12.1    43   57.1      506   95%    1,147   92%       0.8      0.5     0.3      0.7  gate 0.4, merch (shows) 0.2, merch (retail) 0.1 | talent (per show) 0.2, overhead 0.1, venue hire 0.1
+PROGRESS Regional         7.6    36   52.5      318   95%      706   82%       0.2      0.1     0.1      0.1  gate 0.1, merch (shows) 0, merch (retail) 0 | production 0, talent (per show) 0, overhead 0
+GCW      Cult            29.0    41   59.3      663   94%    1,395   99%       1.8      1.3     0.5      1.5  gate 1, merch (shows) 0.3, merch (retail) 0.2 | talent (per show) 0.5, overhead 0.3, venue hire 0.2
+WXW      Regional        12.0    33   54.1      252   92%      529   77%       0.3      0.3     0.1      0.4  gate 0.2, merch (shows) 0.1, merch (retail) 0 | production 0.1, talent (per show) 0.1, road agents 0
+people: active 3382, contracted 1797, FA 1578, retired this year 130, pop80+ 28, pop60+ 223, overall14+ 156, avg age contracted 33.4
+rosters: WWE 140/144 age 37.5 u25 3 pay/ask 1.88, AEW 113/118 age 35.7 u25 8 pay/ask 1.63, NJPW 41/60 age 35.8 u25 7 pay/ask 1.42, CMLL 148/155 age 34.0 u25 15 pay/ask 1.24, TNA 32/46 age 32.3 u25 5 pay/ask 1.12, NXT 64/81 age 29.1 u25 9 pay/ask 1.37, ROH 72/80 age 36.3 u25 8 pay/ask 1.54, STARDOM 48/53 age 29.0 u25 16 pay/ask 1.18
+WWE top title reigns this year: 0; sizes: Backyard 0, Local 6, Regional 17, Cult 15, National 9, International 1, Global 1
+===== YEAR 3 (seed 1) =====
+co       size           power  home rating   TV att  fill  PPV att  fill income $M costs $M  profit  bank $M  biggest income / costs
+WWE      Global          78.9    90   68.5   10,603   88%   40,049   89%    1416.3    817.0   599.3   2442.3  tv 767.8, ppv 290.1, gate 182 | overhead 430.1, payroll 207.3, production 150.4
+AEW      International   65.3    81   69.7    4,161   76%   11,044   75%     331.2    245.5    85.7    216.6  tv 194.3, ppv 57.1, gate 40.7 | overhead 94.9, payroll 87.9, production 41.9
+NJPW     National        48.3    81   63.2    2,127   93%    8,828   66%      37.7     32.9     4.8     -0.3  gate 15.4, tv 8.1, merch (retail) 7.2 | payroll 15.1, overhead 8.4, production 6.2
+CMLL     National        41.3    85   67.5    4,248   77%   11,531   69%      56.7     34.1    22.6     61.7  gate 19.3, tv 17.8, merch (retail) 8.9 | payroll 10.5, production 10.4, overhead 10
+TNA      Cult            40.3    50   55.9    1,010   93%    2,742   97%       9.3      9.0     0.3     -2.3  tv 5.1, gate 1.5, ppv 1.2 | payroll 4.2, production 2.4, overhead 2
+ROH      Cult            36.9    48   59.8      926   93%    2,318   85%       7.8     14.5    -6.6     -0.5  tv 3.5, merch (retail) 1.6, gate 1.3 | payroll 9.8, production 2.2, overhead 1.5
+STARDOM  National        33.2    65   65.5    1,073   92%    4,312   94%       7.7     13.1    -5.4     -1.1  gate 2.9, merch (retail) 2.3, tv 1 | payroll 9, production 2, overhead 1.3
+NOAH     National        33.4    58   62.8      776   93%    2,795   83%       6.9      8.7    -1.8     -0.7  tv 2.1, gate 1.9, merch (retail) 1.9 | payroll 4.3, production 2, overhead 1.1
+AAA      National        30.5    64   60.3    1,566   93%    4,293   98%       4.4      6.6    -2.2     -0.9  gate 1.5, tv 1, merch (shows) 0.9 | payroll 3.2, production 1.8, overhead 0.8
+NXT      Cult            44.5    53   56.4    1,185   92%    3,274   64%      12.2     17.4    -5.2     -1.2  tv 7, gate 2, merch (retail) 1.5 | payroll 10.9, overhead 2.9, production 2.5
+REVPRO   Cult            15.6    46   59.6      566   94%    1,157   99%       1.5      1.4     0.0      0.7  gate 0.6, merch (shows) 0.3, merch (retail) 0.3 | production 0.8, talent (per show) 0.3, overhead 0.2
+PROGRESS Regional         8.8    36   51.3      323   91%      755   80%       0.2      0.1     0.1      0.2  gate 0.1, merch (shows) 0, merch (retail) 0 | production 0, talent (per show) 0, overhead 0
+GCW      Cult            29.6    42   58.2      666   95%    1,381   99%       2.0      1.5     0.5      2.0  gate 1.1, merch (shows) 0.4, merch (retail) 0.3 | talent (per show) 0.7, overhead 0.4, venue hire 0.2
+WXW      Regional        14.0    36   54.0      296   95%      731   74%       0.5      0.3     0.1      0.5  gate 0.3, merch (shows) 0.1, merch (retail) 0 | production 0.1, talent (per show) 0.1, venue hire 0.1
+people: active 3352, contracted 1875, FA 1473, retired this year 172, pop80+ 32, pop60+ 207, overall14+ 151, avg age contracted 32.6
+rosters: WWE 138/144 age 37.1 u25 11 pay/ask 2.03, AEW 118/118 age 35.0 u25 15 pay/ask 1.95, NJPW 53/60 age 30.8 u25 22 pay/ask 1.36, CMLL 150/155 age 33.6 u25 22 pay/ask 1.47, TNA 32/46 age 30.9 u25 8 pay/ask 1.13, NXT 79/81 age 28.2 u25 22 pay/ask 1.39, ROH 72/80 age 34.7 u25 11 pay/ask 1.84, STARDOM 47/53 age 28.9 u25 15 pay/ask 1.27
+WWE top title reigns this year: 1; sizes: Backyard 0, Local 6, Regional 17, Cult 17, National 7, International 1, Global 1
+===== YEAR 4 (seed 1) =====
+co       size           power  home rating   TV att  fill  PPV att  fill income $M costs $M  profit  bank $M  biggest income / costs
+WWE      Global          77.6    89   66.9   10,003   88%   40,247   83%    1363.7    754.8   608.8   3051.2  tv 748.9, ppv 283.9, gate 176.1 | overhead 414.1, payroll 165.1, production 147.7
+AEW      International   64.8    81   69.3    4,142   75%   11,684   82%     326.7    228.1    98.7    315.3  tv 197.2, ppv 53.3, gate 39.9 | overhead 92.4, payroll 78.3, production 41.8
+NJPW     National        46.6    80   62.5    2,029   94%    7,618   63%      35.0     28.8     6.2      5.8  gate 13.4, tv 7.6, merch (retail) 7.4 | payroll 12.2, overhead 7.4, production 6.3
+CMLL     National        42.8    84   66.9    4,054   73%   11,246   67%      53.4     33.7    19.7     81.4  gate 18.4, tv 18.1, merch (retail) 7.8 | payroll 10.8, production 10.4, overhead 9.6
+TNA      Cult            38.1    47   52.2      866   90%    2,289   83%       7.7      7.3     0.4     -1.9  tv 4.2, gate 1.3, ppv 1.1 | payroll 3.1, production 2.3, overhead 1.6
+ROH      Cult            35.9    47   60.1      888   91%    2,311   87%       7.4     11.9    -4.4      0.7  tv 3.3, gate 1.3, merch (retail) 1.3 | payroll 7.4, production 2.2, overhead 1.4
+STARDOM  National        33.4    66   66.2    1,103   94%    4,263   95%       7.8     11.4    -3.7     -0.1  gate 3.1, merch (retail) 2, tv 1.1 | payroll 7.4, production 2.1, overhead 1.3
+NOAH     National        34.9    57   62.7      761   93%    2,778   86%       6.0      8.0    -2.0     -2.6  tv 2.1, gate 1.7, merch (retail) 1.5 | payroll 4, production 1.9, overhead 1.1
+AAA      National        29.4    63   61.4    1,435   95%    4,009   97%       4.0      5.8    -1.8      1.0  gate 1.3, tv 0.9, merch (shows) 0.9 | payroll 2.6, production 1.8, overhead 0.6
+NXT      Cult            42.5    52   56.4    1,036   91%    3,118   94%      10.2     14.6    -4.4      2.1  tv 6, gate 1.5, merch (retail) 1.2 | payroll 9.1, production 2.4, overhead 2.3
+REVPRO   Cult            19.4    50   61.3      660   95%    1,634   89%       3.5      3.4     0.1      0.9  gate 1.1, tv 0.8, merch (retail) 0.6 | production 2, talent (per show) 0.7, overhead 0.4
+PROGRESS Regional         9.7    36   49.3      313   92%      726   84%       0.2      0.1     0.1      0.3  gate 0.1, merch (shows) 0, merch (retail) 0 | production 0, talent (per show) 0, overhead 0
+GCW      Cult            30.1    42   58.8      680   94%    1,356   99%       2.0      1.6     0.4      2.4  gate 1.1, merch (shows) 0.4, merch (retail) 0.2 | talent (per show) 0.8, overhead 0.4, venue hire 0.2
+WXW      Cult            15.2    38   51.7      328   91%      802   79%       0.5      0.3     0.1      0.6  gate 0.3, merch (shows) 0.1, merch (retail) 0 | talent (per show) 0.1, production 0.1, overhead 0.1
+people: active 3313, contracted 1898, FA 1412, retired this year 178, pop80+ 34, pop60+ 199, overall14+ 144, avg age contracted 31.8
+rosters: WWE 143/144 age 36.2 u25 16 pay/ask 2.16, AEW 118/118 age 34.3 u25 18 pay/ask 2.17, NJPW 56/60 age 30.4 u25 18 pay/ask 1.04, CMLL 150/155 age 32.5 u25 33 pay/ask 1.34, TNA 32/46 age 28.3 u25 11 pay/ask 0.84, NXT 81/81 age 27.7 u25 22 pay/ask 1.23, ROH 73/80 age 31.8 u25 23 pay/ask 1.61, STARDOM 51/53 age 28.6 u25 15 pay/ask 1.15
+WWE top title reigns this year: 2; sizes: Backyard 0, Local 5, Regional 17, Cult 18, National 7, International 1, Global 1
+===== YEAR 1 (seed 2) =====
+co       size           power  home rating   TV att  fill  PPV att  fill income $M costs $M  profit  bank $M  biggest income / costs
+WWE      Global          80.8    90   69.3    9,666   90%   34,137   99%    1426.6    845.3   581.3   1181.3  tv 752.5, ppv 300.4, merch (retail) 207.5 | overhead 433.8, payroll 239.8, production 146.1
+AEW      International   66.0    78   70.7    3,157   77%    7,172   97%     234.9    237.8    -2.9     97.1  tv 136.8, merch (retail) 43.1, ppv 30.6 | payroll 118, overhead 69.9, production 29.8
+NJPW     International   54.3    80   68.1    1,819   93%    7,333   81%      36.6     50.5   -13.9      1.4  merch (retail) 15.1, gate 10.3, tv 6.1 | payroll 32.6, overhead 9.9, production 5.7
+CMLL     National        37.8    82   69.0    2,704   97%    5,678   85%      28.8     22.6     6.1     10.9  tv 8.9, gate 7.9, merch (retail) 6.2 | payroll 8, production 7, overhead 4.6
+TNA      National        44.9    56   61.4    1,380   97%    3,389   88%      16.3     19.7    -3.3     -1.8  tv 8.7, gate 2.4, merch (retail) 2.3 | payroll 12.1, overhead 3.7, production 3.1
+ROH      Cult            40.7    50   60.7      953   94%    2,655   97%       7.8     21.3   -13.5      1.9  tv 3.3, merch (retail) 1.7, gate 1.4 | payroll 17.1, production 1.8, overhead 1.8
+STARDOM  National        37.3    63   63.3      932   93%    3,612   84%       7.1     15.1    -8.0      0.1  merch (retail) 2.5, gate 2.4, tv 1 | payroll 11, production 2, overhead 1.5
+NOAH     National        30.4    58   65.5      772   93%    2,412   86%       3.7      8.9    -5.2     -1.7  gate 1.5, merch (retail) 1.3, merch (shows) 0.5 | payroll 6.6, production 0.8, overhead 0.6
+AAA      National        36.8    69   62.5    1,952   95%    5,465   91%       6.7      9.3    -2.5     -2.0  gate 2.2, tv 1.6, merch (shows) 1.3 | payroll 4.8, production 2, overhead 1.4
+NXT      National        51.2    58   58.9    1,356   96%    4,338   83%      19.0     28.6    -9.5      1.8  tv 11.3, gate 2.6, merch (retail) 2.4 | payroll 18.8, overhead 5.2, production 3.2
+REVPRO   Cult             9.3    43   56.6      494   94%    1,098   93%       0.7      0.4     0.3      0.4  gate 0.4, merch (shows) 0.2, merch (retail) 0.1 | talent (per show) 0.1, overhead 0.1, production 0.1
+PROGRESS Regional         6.1    36   52.4      316   94%      540  100%       0.1      0.1     0.0      0.1  gate 0.1, merch (shows) 0, merch (retail) 0 | talent (per show) 0, overhead 0, venue hire 0
+GCW      Cult            28.2    41   57.9      609   95%    1,364   97%       1.7      1.1     0.6      1.0  gate 1, merch (shows) 0.3, merch (retail) 0.2 | talent (per show) 0.5, overhead 0.3, venue hire 0.1
+WXW      Regional         8.9    28   51.7      185   91%      398   83%       0.2      0.2    -0.0      0.3  gate 0.1, merch (shows) 0.1, merch (retail) 0 | production 0.1, talent (per show) 0, road agents 0
+people: active 3350, contracted 1848, FA 1494, retired this year 91, pop80+ 33, pop60+ 230, overall14+ 164, avg age contracted 34.5
+rosters: WWE 142/144 age 37.0 u25 2 pay/ask 1.48, AEW 117/118 age 37.4 u25 3 pay/ask 1.43, NJPW 53/60 age 35.8 u25 5 pay/ask 1.25, CMLL 147/155 age 37.4 u25 10 pay/ask 1.38, TNA 32/46 age 35.3 u25 3 pay/ask 1.30, NXT 81/81 age 29.2 u25 11 pay/ask 1.31, ROH 70/80 age 35.5 u25 3 pay/ask 1.46, STARDOM 49/53 age 28.6 u25 12 pay/ask 1.21
+WWE top title reigns this year: 1; sizes: Backyard 0, Local 6, Regional 20, Cult 12, National 8, International 2, Global 1
+===== YEAR 2 (seed 2) =====
+co       size           power  home rating   TV att  fill  PPV att  fill income $M costs $M  profit  bank $M  biggest income / costs
+WWE      Global          79.5    90   68.3   10,140   90%   35,917   89%    1468.1    853.9   614.2   1795.5  tv 755.4, ppv 337.2, gate 177.9 | overhead 445.8, payroll 224.5, production 153.4
+AEW      International   64.0    79   67.8    3,671   67%    8,967   88%     290.4    248.2    42.2    139.3  tv 166.8, ppv 49.2, merch (retail) 37.9 | payroll 109, overhead 82.4, production 36.8
+NJPW     National        51.1    81   67.6    2,076   92%    8,305   63%      37.7     42.7    -5.0     -3.6  gate 12.2, merch (retail) 12.2, tv 7.6 | payroll 24.9, overhead 9.1, production 5.8
+CMLL     National        40.3    85   68.6    3,414   82%    7,804   66%      47.7     29.7    18.0     28.9  tv 17.9, gate 13.1, merch (retail) 8.6 | production 10.1, payroll 8.4, overhead 8.2
+TNA      Cult            42.0    53   58.5    1,205   92%    3,142   92%      11.8     13.0    -1.2     -3.0  tv 6.2, gate 2, ppv 1.6 | payroll 7.1, production 2.6, overhead 2.6
+ROH      Cult            38.6    49   60.4      921   92%    2,675   98%       8.5     15.8    -7.4      0.9  tv 4, merch (retail) 1.6, gate 1.4 | payroll 11.1, production 2.3, overhead 1.7
+STARDOM  National        35.5    63   65.6      989   94%    4,125   91%       7.7     14.8    -7.1     -1.5  gate 2.9, merch (retail) 2.4, tv 1 | payroll 10.6, production 2.1, overhead 1.4
+NOAH     National        30.1    58   64.4      800   93%    2,926   81%       5.5      8.3    -2.8     -0.6  merch (retail) 2, gate 1.9, tv 0.6 | payroll 4.3, production 1.9, overhead 0.9
+AAA      National        33.8    66   61.1    1,764   93%    5,209   94%       5.2      7.8    -2.5      0.5  gate 1.8, tv 1.2, merch (shows) 1.1 | payroll 4, production 1.9, overhead 1
+NXT      National        47.6    56   59.7    1,322   93%    4,097   80%      15.7     24.7    -9.0      2.5  tv 8.8, gate 2.5, merch (retail) 2.2 | payroll 16.7, overhead 3.9, production 2.8
+REVPRO   Cult            12.2    44   57.7      527   93%    1,196   91%       0.8      0.5     0.3      0.7  gate 0.5, merch (shows) 0.2, merch (retail) 0.1 | talent (per show) 0.2, overhead 0.1, venue hire 0.1
+PROGRESS Regional         7.6    36   53.0      321   95%      724   93%       0.2      0.1     0.1      0.1  gate 0.1, merch (shows) 0, merch (retail) 0 | production 0, talent (per show) 0, overhead 0
+GCW      Cult            28.9    41   58.8      663   94%    1,406  100%       1.8      1.3     0.4      1.4  gate 1, merch (shows) 0.3, merch (retail) 0.2 | talent (per show) 0.6, overhead 0.3, venue hire 0.2
+WXW      Regional        11.7    32   51.7      210   89%      464   85%       0.3      0.2     0.0      0.3  gate 0.2, merch (shows) 0.1, merch (retail) 0 | production 0.1, road agents 0, overhead 0
+people: active 3357, contracted 1897, FA 1454, retired this year 151, pop80+ 34, pop60+ 206, overall14+ 152, avg age contracted 33.2
+rosters: WWE 143/144 age 37.0 u25 8 pay/ask 1.83, AEW 160/165 age 33.7 u25 27 pay/ask 1.50, NJPW 37/60 age 31.5 u25 8 pay/ask 1.39, CMLL 147/155 age 34.6 u25 16 pay/ask 1.18, TNA 33/46 age 33.0 u25 7 pay/ask 1.13, NXT 80/81 age 28.9 u25 17 pay/ask 1.34, ROH 72/80 age 34.0 u25 10 pay/ask 1.56, STARDOM 47/53 age 29.6 u25 13 pay/ask 1.14
+WWE top title reigns this year: 1; sizes: Backyard 0, Local 6, Regional 20, Cult 13, National 8, International 1, Global 1
+===== YEAR 3 (seed 2) =====
+co       size           power  home rating   TV att  fill  PPV att  fill income $M costs $M  profit  bank $M  biggest income / costs
+WWE      Global          78.6    90   67.6   10,162   89%   36,713   87%    1368.2    784.3   583.9   2379.5  tv 753.4, ppv 281.3, gate 167.9 | overhead 415.6, payroll 193.5, production 147.9
+AEW      International   63.3    79   66.4    3,584   65%   10,520   94%     291.7    228.3    63.3    202.6  tv 168.6, ppv 50, merch (retail) 34.7 | payroll 90.9, overhead 80.5, production 37.3
+NJPW     National        49.0    83   67.6    2,378   96%    8,835   70%      41.6     35.4     6.1      2.5  gate 16.3, merch (retail) 9.3, tv 8.6 | payroll 16.8, overhead 9.3, production 6.4
+CMLL     National        43.4    85   68.1    4,054   73%   10,918   65%      55.4     32.8    22.6     51.5  tv 20.3, gate 18.1, merch (retail) 8 | production 10.3, overhead 10, payroll 9.7
+TNA      Cult            39.6    50   56.9    1,080   93%    3,061   98%       9.7     10.6    -0.9     -4.0  tv 4.9, gate 1.7, merch (retail) 1.3 | payroll 5.7, production 2.4, overhead 2
+ROH      Cult            36.8    48   59.0      910   92%    2,526   93%       7.6     11.3    -3.7     -2.7  tv 3.6, gate 1.3, merch (retail) 1.3 | payroll 6.7, production 2.2, overhead 1.5
+STARDOM  National        34.5    64   66.9    1,023   93%    4,029   92%       7.5     13.9    -6.4     -2.5  gate 2.7, merch (retail) 2.5, tv 1 | payroll 9.9, production 2, overhead 1.3
+NOAH     National        31.1    58   64.2      788   94%    2,844   84%       6.0      6.6    -0.6     -1.3  gate 2, merch (retail) 1.5, tv 1.5 | payroll 2.5, production 2, overhead 0.9
+AAA      National        32.6    65   60.8    1,541   93%    4,141   98%       4.3      7.4    -3.1     -2.6  gate 1.4, tv 1, merch (shows) 0.9 | payroll 4, production 1.8, overhead 0.8
+NXT      Cult            44.9    54   58.2    1,223   90%    3,492   78%      13.1     19.7    -6.6     -4.2  tv 7.3, gate 2.1, merch (retail) 1.8 | payroll 12.9, overhead 3.1, production 2.6
+REVPRO   Cult            16.1    46   59.6      578   94%    1,234   88%       1.8      1.8     0.1      0.8  gate 0.7, tv 0.3, merch (retail) 0.3 | production 1, talent (per show) 0.3, overhead 0.2
+PROGRESS Regional         8.8    36   51.5      323   95%      709   91%       0.2      0.1     0.1      0.2  gate 0.1, merch (shows) 0, merch (retail) 0 | production 0, talent (per show) 0, overhead 0
+GCW      Cult            29.6    42   59.4      655   94%    1,379   99%       1.9      1.4     0.5      2.0  gate 1.1, merch (shows) 0.4, merch (retail) 0.2 | talent (per show) 0.6, overhead 0.4, venue hire 0.2
+WXW      Regional        13.6    35   52.3      278   94%      684   80%       0.4      0.3     0.1      0.5  gate 0.2, merch (shows) 0.1, merch (retail) 0 | production 0.1, overhead 0, venue hire 0
+people: active 3328, contracted 1907, FA 1419, retired this year 171, pop80+ 33, pop60+ 209, overall14+ 149, avg age contracted 32.8
+rosters: WWE 143/144 age 36.8 u25 13 pay/ask 1.97, AEW 165/165 age 33.5 u25 30 pay/ask 1.65, NJPW 55/60 age 28.6 u25 22 pay/ask 1.02, CMLL 147/155 age 34.2 u25 18 pay/ask 1.39, TNA 33/46 age 32.7 u25 9 pay/ask 1.08, NXT 74/81 age 29.0 u25 15 pay/ask 1.41, ROH 65/80 age 34.1 u25 7 pay/ask 1.84, STARDOM 50/53 age 28.3 u25 15 pay/ask 1.20
+WWE top title reigns this year: 0; sizes: Backyard 0, Local 5, Regional 20, Cult 15, National 7, International 1, Global 1
+===== YEAR 4 (seed 2) =====
+co       size           power  home rating   TV att  fill  PPV att  fill income $M costs $M  profit  bank $M  biggest income / costs
+WWE      Global          78.0    90   67.6   10,238   90%   42,498   85%    1371.9    756.2   615.7   2995.2  tv 750.9, ppv 281.8, gate 184 | overhead 416.5, payroll 166.7, production 148.1
+AEW      International   62.7    79   65.7    3,657   66%   10,506   93%     288.0    208.7    79.3    281.9  tv 167, ppv 45.4, gate 33.2 | payroll 78.4, overhead 78.4, production 36.5
+NJPW     National        47.7    84   67.4    2,499   93%    9,982   64%      49.9     36.6    13.4     15.9  gate 21.7, merch (retail) 10.2, tv 9.3 | payroll 15.6, overhead 10.5, production 6.7
+CMLL     National        45.3    85   67.8    4,220   76%   11,401   68%      57.6     34.6    22.9     74.4  tv 21.1, gate 19, merch (retail) 7.6 | overhead 11, production 10.3, payroll 10.3
+TNA      Cult            37.8    48   56.6      949   92%    2,248   96%       8.2     10.9    -2.7     -0.1  tv 4.1, gate 1.4, ppv 1.2 | payroll 6.5, production 2.3, overhead 1.6
+ROH      Cult            35.7    47   59.4      870   93%    2,200   82%       7.2      9.5    -2.3      0.6  tv 3.3, gate 1.3, merch (retail) 1.1 | payroll 5, production 2.2, overhead 1.3
+STARDOM  National        34.6    66   67.9    1,077   92%    4,436   94%       8.1     12.4    -4.3     -1.7  gate 3.2, merch (retail) 2.2, tv 1.2 | payroll 8.1, production 2.1, overhead 1.4
+NOAH     National        31.8    57   61.0      732   92%    2,842   91%       5.6      5.4     0.2     -1.0  tv 2, gate 1.7, merch (retail) 1.1 | production 1.9, payroll 1.6, overhead 0.9
+AAA      National        31.5    63   59.9    1,377   95%    4,067   96%       3.8      5.6    -1.8      0.0  gate 1.3, tv 0.9, merch (shows) 0.8 | payroll 2.4, production 1.8, overhead 0.7
+NXT      Cult            42.9    53   58.6    1,146   94%    3,350   80%      11.5     16.0    -4.6     -0.5  tv 6.4, gate 1.8, merch (retail) 1.5 | payroll 10, overhead 2.5, production 2.4
+REVPRO   Cult            19.6    50   60.5      671   95%    1,622   84%       3.5      3.2     0.4      1.2  gate 1.1, tv 0.8, merch (retail) 0.6 | production 2, talent (per show) 0.5, overhead 0.4
+PROGRESS Regional         9.8    36   52.2      330   93%      766   89%       0.2      0.1     0.1      0.3  gate 0.1, merch (shows) 0, merch (retail) 0 | production 0, talent (per show) 0, overhead 0
+GCW      Cult            30.1    42   58.7      660   95%    1,345   98%       1.9      1.5     0.5      2.4  gate 1.1, merch (shows) 0.4, merch (retail) 0.2 | talent (per show) 0.6, overhead 0.4, venue hire 0.2
+WXW      Regional        14.9    37   52.6      315   92%      758   81%       0.5      0.3     0.2      0.6  gate 0.3, merch (shows) 0.1, merch (retail) 0 | production 0.1, overhead 0.1, venue hire 0.1
+people: active 3280, contracted 1937, FA 1342, retired this year 198, pop80+ 33, pop60+ 191, overall14+ 146, avg age contracted 32.0
+rosters: WWE 143/144 age 35.7 u25 22 pay/ask 1.98, AEW 165/165 age 32.3 u25 41 pay/ask 1.54, NJPW 55/60 age 28.7 u25 22 pay/ask 0.92, CMLL 148/155 age 33.4 u25 25 pay/ask 1.31, TNA 46/46 age 29.9 u25 17 pay/ask 1.09, NXT 81/81 age 28.5 u25 22 pay/ask 1.25, ROH 73/80 age 33.3 u25 11 pay/ask 1.61, STARDOM 42/53 age 28.5 u25 14 pay/ask 1.03
+WWE top title reigns this year: 1; sizes: Backyard 0, Local 5, Regional 20, Cult 15, National 7, International 1, Global 1

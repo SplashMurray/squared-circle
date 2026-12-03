@@ -1,0 +1,38 @@
+15:51:37 built-in pictures: 4204
+15:51:37 shot 01-start
+15:51:38 shot 02-home-day0
+15:51:39 shot 03-home
+15:51:40 shot 04-inbox
+15:51:40 shot 05-roster
+15:51:41 shot 06-profile
+15:51:41 shot 07-planner
+15:51:42 shot 08-schedule
+15:51:42 shot 09-results
+15:51:42 shot 10-titles
+15:51:42 shot 10b-titles-new
+15:51:43 shot 11-storylines
+15:51:43 shot 12-talent
+15:51:44 shot 13-world
+15:51:45 shot 14-company-view
+15:51:45 shot 15-news
+15:51:45 shot 16-finances
+15:51:45 shot 17-company
+15:51:45 shot 17b-tourneys
+15:51:46 shot 18-locker
+15:51:46 shot 19-staff
+15:51:46 shot 20-business
+15:51:47 shot 21-history
+15:51:47 shot 31-venues-bookings
+15:51:47 shot 32-venues-find
+15:51:47 shot 33-venues-build
+15:51:47 shot 23-tonight
+15:51:47 shot 24-live
+15:51:48 shot 25-results-commentary
+15:51:48 shot 26-results-other
+15:51:48 shot 27-editor-wrestler
+15:51:49 shot 28-editor-promotion
+15:51:49 shot 29-editor-titles
+15:51:49 shot 30-editor-database
+15:51:49 export: 1451183 chars
+15:51:49 shot 22-save
+15:51:49 done
