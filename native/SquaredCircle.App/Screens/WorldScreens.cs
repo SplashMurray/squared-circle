@@ -74,7 +74,10 @@ public partial class MainWindow
             info.Children.Add(Btn("Launch new belt design", () =>
             {
                 if (MessageBox.Show(this, $"Unveil a new design for the {t1.name}?\n\nReplica sales: about {money(dp.sales)} over the next few months\nDesign and tooling: {money(dp.cost)}\nPrestige: −{f0(dp.prestigeLoss)}", "New belt design", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
-                launchDesign(t1); Toast($"The new {t1.name} is unveiled. Replicas are flying off the shelves."); Refresh();
+                launchDesign(t1); Toast($"The new {t1.name} is unveiled. Replicas are flying off the shelves.");
+                if (MessageBox.Show(this, "Choose a picture for the new design now?", "New belt design", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+                { var p = PicturePicker.Pick(this, "b", t1.pic, "the new " + t1.name); if (p != null) t1.pic = p; }
+                Refresh();
             }).M(0, 8, 0, 0));
         }
         return Cols(new double[] { -1.3, -1 }, Panel("Your titles", list, pad: false), Rows(new double[] { 0, -1 }, Scroll(Panel("Title", info)), Panel("Title history", lin, pad: false)));
