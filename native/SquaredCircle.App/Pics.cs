@@ -44,6 +44,27 @@ public static class Pics
         }
     }
     public static int Count { get { if (index == null) Reload(); return index.Count; } }
+    /// <summary>Every picture of this kind available: imported ones and the built-in pack.</summary>
+    public static List<string> Names(string kind)
+    {
+        if (index == null) Reload(); LoadBundled(); string pre = kind + ":";
+        var set = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var k in index.Keys) if (k.StartsWith(pre)) set.Add(Path.GetFileName(index[k]));
+        foreach (var kv in bidx) if (kv.Key.StartsWith(pre)) set.Add(Path.GetFileName(kv.Value.FullName));
+        return set.ToList();
+    }
+    /// <summary>Copies one picture from the player's PC into the pictures folder and returns the name to use.</summary>
+    public static string ImportFile(string kind, string src)
+    {
+        var d = Path.Combine(Dir, kind); Directory.CreateDirectory(d);
+        string stem = Path.GetFileNameWithoutExtension(src), ext = Path.GetExtension(src).ToLowerInvariant(), name = stem + ext;
+        for (int i = 2; File.Exists(Path.Combine(d, name)) || (bidx != null && bidx.ContainsKey(kind + ":" + name.ToLowerInvariant())); i++)
+        {
+            if (File.Exists(Path.Combine(d, name)) && new FileInfo(Path.Combine(d, name)).Length == new FileInfo(src).Length) return name; // same file imported before
+            name = $"{stem} ({i}){ext}";
+        }
+        File.Copy(src, Path.Combine(d, name)); Reload(); return name;
+    }
     public static bool Has(string kind, string name) { if (index == null) Reload(); LoadBundled(); if (string.IsNullOrEmpty(name)) return false; var k = kind + ":" + name.ToLowerInvariant(); return index.ContainsKey(k) || bidx.ContainsKey(k); }
 
     public static ImageSource Get(string kind, string name, int decodeWidth = 0)

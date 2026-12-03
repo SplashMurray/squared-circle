@@ -58,6 +58,7 @@ public partial class MainWindow
             KV("Champion", t1.retired ? "—" : t1.holder.Count > 0 ? names(t1.holder) : "Vacant").M(0, 10, 0, 0), KV("Prestige", f0(t1.prestige), Scale(t1.prestige)),
             KV("#1 contender", t1.contender != null ? wn(t1.contender) : "—"),
             H(rename, Btn("Rename", () => { var n = rename.Text.Trim(); if (n == "" || n == t1.name) return; news($"{c.shortName}'s {t1.name} is now the {n}.", c.id); t1.name = n; Refresh(); })).M(0, 10, 0, 0),
+            Btn(string.IsNullOrEmpty(t1.pic) ? "Choose picture…" : "Change picture…", () => { var p = PicturePicker.Pick(this, "b", t1.pic, "the " + t1.name, string.IsNullOrEmpty(t1.pic) ? c.shortName : ""); if (p != null) { t1.pic = p; Refresh(); } }).M(0, 6, 0, 0),
             H(t1.holder.Count > 0 ? Btn("Vacate title", () => { if (MessageBox.Show(this, $"Vacate the {t1.name}?", "Vacate", MessageBoxButton.OKCancel) == MessageBoxResult.OK) { vacate(t1); Refresh(); } }).M(0, 0, 6, 0) : null,
               t1.retired ? Btn("Bring back", () => { reinstateTitle(t1); Toast($"The {t1.name} is back."); Refresh(); })
                          : Btn("Retire title", () => { if (MessageBox.Show(this, $"Retire the {t1.name}? It will be vacated and taken off upcoming cards. Its history is kept and you can bring it back later.", "Retire", MessageBoxButton.OKCancel) == MessageBoxResult.OK) { retireTitle(t1); Refresh(); } })).M(0, 8, 0, 0));
@@ -102,7 +103,13 @@ public partial class MainWindow
         BuildHolders();
         div.SelectionChanged += (_, _) => BuildHolders(); type.SelectionChanged += (_, _) => BuildHolders();
         var msg = Muted("", 12.5, true);
+        string pic = "";
+        var preview = new Border { Height = 90, Width = 260, Background = B("Row"), CornerRadius = new CornerRadius(3), HorizontalAlignment = HorizontalAlignment.Left };
+        void ShowPic() => preview.Child = Pics.Get("b", pic, 300) is ImageSource im ? new Image { Source = im, Stretch = Stretch.Uniform, Margin = new Thickness(4) } : Muted("No picture", 12).M(10, 34, 0, 0);
+        ShowPic();
+        var picBtn = Btn("Choose picture…", () => { var p = PicturePicker.Pick(this, "b", pic, string.IsNullOrWhiteSpace(name.Text) ? "the new title" : "the " + name.Text.Trim(), pic == "" ? c.shortName : ""); if (p != null) { pic = p; ShowPic(); } });
         return V(KV("Name", name), KV("Division", div), KV("Type", type), KV("Status", tier),
+            Muted("PICTURE", 11.5).M(0, 12, 0, 4), H(preview, picBtn.M(10, 30, 0, 30)),
             c.brands != null && c.brands.Count > 0 ? KV("Brand", brand) : null,
             Muted("FIRST CHAMPION", 11.5).M(0, 12, 0, 4), holdersHost,
             Muted("Leave it vacant to crown the first champion in a match.", 12, true).M(0, 2, 0, 0),
@@ -113,7 +120,7 @@ public partial class MainWindow
                 if (allTitlesOf(G.player).Any(t => string.Equals(t.name, n, StringComparison.OrdinalIgnoreCase))) { msg.Text = "You already have a title with that name."; return; }
                 int size = type.Sel<int>(); var hs = picks.Select(p => p.Sel<Wrestler>()?.id).Where(i => i != null).Distinct().ToList();
                 if (hs.Count > 0 && hs.Count < size) { msg.Text = $"Pick all {size} holders, or leave it vacant."; return; }
-                var t = createTitle(G.player, n, div.Sel<string>(), size, tier.Sel<int>(), brand.Sel<int>(), hs);
+                var t = createTitle(G.player, n, div.Sel<string>(), size, tier.Sel<int>(), brand.Sel<int>(), hs); t.pic = pic;
                 Toast($"The {t.name} is born."); Go("titles", t.id);
             }, "Primary").M(0, 12, 0, 0), msg.M(0, 6, 0, 0));
     }
