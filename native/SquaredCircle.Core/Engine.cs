@@ -132,7 +132,7 @@ public static partial class Sim
     public static double willing(Wrestler w, Company c) => c != null ? 1 + Math.Max(0, w.pop - c.pop - 8) / 30 : 1;
     public static double askSalary(Wrestler w, string coId)
     {
-        G.cos.TryGetValue(coId, out var c); double b = 30 + Math.Pow(w.pop / 100, 3) * 4000;
+        G.cos.TryGetValue(coId, out var c); double b = 42 + Math.Pow(w.pop / 100, 3) * 5600; // matches what the database's real contracts pay
         return Math.Round(b * wageF(c) * (0.3 + 0.7 * coTier(coId)) * (w.age > 45 ? 0.85 : 1) * (w.age < 23 ? 0.8 : 1) * willing(w, c));
     }
     static double wageF(Company c) => c != null && REGWAGE.TryGetValue(c.home, out var f) ? f : 1;
@@ -702,7 +702,7 @@ public static partial class Sim
             }
             if (w.wk <= 0)
             {
-                if (w.co != G.player && rand() < aiKeepChance(w, G.cos[w.co])) { w.wk = rint(52, 156); w.sal = w.ppa ? askPPA(w, w.co) : askSalary(w, w.co); }
+                if (w.co != G.player && rand() < aiKeepChance(w, G.cos[w.co])) { w.wk = rint(52, 156); double ask = w.ppa ? askPPA(w, w.co) : askSalary(w, w.co); w.sal = w.ppa ? ask : Math.Round(ask * 0.6 + w.sal * 0.4); } // renewals move towards the market rate
                 else
                 {
                     string old = w.co; leave(w);
